@@ -113,6 +113,19 @@ describe("Inertia entrypoint", () => {
     expect(serviceWorker.register).not.toHaveBeenCalled()
   })
 
+  it("開発時の登録取得失敗を報告し、描画とキャッシュ削除を続ける", async () => {
+    vi.stubEnv("DEV", true)
+    const failure = new Error("blocked")
+    serviceWorker.getRegistration.mockRejectedValue(failure)
+    cacheStorage.keys.mockResolvedValue(["masusono-cache-v1"])
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    await boot()
+    await vi.waitFor(() => expect(error).toHaveBeenCalledWith("Service worker unregister failed:", failure))
+    expect(renderPage).toHaveBeenCalledOnce()
+    expect(cacheStorage.delete).toHaveBeenCalledWith("masusono-cache-v1")
+    expect(serviceWorker.register).not.toHaveBeenCalled()
+  })
+
   it("開発時の解除失敗とキャッシュ取得失敗を報告する", async () => {
     vi.stubEnv("DEV", true)
     const failure = new Error("blocked")

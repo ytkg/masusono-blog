@@ -12,11 +12,12 @@ function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return
 
   if (import.meta.env.DEV) {
-    navigator.serviceWorker.getRegistration().then((registration) => {
-      registration?.unregister().catch((err) => {
+    navigator.serviceWorker
+      .getRegistration()
+      .then((registration) => registration?.unregister())
+      .catch((err) => {
         console.error("Service worker unregister failed:", err)
       })
-    })
     caches
       .keys()
       .then((keys) =>
