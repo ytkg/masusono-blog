@@ -58,6 +58,7 @@ test("Tataki preserves countdown and the live round across page visibility chang
   await page.evaluate(() => window.setGameVisibility("visible"))
   await page.clock.runFor(1530)
   await expect(page.getByText("残り 30秒", { exact: true })).toBeVisible()
+  await page.clock.runFor(30)
   const holes = page.getByRole("button", { name: /^穴[1-9]/ })
   const target = page.getByRole("button", { name: /^穴[1-9] (増田|その他)$/ }).first()
   await expect(target).toBeVisible()
