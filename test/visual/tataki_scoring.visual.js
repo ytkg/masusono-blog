@@ -37,7 +37,9 @@ test("Tataki fast hits and recurring combo bonuses", async ({ page }) => {
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
   await page.evaluate(() => { Math.random = () => 0 })
   await page.getByRole("button", { name: "スタート", exact: true }).click()
-  await page.clock.runFor(3030)
+  await page.clock.runFor(3000)
+  await expect(page.getByText("残り 30秒", { exact: true })).toBeVisible()
+  await page.clock.runFor(30)
   for (let combo = 1; combo <= 10; combo++) {
     await page.getByRole("button", { name: "穴1 増田", exact: true }).dispatchEvent("pointerdown", { button: 0 })
     await expect(page.getByText(`${combo}コンボ`, { exact: true })).toBeVisible()
