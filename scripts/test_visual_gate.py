@@ -238,7 +238,9 @@ class VisualGateTest(unittest.TestCase):
     def test_page_data_and_visual_configuration_also_trigger_comparison(self):
         for path in (
             "app/controllers/home_controller.rb",
-            "config/routes.rb", "vite.config.ts",
+            "config/routes.rb", "config/initializers/inertia_rails.rb",
+            "config/locales/ja.yml", "public/icons/icon-192.png", "public/offline.html",
+            "vite.config.ts",
             "playwright.config.js", "package-lock.json",
             "compose.visual.yml", "Dockerfile.visual", "Dockerfile.visual-backend",
         ):

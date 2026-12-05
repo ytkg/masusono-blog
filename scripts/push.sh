@@ -21,7 +21,7 @@ if ((docs_status > 1)); then
   exit "${docs_status}"
 fi
 if [[ "${docs_status}" == 0 ]] || git diff --quiet "${base}" HEAD -- \
-  app config/routes.rb \
+  app config public \
   test/visual playwright.config.js vite.config.ts \
   package.json package-lock.json \
   compose.yml compose.visual.yml Dockerfile Dockerfile.visual Dockerfile.visual-backend \
