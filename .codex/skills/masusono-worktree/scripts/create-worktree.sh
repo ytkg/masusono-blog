@@ -27,7 +27,7 @@ port_reserved() {
   local port="$2"
 
   lsof -nP -iTCP:"${port}" -sTCP:LISTEN >/dev/null 2>&1 ||
-    grep -Rqs "^${variable_name}=${port}$" "${primary_root}/.worktrees" 2>/dev/null
+    grep -qs "^${variable_name}=${port}$" "${primary_root}"/.worktrees/*/.env.worktree 2>/dev/null
 }
 
 select_port() {
