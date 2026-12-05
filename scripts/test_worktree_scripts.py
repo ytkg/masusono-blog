@@ -142,6 +142,18 @@ class CreateWorktreeTest(ScriptTest):
         self.assertEqual(int(settings["BACKEND_PORT"]), backend + 1)
         self.assertEqual(int(settings["VITE_PORT"]), vite + 1)
 
+    def test_logs_and_nested_settings_do_not_reserve_ports(self):
+        self.tool("cksum", '#!/usr/bin/env bash\nprintf "0 0\\n"\n')
+        other = self.root / ".worktrees/other"
+        (other / "tmp/nested").mkdir(parents=True)
+        (other / "tmp/old-settings.log").write_text("BACKEND_PORT=3100\n")
+        (other / "tmp/nested/.env.worktree").write_text("VITE_PORT=4100\n")
+        result = self.create("unrelated-files")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        settings = self.settings("unrelated-files")
+        self.assertEqual(int(settings["BACKEND_PORT"]), 3100)
+        self.assertEqual(int(settings["VITE_PORT"]), 4100)
+
     def test_reserved_ports_wrap_and_continue_from_the_start_of_each_range(self):
         self.tool("cksum", '#!/usr/bin/env bash\nprintf "799 0\\n"\n')
         for name, backend, vite in (("upper", 3899, 4899), ("lower", 3100, 4100)):
