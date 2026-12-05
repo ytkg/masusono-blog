@@ -142,6 +142,18 @@ class CreateWorktreeTest(ScriptTest):
         self.assertEqual(int(settings["BACKEND_PORT"]), backend + 1)
         self.assertEqual(int(settings["VITE_PORT"]), vite + 1)
 
+    def test_reserved_ports_wrap_and_continue_from_the_start_of_each_range(self):
+        self.tool("cksum", '#!/usr/bin/env bash\nprintf "799 0\\n"\n')
+        for name, backend, vite in (("upper", 3899, 4899), ("lower", 3100, 4100)):
+            reserved = self.root / ".worktrees" / name
+            reserved.mkdir(parents=True)
+            (reserved / ".env.worktree").write_text(f"BACKEND_PORT={backend}\nVITE_PORT={vite}\n")
+        result = self.create("wrap-ports")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        settings = self.settings("wrap-ports")
+        self.assertEqual(int(settings["BACKEND_PORT"]), 3101)
+        self.assertEqual(int(settings["VITE_PORT"]), 4101)
+
     def test_listening_ports_are_not_assigned(self):
         result = self.create("busy-ports", TEST_PORT_BUSY="0")
         self.assertNotEqual(result.returncode, 0)

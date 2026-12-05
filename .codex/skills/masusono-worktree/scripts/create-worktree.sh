@@ -34,10 +34,11 @@ select_port() {
   local variable_name="$1"
   local start_port="$2"
   local candidate="$3"
+  local first_candidate="$3"
 
   while port_reserved "${variable_name}" "${candidate}"; do
-    candidate=$((candidate + 1))
-    if ((candidate >= start_port + 800)); then
+    candidate=$((start_port + (candidate - start_port + 1) % 800))
+    if ((candidate == first_candidate)); then
       echo "Unable to reserve a port for ${variable_name}" >&2
       exit 1
     fi
