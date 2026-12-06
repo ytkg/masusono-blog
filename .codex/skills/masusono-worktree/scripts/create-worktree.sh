@@ -20,7 +20,6 @@ fi
 
 mkdir -p "$(dirname "${target_path}")"
 git -C "${primary_root}" fetch origin main
-git -C "${primary_root}" worktree add "${target_path}" -b "${branch_name}" "${base_ref}"
 
 port_reserved() {
   local variable_name="$1"
@@ -49,6 +48,8 @@ select_port() {
 hash_value="$(printf '%s' "${task_slug}" | cksum | awk '{print $1}')"
 backend_port="$(select_port BACKEND_PORT 3100 $((3100 + hash_value % 800)))"
 vite_port="$(select_port VITE_PORT 4100 $((4100 + hash_value % 800)))"
+
+git -C "${primary_root}" worktree add "${target_path}" -b "${branch_name}" "${base_ref}"
 
 cat > "${target_path}/.env.worktree" <<EOF
 # Generated for ${branch_name}; do not commit this file.
