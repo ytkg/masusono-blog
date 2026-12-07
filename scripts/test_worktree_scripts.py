@@ -154,11 +154,23 @@ class CreateWorktreeTest(ScriptTest):
         self.assertEqual(int(settings["BACKEND_PORT"]), 3101)
         self.assertEqual(int(settings["VITE_PORT"]), 4101)
 
-    def test_listening_ports_are_not_assigned(self):
-        result = self.create("busy-ports", TEST_PORT_BUSY="0")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Unable to reserve a port", result.stderr)
-        self.assertFalse((self.root / ".worktrees/busy-ports/.env.worktree").exists())
+    def test_port_exhaustion_leaves_no_checkout_or_branch_and_allows_retry(self):
+        for service, start_port in (("backend", 3100), ("vite", 4100)):
+            with self.subTest(service=service):
+                self.tool("lsof", f'''#!/usr/bin/env bash
+port="${{2#-iTCP:}}"
+((port >= {start_port} && port < {start_port + 800}))
+''')
+                slug = f"busy-{service}"
+                result = self.create(slug)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Unable to reserve a port", result.stderr)
+                self.assertFalse((self.root / ".worktrees" / slug).exists())
+                self.assertEqual(self.git("branch", "--list", f"codex/{slug}"), "")
+                self.tool("lsof", '#!/usr/bin/env bash\nexit 1\n')
+                result = self.create(slug)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("COMPOSE_PROJECT_NAME", self.settings(slug))
 
 
 class ComposeWrapperTest(ScriptTest):
