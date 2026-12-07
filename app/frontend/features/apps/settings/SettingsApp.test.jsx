@@ -310,4 +310,42 @@ describe("SettingsContent", () => {
     await waitFor(() => expect(toggle).not.toBeChecked())
     expect(screen.queryByText("通知設定の更新に失敗しました")).not.toBeInTheDocument()
   })
+  it.each(["success", "failure"])("終了した通知取得の%sで現在の読み込みを解除しない", async (outcome) => {
+    const old = Promise.withResolvers()
+    const current = Promise.withResolvers()
+    getWebPushState.mockReturnValueOnce(old.promise).mockReturnValueOnce(current.promise)
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ name: "現在名" }) }))
+    render(
+      <StrictMode>
+        <SettingsContent loadOnMount />
+      </StrictMode>,
+    )
+    const toggle = screen.getByRole("switch", { name: "新着記事の通知" })
+    await act(async () => {
+      if (outcome === "success") old.resolve({ supported: true, subscribed: false, permission: "default" })
+      else old.reject(new Error("old failure"))
+    })
+    expect(toggle).toBeDisabled()
+    expect(screen.queryByText("通知設定の取得に失敗しました")).not.toBeInTheDocument()
+    await act(async () => current.resolve({ supported: true, subscribed: true, permission: "granted" }))
+    expect(toggle).toBeEnabled()
+    expect(toggle).toBeChecked()
+  })
+
+  it("終了した通知取得の遅い成功で最新の購読状態を上書きしない", async () => {
+    const old = Promise.withResolvers()
+    getWebPushState
+      .mockReturnValueOnce(old.promise)
+      .mockResolvedValueOnce({ supported: true, subscribed: true, permission: "granted" })
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ name: "現在名" }) }))
+    render(
+      <StrictMode>
+        <SettingsContent loadOnMount />
+      </StrictMode>,
+    )
+    const toggle = screen.getByRole("switch", { name: "新着記事の通知" })
+    await waitFor(() => expect(toggle).toBeChecked())
+    await act(async () => old.resolve({ supported: true, subscribed: false, permission: "default" }))
+    expect(toggle).toBeChecked()
+  })
 })
