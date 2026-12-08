@@ -241,7 +241,7 @@ class VisualGateTest(unittest.TestCase):
             "config/routes.rb", "config/initializers/inertia_rails.rb",
             "config/locales/ja.yml", "public/icons/icon-192.png", "public/offline.html",
             "vite.config.ts",
-            "playwright.config.js", "package-lock.json",
+            "playwright.config.js", "package-lock.json", "Gemfile", "Gemfile.lock",
             "compose.visual.yml", "Dockerfile.visual", "Dockerfile.visual-backend",
         ):
             with self.subTest(path=path):
