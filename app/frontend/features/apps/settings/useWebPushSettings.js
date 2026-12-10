@@ -10,13 +10,21 @@ export default function useWebPushSettings({ loadOnMount, registerLoadingTask })
   useEffect(() => {
     if (!loadOnMount) return
 
+    let active = true
     const task = getWebPushState()
-      .then(setWebPushState)
-      .catch(() => {
-        setWebPushError("通知設定の取得に失敗しました")
+      .then((state) => {
+        if (active) setWebPushState(state)
       })
-      .finally(() => setIsLoadingWebPush(false))
+      .catch(() => {
+        if (active) setWebPushError("通知設定の取得に失敗しました")
+      })
+      .finally(() => {
+        if (active) setIsLoadingWebPush(false)
+      })
     registerLoadingTask(task)
+    return () => {
+      active = false
+    }
   }, [loadOnMount, registerLoadingTask])
 
   const updateWebPush = async (operation) => {
