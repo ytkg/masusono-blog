@@ -23,7 +23,7 @@ fi
 if [[ "${docs_status}" == 0 ]] || git diff --quiet "${base}" HEAD -- \
   app config public \
   test/visual playwright.config.js vite.config.ts \
-  package.json package-lock.json \
+  package.json package-lock.json Gemfile Gemfile.lock \
   compose.yml compose.visual.yml Dockerfile Dockerfile.visual Dockerfile.visual-backend \
   scripts/check-visual.sh scripts/push.sh scripts/visual-docs-only.sh; then
   echo "No visual inputs changed; skipping screenshot comparison."
