@@ -85,8 +85,9 @@ export default function CalendarFeed() {
               onClick={() => selectDay(day)}
               sx={{
                 minWidth: 0,
-                minHeight: { xs: 64, sm: 80 },
+                minHeight: { xs: 48, sm: 52 },
                 px: 0,
+                py: 0.5,
                 flexDirection: "column",
                 border: "1px solid",
                 borderColor: selected || today ? "primary.main" : "divider",
