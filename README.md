@@ -257,3 +257,16 @@ Rails アプリケーションはリポジトリ直下に配置しています�
 ## テストカバレッジ
 
 [テストカバレッジ](docs/coverage.md) を参照してください。
+
+## 公開ダッシュボード
+
+同じ Rails アプリと Cloud Run サービスで、`dashboard` サブドメインの `/` に
+認証なしの公開記事ダッシュボードを表示する。ブログ用ルートとは分離している。
+
+- 本番: `https://dashboard.masusono.com/`
+- ローカル: `http://dashboard.lvh.me:<Rails のポート>/`（worktree のポートは `.env.worktree` を参照）
+- PR ステージング: 従来のブログのみ。dashboard 用のドメインや別パスは用意しない。
+
+本番公開には `dashboard.masusono.com` の DNS・HTTPS と既存 Cloud Run サービスへの
+ドメイン接続設定が別途必要。アプリの変更だけではドメインは接続されない。
+集計は既存の数字ページと同じ公開記事データを使用し、最大1時間キャッシュする。
