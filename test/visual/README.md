@@ -40,9 +40,9 @@ Compose ラッパーや通常の `docker compose` で直接実行した場合は
 
 GitHub Actions は desktop / mobile をそれぞれ `--shard=1/2`・`--shard=2/2` で2分割し、計4ジョブを別ランナーで実行します。`fullyParallel: true` によりファイル内のテストも分配し、4ジョブすべての成功で全比較を確認します。失敗時の artifact は `visual-test-results-desktop-1` / `visual-test-results-desktop-2` / `visual-test-results-mobile-1` / `visual-test-results-mobile-2` です。Docker のキャッシュも画面種別・分割番号ごとに分け、同時書き込みの競合を避けます。ローカルの全比較は分割せず実行します。
 
-撮影用の Vite・依存初期化には Node.js 22 の slim イメージを使い、Vite の起動確認は Node.js の HTTP リクエストで行います。従来の `curl -f` と同じくリダイレクトは追わず、HTTP 400 以上と通信失敗を起動失敗とします。CI は npm のダウンロードを `tmp/npm-cache` に保存してロックファイルごとに再利用し、依存の導入自体は毎回 `npm ci` で行います。
+撮影用の Vite・依存初期化には Node.js 22 の slim イメージを使い、Vite の起動確認は Node.js の HTTP リクエストで行います。従来の `curl -f` と同じくリダイレクトは追わず、HTTP 400 以上と通信失敗を起動失敗とします。CI は npm のダウンロードを `tmp/npm-cache` に保存してロックファイルごとに再利用し、依存の導入自体は毎回 `npm ci` で行います。ローカルの Compose ラッパーでは、取得キャッシュを `.worktrees/.visual-npm-cache` に保存し、専用 worktree を片付けた後も再利用します。インストール先の `node_modules` は worktree ごとの専用ボリュームです。
 
-テストはファイル内も含めて並列実行し、公開リポジトリの4コアCIでは4ワーカー、ローカルでは他の開発環境とリソースを共有するため1ワーカーを使います。各テストのブラウザコンテキストとモックは独立させ、共有する撮影用データは変更しません。並列数は `run --rm visual npm run test:visual -- --workers=1` のように指定できます。
+テストはファイル内も含めて並列実行し、公開リポジトリの4コアCIでは4ワーカー、ローカルでは他の開発環境とリソースを共有するため1ワーカーを使います。各テストのブラウザコンテキストとモックは独立させ、共有する撮影用データは変更しません。全画面比較を2ワーカーで実行する場合は `VISUAL_WORKERS=2 scripts/check-visual.sh` を使います。`scripts/push.sh` にも同じ環境変数を渡せます。
 
 コピー通知の自動終了・表示保持とRuby実行の警告は、Playwrightの仮想時計を進めて検証します。実時間で数秒待たずに、同じ時間経過後の振る舞いと基準画像を確認します。
 

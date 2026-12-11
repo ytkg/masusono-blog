@@ -1,10 +1,12 @@
 import { defineConfig } from "@playwright/test"
 
+const localWorkers = process.env.VISUAL_WORKERS === "2" ? 2 : 1
+
 export default defineConfig({
   testDir: "./test/visual",
   testMatch: "*.visual.js",
   fullyParallel: true,
-  workers: process.env.CI ? 4 : 1,
+  workers: process.env.CI ? 4 : localWorkers,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: process.env.VISUAL_BASE_URL || "http://localhost:3000",
