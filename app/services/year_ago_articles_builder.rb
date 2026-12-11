@@ -3,26 +3,29 @@ class YearAgoArticlesBuilder
 
   def self.call(article:)
     date = published_time(article[:publishedAt])&.to_date
+    articles_for_previous_year(date, excluding_id: article[:id]).map do |candidate|
+      candidate.slice(:id, :title)
+    end
+  end
+
+  def self.articles_for_previous_year(date, excluding_id:)
     return [] unless date
     return [] if date.month == 2 && date.day == 29
 
     target = Date.new(date.year - 1, date.month, date.day)
-    matching_candidates(article:, target:).sort_by { |candidate, time| [ -time, candidate[:id] ] }
-                                         .map { |candidate, _time| candidate.slice(:id, :title) }
+    Article.fetch_by_filter(date_filters(target))
+           .uniq { |candidate| candidate[:id] }
+           .filter_map { |candidate| candidate_match(candidate, target:, excluding_id:) }
+           .sort_by { |candidate, time| [ -time, candidate[:id] ] }
+           .map(&:first)
   rescue Microcms::FetchContentsService::FetchError, Faraday::Error, JSON::ParserError => error
     Rails.logger.warn("Year ago articles fetch failed: #{error.class.name}")
     []
   end
+  private_class_method :articles_for_previous_year
 
-  def self.matching_candidates(article:, target:)
-    Article.fetch_by_filter(date_filters(target)).uniq { |candidate| candidate[:id] }.filter_map do |candidate|
-      candidate_match(candidate, article:, target:)
-    end
-  end
-  private_class_method :matching_candidates
-
-  def self.candidate_match(candidate, article:, target:)
-    return if candidate[:id].blank? || candidate[:id] == article[:id]
+  def self.candidate_match(candidate, target:, excluding_id:)
+    return if candidate[:id].blank? || candidate[:id] == excluding_id
 
     time = published_time(candidate[:publishedAt])
     return unless time&.to_date == target

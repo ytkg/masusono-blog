@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { router } from "@inertiajs/react"
-import useHomeScrollRestoration from "./useHomeScrollRestoration"
+import useArticleFeedScrollRestoration from "./useArticleFeedScrollRestoration"
 
 vi.mock("@inertiajs/react", () => ({ router: { on: vi.fn() } }))
 
-describe("useHomeScrollRestoration", () => {
+describe("useArticleFeedScrollRestoration", () => {
   let frames
   let options
   let unsubscribe
@@ -42,7 +42,7 @@ describe("useHomeScrollRestoration", () => {
   }
 
   it("通常の遷移直前に最新の記事一覧とスクロール位置を保存し、離脱時に購読を解除する", () => {
-    const { unmount } = renderHook(() => useHomeScrollRestoration(options))
+    const { unmount } = renderHook(() => useArticleFeedScrollRestoration(options))
     expect(router.on).toHaveBeenCalledWith("before", expect.any(Function))
     options.stateRef.current = { articles: [{ id: "two" }], nextOffset: 20 }
     vi.spyOn(window, "scrollY", "get").mockReturnValue(450)
@@ -53,18 +53,18 @@ describe("useHomeScrollRestoration", () => {
   })
 
   it.each([{ prefetch: true }, { async: true }])("背景の取得 %j では保存しない", (visit) => {
-    renderHook(() => useHomeScrollRestoration(options))
+    renderHook(() => useArticleFeedScrollRestoration(options))
     act(() => router.on.mock.calls[0][1]({ detail: { visit } }))
     expect(options.commit).not.toHaveBeenCalled()
   })
 
   it("保存位置がなければ復元を予約しない", () => {
-    renderHook(() => useHomeScrollRestoration(options))
+    renderHook(() => useArticleFeedScrollRestoration(options))
     expect(requestAnimationFrame).not.toHaveBeenCalled()
   })
 
   it("二つの描画フレームを待って保存位置へ戻す", () => {
-    renderHook(() => useHomeScrollRestoration({ ...options, scrollY: 640 }))
+    renderHook(() => useArticleFeedScrollRestoration({ ...options, scrollY: 640 }))
     nextFrame()
     expect(window.scrollTo).not.toHaveBeenCalled()
     nextFrame()
@@ -72,7 +72,7 @@ describe("useHomeScrollRestoration", () => {
   })
 
   it.each([0, 1])("復元前に離脱したら予約を取り消す（経過フレーム %i）", (elapsed) => {
-    const { unmount } = renderHook(() => useHomeScrollRestoration({ ...options, scrollY: 640 }))
+    const { unmount } = renderHook(() => useArticleFeedScrollRestoration({ ...options, scrollY: 640 }))
     if (elapsed) nextFrame()
     unmount()
     expect(frames.size).toBe(0)
@@ -80,7 +80,7 @@ describe("useHomeScrollRestoration", () => {
   })
 
   it("復元待ちの位置が変わったら古い予約を置き換える", () => {
-    const { rerender } = renderHook(({ scrollY }) => useHomeScrollRestoration({ ...options, scrollY }), {
+    const { rerender } = renderHook(({ scrollY }) => useArticleFeedScrollRestoration({ ...options, scrollY }), {
       initialProps: { scrollY: 100 },
     })
     nextFrame()

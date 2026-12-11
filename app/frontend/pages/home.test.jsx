@@ -63,89 +63,20 @@ vi.mock("@/shared/lib/userId", () => ({
   ensureUserIdCookie: vi.fn(),
 }))
 
-describe("Home page", () => {
-  beforeEach(() => {
-    requestJson.mockResolvedValue({ articles: [] })
-  })
+beforeEach(() => {
+  requestJson.mockResolvedValue({ articles: [] })
+})
 
-  it("今月を未選択で開き、日付選択・月変更・タブ間の状態保持ができる", async () => {
-    vi.setSystemTime(new Date("2026-01-01T00:00:00+09:00"))
-    requestJson.mockResolvedValue({
-      groups: [
-        { monthDay: "01/01", articles: [{ id: "new" }, { id: "old" }] },
-        { monthDay: "02/29", articles: [{ id: "leap" }] },
-      ],
-    })
-    render(<Home articles={[]} />)
-    expect(requestJson).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole("tab", { name: "こよみ" }))
-    const first = await screen.findByRole("button", { name: "1月1日、記事2件" })
-    expect(first).toHaveAttribute("aria-current", "date")
-    expect(first).toHaveAttribute("aria-pressed", "false")
-    expect(screen.getByRole("button", { name: "1月2日、記事0件" })).toBeDisabled()
-    expect(screen.getByRole("button", { name: "1月31日、記事0件" })).toBeInTheDocument()
-    expect(screen.queryByRole("heading", { name: "1月1日" })).not.toBeInTheDocument()
-    fireEvent.click(first)
-    expect(first).toHaveAttribute("aria-pressed", "true")
-    expect(screen.getByRole("heading", { name: "1月1日" })).toBeInTheDocument()
-    expect(screen.getByText("articles:2")).toBeInTheDocument()
-    fireEvent.click(screen.getByRole("button", { name: "翌月" }))
-    expect(screen.queryByRole("heading", { name: "1月1日" })).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "2月30日、記事0件" })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole("button", { name: "2月29日、記事1件" }))
-    expect(screen.getByRole("heading", { name: "2月29日" })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole("tab", { name: "フィード" }))
-    fireEvent.click(screen.getByRole("tab", { name: "こよみ" }))
-    expect(requestJson).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole("heading", { name: "2月29日" })).toBeInTheDocument()
-    fireEvent.mouseDown(screen.getByRole("combobox", { name: "月" }))
-    fireEvent.click(screen.getByRole("option", { name: "12月", exact: true }))
-    expect(screen.queryByRole("heading", { name: "2月29日" })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole("button", { name: "翌月" }))
-    expect(screen.getByRole("button", { name: "1月1日、記事2件" })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole("button", { name: "前月" }))
-    expect(screen.getByRole("button", { name: "12月31日、記事0件" })).toBeInTheDocument()
-    vi.useRealTimers()
-  })
+afterEach(() => {
+  rememberedStates.clear()
+  window.sessionStorage.clear()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  requestJson.mockReset()
+})
 
-  it("こよみの取得失敗から再試行し、空の一覧を表示する", async () => {
-    let rejectInitialRequest
-    let resolveRetryRequest
-    requestJson
-      .mockReturnValueOnce(
-        new Promise((_, reject) => {
-          rejectInitialRequest = reject
-        }),
-      )
-      .mockReturnValueOnce(
-        new Promise((resolve) => {
-          resolveRetryRequest = resolve
-        }),
-      )
-    render(<Home articles={[]} />)
-    fireEvent.click(screen.getByRole("tab", { name: "こよみ" }))
-    await act(async () => {
-      rejectInitialRequest(new Error("failed"))
-    })
-    expect(requestJson).toHaveBeenCalledTimes(1)
-    fireEvent.click(screen.getByRole("button", { name: "再試行" }))
-    expect(requestJson).toHaveBeenCalledTimes(2)
-    await act(async () => {
-      resolveRetryRequest({ groups: [] })
-    })
-    expect(await screen.findByText("記事がありません。")).toBeInTheDocument()
-    expect(requestJson).toHaveBeenCalledTimes(2)
-  })
-
-  afterEach(() => {
-    rememberedStates.clear()
-    window.sessionStorage.clear()
-    vi.useRealTimers()
-    vi.restoreAllMocks()
-    vi.unstubAllGlobals()
-    requestJson.mockReset()
-  })
-
+describe("Home page tabs and history", () => {
   it("ブログ記事一覧を表示し user_id cookie を確保する", async () => {
     const { ensureUserIdCookie } = await import("@/shared/lib/userId")
 
@@ -256,7 +187,9 @@ describe("Home page", () => {
 
     expect(screen.getByRole("tab", { name: "フィード" })).toHaveAttribute("aria-selected", "true")
   })
+})
 
+describe("Home article feed", () => {
   it("下端付近で次のページを取得し、重複記事を除いて追加する", async () => {
     let onIntersect
     vi.stubGlobal(
@@ -331,6 +264,68 @@ describe("Home page", () => {
     expect(requestJson).toHaveBeenCalledTimes(1)
   })
 
+  it("離脱前のフィード応答を無視し、別ページの履歴を汚さず同じ位置から再取得する", async () => {
+    const oldRequest = Promise.withResolvers()
+    requestJson.mockReturnValueOnce(oldRequest.promise)
+    const home = render(<Home articles={[{ id: "one" }]} pagination={{ nextOffset: 10 }} />)
+    fireEvent.click(screen.getByRole("button", { name: "さらに読み込む" }))
+    const signal = requestJson.mock.calls[0][1].signal
+    home.unmount()
+    expect(signal.aborted).toBe(true)
+    const otherPage = { page: { url: "/about", rememberedState: { other: "preserved" } } }
+    window.history.replaceState(otherPage, "")
+    try {
+      await act(async () => oldRequest.resolve({ articles: [{ id: "stale" }], pagination: { nextOffset: null } }))
+      expect(window.history.state).toEqual(otherPage)
+      expect(rememberedStates.has("home-articles")).toBe(false)
+      requestJson.mockResolvedValueOnce({ articles: [{ id: "two" }], pagination: { nextOffset: null } })
+      render(<Home articles={[{ id: "one" }]} pagination={{ nextOffset: 10 }} />)
+      fireEvent.click(screen.getByRole("button", { name: "さらに読み込む" }))
+      await waitFor(() => expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:2"))
+      expect(requestJson.mock.calls.map(([url]) => url)).toEqual([
+        "/api/app/articles?offset=10",
+        "/api/app/articles?offset=10",
+      ])
+      expect(rememberedStates.get("home-articles")).toEqual({
+        articles: [{ id: "one" }, { id: "two" }],
+        nextOffset: null,
+      })
+    } finally {
+      window.history.replaceState(null, "")
+    }
+  })
+
+  it.each(["SecurityError", "QuotaExceededError"])(
+    "履歴保存が%sで失敗しても記事と取得位置を更新し、次のページへ進める",
+    async (name) => {
+      requestJson
+        .mockResolvedValueOnce({ articles: [{ id: "two" }], pagination: { nextOffset: 20 } })
+        .mockResolvedValueOnce({ articles: [{ id: "three" }], pagination: { nextOffset: null } })
+      render(<Home articles={[{ id: "one" }]} pagination={{ nextOffset: 10 }} />)
+      const originalHistory = window.history.state
+      window.history.replaceState({ page: { rememberedState: {} } }, "")
+      const replace = vi.spyOn(window.history, "replaceState").mockImplementation(() => {
+        throw new DOMException("history unavailable", name)
+      })
+      try {
+        fireEvent.click(screen.getByRole("button", { name: "さらに読み込む" }))
+        await waitFor(() => expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:2"))
+        expect(screen.queryByText("記事を読み込めませんでした。")).not.toBeInTheDocument()
+        fireEvent.click(screen.getByRole("button", { name: "さらに読み込む" }))
+        await waitFor(() => expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:3"))
+        expect(requestJson.mock.calls.map(([url]) => url)).toEqual([
+          "/api/app/articles?offset=10",
+          "/api/app/articles?offset=20",
+        ])
+      } finally {
+        replace.mockRestore()
+        window.history.replaceState(originalHistory, "")
+      }
+    },
+  )
+})
+
+describe("Home sentence feed", () => {
   it("書き出しを開いたときだけ全期間を取得し、フィードのページと独立して保持する", async () => {
     const all = Array.from({ length: 120 }, (_, index) => ({ id: `article-${index}`, content: "本文。" }))
     requestJson.mockResolvedValue({ articles: all })
@@ -355,6 +350,100 @@ describe("Home page", () => {
     fireEvent.click(screen.getByRole("tab", { name: "書き出し" }))
     fireEvent.click(await screen.findByRole("button", { name: "再試行" }))
     expect(await screen.findByTestId("sentence-feed")).toHaveTextContent("articles:0")
+  })
+
+  it.each([
+    {},
+    { articles: null },
+    { articles: {} },
+    { articles: [null] },
+    { articles: [{ id: 1, content: "本文" }] },
+    { articles: [{ id: "one", content: null }] },
+  ])("不正な書き出し応答を履歴に保存せず、同じURLから再試行する: %j", async (payload) => {
+    requestJson.mockResolvedValueOnce(payload).mockResolvedValueOnce({ articles: [] })
+    render(<Home articles={[{ id: "recent" }]} />)
+    fireEvent.click(screen.getByRole("tab", { name: "書き出し" }))
+    expect(await screen.findByText("記事を読み込めませんでした。")).toBeInTheDocument()
+    expect(screen.queryByTestId("sentence-feed")).not.toBeInTheDocument()
+    expect(rememberedStates.has("home-sentence-articles")).toBe(false)
+    fireEvent.click(screen.getByRole("button", { name: "再試行" }))
+    expect(await screen.findByTestId("sentence-feed")).toHaveTextContent("articles:0")
+    expect(requestJson.mock.calls.map(([url]) => url)).toEqual([
+      "/api/app/sentence_articles",
+      "/api/app/sentence_articles",
+    ])
+    expect(rememberedStates.get("home-sentence-articles")).toEqual([])
+  })
+})
+
+describe("Home calendar", () => {
+  it("今月を未選択で開き、日付選択・月変更・タブ間の状態保持ができる", async () => {
+    vi.setSystemTime(new Date("2026-01-01T00:00:00+09:00"))
+    requestJson.mockResolvedValue({
+      groups: [
+        { monthDay: "01/01", articles: [{ id: "new" }, { id: "old" }] },
+        { monthDay: "02/29", articles: [{ id: "leap" }] },
+      ],
+    })
+    render(<Home articles={[]} />)
+    expect(requestJson).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("tab", { name: "こよみ" }))
+    const first = await screen.findByRole("button", { name: "1月1日、記事2件" })
+    expect(first).toHaveAttribute("aria-current", "date")
+    expect(first).toHaveAttribute("aria-pressed", "false")
+    expect(screen.getByRole("button", { name: "1月2日、記事0件" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "1月31日、記事0件" })).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "1月1日" })).not.toBeInTheDocument()
+    fireEvent.click(first)
+    expect(first).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByRole("heading", { name: "1月1日" })).toBeInTheDocument()
+    expect(screen.getByText("articles:2")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "翌月" }))
+    expect(screen.queryByRole("heading", { name: "1月1日" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "2月30日、記事0件" })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "2月29日、記事1件" }))
+    expect(screen.getByRole("heading", { name: "2月29日" })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("tab", { name: "フィード" }))
+    fireEvent.click(screen.getByRole("tab", { name: "こよみ" }))
+    expect(requestJson).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("heading", { name: "2月29日" })).toBeInTheDocument()
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "月" }))
+    fireEvent.click(screen.getByRole("option", { name: "12月", exact: true }))
+    expect(screen.queryByRole("heading", { name: "2月29日" })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "翌月" }))
+    expect(screen.getByRole("button", { name: "1月1日、記事2件" })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "前月" }))
+    expect(screen.getByRole("button", { name: "12月31日、記事0件" })).toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it("こよみの取得失敗から再試行し、空の一覧を表示する", async () => {
+    let rejectInitialRequest
+    let resolveRetryRequest
+    requestJson
+      .mockReturnValueOnce(
+        new Promise((_, reject) => {
+          rejectInitialRequest = reject
+        }),
+      )
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveRetryRequest = resolve
+        }),
+      )
+    render(<Home articles={[]} />)
+    fireEvent.click(screen.getByRole("tab", { name: "こよみ" }))
+    await act(async () => {
+      rejectInitialRequest(new Error("failed"))
+    })
+    expect(requestJson).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole("button", { name: "再試行" }))
+    expect(requestJson).toHaveBeenCalledTimes(2)
+    await act(async () => {
+      resolveRetryRequest({ groups: [] })
+    })
+    expect(await screen.findByText("記事がありません。")).toBeInTheDocument()
+    expect(requestJson).toHaveBeenCalledTimes(2)
   })
 
   it.each([
@@ -389,7 +478,9 @@ describe("Home page", () => {
       ])
     },
   )
+})
 
+describe("Home secondary tab history", () => {
   describe.each([
     {
       tab: "こよみ",
@@ -460,87 +551,4 @@ describe("Home page", () => {
       expect(requestJson).not.toHaveBeenCalled()
     })
   })
-
-  it.each([
-    {},
-    { articles: null },
-    { articles: {} },
-    { articles: [null] },
-    { articles: [{ id: 1, content: "本文" }] },
-    { articles: [{ id: "one", content: null }] },
-  ])("不正な書き出し応答を履歴に保存せず、同じURLから再試行する: %j", async (payload) => {
-    requestJson.mockResolvedValueOnce(payload).mockResolvedValueOnce({ articles: [] })
-    render(<Home articles={[{ id: "recent" }]} />)
-    fireEvent.click(screen.getByRole("tab", { name: "書き出し" }))
-    expect(await screen.findByText("記事を読み込めませんでした。")).toBeInTheDocument()
-    expect(screen.queryByTestId("sentence-feed")).not.toBeInTheDocument()
-    expect(rememberedStates.has("home-sentence-articles")).toBe(false)
-    fireEvent.click(screen.getByRole("button", { name: "再試行" }))
-    expect(await screen.findByTestId("sentence-feed")).toHaveTextContent("articles:0")
-    expect(requestJson.mock.calls.map(([url]) => url)).toEqual([
-      "/api/app/sentence_articles",
-      "/api/app/sentence_articles",
-    ])
-    expect(rememberedStates.get("home-sentence-articles")).toEqual([])
-  })
-
-  it("離脱前のフィード応答を無視し、別ページの履歴を汚さず同じ位置から再取得する", async () => {
-    const oldRequest = Promise.withResolvers()
-    requestJson.mockReturnValueOnce(oldRequest.promise)
-    const home = render(<Home articles={[{ id: "one" }]} pagination={{ nextOffset: 10 }} />)
-    fireEvent.click(screen.getByRole("button", { name: "さらに読み込む" }))
-    const signal = requestJson.mock.calls[0][1].signal
-    home.unmount()
-    expect(signal.aborted).toBe(true)
-    const otherPage = { page: { url: "/about", rememberedState: { other: "preserved" } } }
-    window.history.replaceState(otherPage, "")
-    try {
-      await act(async () => oldRequest.resolve({ articles: [{ id: "stale" }], pagination: { nextOffset: null } }))
-      expect(window.history.state).toEqual(otherPage)
-      expect(rememberedStates.has("home-articles")).toBe(false)
-      requestJson.mockResolvedValueOnce({ articles: [{ id: "two" }], pagination: { nextOffset: null } })
-      render(<Home articles={[{ id: "one" }]} pagination={{ nextOffset: 10 }} />)
-      fireEvent.click(screen.getByRole("button", { name: "さらに読み込む" }))
-      await waitFor(() => expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:2"))
-      expect(requestJson.mock.calls.map(([url]) => url)).toEqual([
-        "/api/app/articles?offset=10",
-        "/api/app/articles?offset=10",
-      ])
-      expect(rememberedStates.get("home-articles")).toEqual({
-        articles: [{ id: "one" }, { id: "two" }],
-        nextOffset: null,
-      })
-    } finally {
-      window.history.replaceState(null, "")
-    }
-  })
-
-  it.each(["SecurityError", "QuotaExceededError"])(
-    "履歴保存が%sで失敗しても記事と取得位置を更新し、次のページへ進める",
-    async (name) => {
-      requestJson
-        .mockResolvedValueOnce({ articles: [{ id: "two" }], pagination: { nextOffset: 20 } })
-        .mockResolvedValueOnce({ articles: [{ id: "three" }], pagination: { nextOffset: null } })
-      render(<Home articles={[{ id: "one" }]} pagination={{ nextOffset: 10 }} />)
-      const originalHistory = window.history.state
-      window.history.replaceState({ page: { rememberedState: {} } }, "")
-      const replace = vi.spyOn(window.history, "replaceState").mockImplementation(() => {
-        throw new DOMException("history unavailable", name)
-      })
-      try {
-        fireEvent.click(screen.getByRole("button", { name: "さらに読み込む" }))
-        await waitFor(() => expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:2"))
-        expect(screen.queryByText("記事を読み込めませんでした。")).not.toBeInTheDocument()
-        fireEvent.click(screen.getByRole("button", { name: "さらに読み込む" }))
-        await waitFor(() => expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:3"))
-        expect(requestJson.mock.calls.map(([url]) => url)).toEqual([
-          "/api/app/articles?offset=10",
-          "/api/app/articles?offset=20",
-        ])
-      } finally {
-        replace.mockRestore()
-        window.history.replaceState(originalHistory, "")
-      }
-    },
-  )
 })

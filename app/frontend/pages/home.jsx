@@ -1,6 +1,6 @@
 import { HEADER_HEIGHT } from "../layouts/pageLayout"
 import useHomeTabState from "../features/blog/useHomeTabState"
-import useHomeArticles from "../features/blog/useHomeArticles"
+import useArticleFeed from "../features/blog/useArticleFeed"
 import LoadMoreArticles from "../features/blog/LoadMoreArticles"
 import { useEffect, useId } from "react"
 import Box from "@mui/material/Box"
@@ -20,7 +20,7 @@ const compactTabSx = {
 export default function Home({ articles = [], pagination }) {
   const tabsId = useId()
   const { mode, changeMode } = useHomeTabState()
-  const feed = useHomeArticles(articles, pagination)
+  const feed = useArticleFeed(articles, pagination)
   const activeTab = HOME_TABS.find((tab) => tab.id === mode)
 
   useEffect(() => {

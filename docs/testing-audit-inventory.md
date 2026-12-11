@@ -209,8 +209,8 @@
 | `app/frontend/features/blog/sentenceFeedLayout.js` | 未照合 | app/frontend/features/blog/sentenceFeedLayout.test.js | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/blog/useArticleSearchQuery.js` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/blog/useCalendarFeed.js` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/frontend/features/blog/useHomeArticles.js` | 契約照合済 | app/frontend/pages/home.test.jsx; test/visual/home_pagination.visual.js | 重複追加防止、最終cursor、同時取得抑止、同位置再試行、離脱中断・遅い旧応答の無視、履歴/scroll復元と保存失敗時の表示をconsumerで保証。APIページの型/進行性はarticlePagesで保証。 |
-| `app/frontend/features/blog/useHomeScrollRestoration.js` | 契約照合済 | app/frontend/features/blog/useHomeScrollRestoration.test.jsx; test/visual/home_pagination.visual.js | 最新一覧/scrollの前景保存・背景無視、二段RAF後の復元、0位置、途中離脱と変更前の予約取消、購読解除を照合。実ブラウザの戻る復元も保証。 |
+| `app/frontend/features/blog/useArticleFeed.js` | 契約照合済 | app/frontend/pages/home.test.jsx; test/visual/home_pagination.visual.js | 重複追加防止、最終cursor、同時取得抑止、同位置再試行、離脱中断・遅い旧応答の無視、履歴/scroll復元と保存失敗時の表示をconsumerで保証。APIページの型/進行性はarticlePagesで保証。 |
+| `app/frontend/features/blog/useArticleFeedScrollRestoration.js` | 契約照合済 | app/frontend/features/blog/useArticleFeedScrollRestoration.test.jsx; test/visual/home_pagination.visual.js | 最新一覧/scrollの前景保存・背景無視、二段RAF後の復元、0位置、途中離脱と変更前の予約取消、購読解除を照合。実ブラウザの戻る復元も保証。 |
 | `app/frontend/features/blog/useHomeTabState.js` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/blog/useRememberedFeed.js` | 契約照合済 | app/frontend/pages/home.test.jsx | こよみ/書き出しの遅延取得、空配列キャッシュ、失敗と同URL再試行、tab離脱のabort・古い結果の履歴汚染抑止をconsumerで保証。loadは各callerのPromise関数で、同期例外を投げる架空のloaderは追加しない。 |
 | `app/frontend/features/blog/useSentenceFeedLayout.js` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
