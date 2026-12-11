@@ -9,10 +9,7 @@ import {
   navigationBottomSx,
   PAGE_INNER_MAX_WIDTH,
 } from "../layouts/pageLayout"
-import { MAIN_NAVIGATION_LINKS } from "./mainNavigationLinks"
 
-const INDICATOR_HALF_WIDTH = 16
-const INDICATOR_TRANSITION_DURATION = 280
 const NAVIGATION_LABEL_FONT_SIZE = "0.72rem"
 
 export const navigationPaperSx = {
@@ -29,64 +26,45 @@ export const navigationPaperSx = {
   border: `${NAVIGATION_BORDER_WIDTH}px solid`,
   borderColor: "divider",
   borderRadius: 999,
-  boxShadow: "0 6px 20px rgba(0, 0, 0, 0.1)",
+  boxShadow: "0 4px 16px rgba(0, 0, 0, 0.08)",
   px: { xs: 1, sm: 1.25 },
   py: `${NAVIGATION_VERTICAL_PADDING}px`,
 }
 
-export function buildBottomNavigationSx(activeIndex, hasActiveItem) {
-  return {
-    "--navigation-item-count": MAIN_NAVIGATION_LINKS.length,
-    "--navigation-active-index": activeIndex,
-    width: "100%",
-    maxWidth: "100%",
-    height: NAVIGATION_CONTENT_HEIGHT,
+export const bottomNavigationSx = {
+  width: "100%",
+  maxWidth: "100%",
+  height: NAVIGATION_CONTENT_HEIGHT,
+  position: "relative",
+  bgcolor: "transparent",
+  overflowX: "auto",
+  scrollbarWidth: "none",
+  "&::-webkit-scrollbar": {
+    display: "none",
+  },
+  ".MuiBottomNavigationAction-root": {
+    minWidth: 0,
+    flex: "1 1 0",
     position: "relative",
-    bgcolor: "transparent",
-    overflowX: "auto",
-    scrollbarWidth: "none",
-    "&::after": {
-      content: hasActiveItem ? '""' : "none",
-      position: "absolute",
-      left: "calc((100% / var(--navigation-item-count)) * var(--navigation-active-index))",
-      bottom: 4,
-      width: "calc(100% / var(--navigation-item-count))",
-      height: 2,
-      pointerEvents: "none",
-      background: `linear-gradient(to right, transparent calc(50% - ${INDICATOR_HALF_WIDTH}px), currentColor calc(50% - ${INDICATOR_HALF_WIDTH}px), currentColor calc(50% + ${INDICATOR_HALF_WIDTH}px), transparent calc(50% + ${INDICATOR_HALF_WIDTH}px))`,
-      transition: (t) =>
-        t.transitions.create("left", {
-          duration: INDICATOR_TRANSITION_DURATION,
-          easing: t.transitions.easing.easeOut,
-        }),
+    px: { xs: 1, sm: 1.25 },
+    mx: 0.25,
+    borderRadius: 999,
+    color: "text.secondary",
+    "&.Mui-selected": {
+      color: "text.primary",
     },
-    "&::-webkit-scrollbar": {
-      display: "none",
-    },
-    ".MuiBottomNavigationAction-root": {
-      minWidth: 0,
-      flex: "1 1 0",
-      position: "relative",
-      px: { xs: 1, sm: 1.25 },
-      mx: 0.25,
-      borderRadius: 999,
-      color: "text.secondary",
-      "&.Mui-selected": {
-        color: "text.primary",
-      },
-    },
-    ".MuiSvgIcon-root": {
-      fontSize: 22,
-    },
-    ".MuiBottomNavigationAction-label": {
-      whiteSpace: "nowrap",
+  },
+  ".MuiSvgIcon-root": {
+    fontSize: 22,
+  },
+  ".MuiBottomNavigationAction-label": {
+    whiteSpace: "nowrap",
+    fontSize: NAVIGATION_LABEL_FONT_SIZE,
+    "&.Mui-selected": {
       fontSize: NAVIGATION_LABEL_FONT_SIZE,
-      "&.Mui-selected": {
-        fontSize: NAVIGATION_LABEL_FONT_SIZE,
-        fontWeight: 700,
-      },
+      fontWeight: 700,
     },
-  }
+  },
 }
 
 export const headerSx = {
