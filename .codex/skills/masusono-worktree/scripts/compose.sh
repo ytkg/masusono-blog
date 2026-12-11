@@ -11,4 +11,6 @@ set -a
 source ./.env.worktree
 set +a
 
+export MASUSONO_VISUAL_NPM_CACHE="$(dirname "$(pwd -P)")/.visual-npm-cache"
+
 exec docker compose -f compose.yml "$@"
