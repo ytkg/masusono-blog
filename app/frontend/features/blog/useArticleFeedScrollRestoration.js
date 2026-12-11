@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect } from "react"
 import { router } from "@inertiajs/react"
 
-export default function useHomeScrollRestoration({ scrollY, stateRef, commit }) {
+export default function useArticleFeedScrollRestoration({ scrollY, stateRef, commit }) {
   useEffect(
     () =>
       router.on("before", ({ detail: { visit } }) => {

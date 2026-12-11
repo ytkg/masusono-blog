@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import useImmediateRemember from "@/shared/hooks/useImmediateRemember"
 import { appendArticlePage, fetchArticlePage } from "./articlePages"
-import useHomeScrollRestoration from "./useHomeScrollRestoration"
+import useArticleFeedScrollRestoration from "./useArticleFeedScrollRestoration"
 
-export default function useHomeArticles(articles, pagination) {
+export default function useArticleFeed(articles, pagination) {
   const { state, stateRef, commit } = useImmediateRemember(
     { articles, nextOffset: pagination?.nextOffset ?? null },
     "home-articles",
@@ -12,7 +12,7 @@ export default function useHomeArticles(articles, pagination) {
   const requestRef = useRef(null)
 
   useEffect(() => () => requestRef.current?.abort(), [])
-  useHomeScrollRestoration({ scrollY: state.scrollY, stateRef, commit })
+  useArticleFeedScrollRestoration({ scrollY: state.scrollY, stateRef, commit })
 
   const loadMore = useCallback(async () => {
     const offset = stateRef.current.nextOffset
