@@ -6,7 +6,7 @@ export default function TanakaDiaryApp() {
   return (
     <AppsDialogLauncher
       title="田中の日記帳"
-      launcherLabel="日記帳"
+      launcherLabel="田中の日記"
       buttonAriaLabel="田中の日記帳を開く"
       buttonIcon={<EditNoteIcon />}
       contentSx={{ display: "grid", placeItems: "center" }}

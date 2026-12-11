@@ -61,10 +61,10 @@ export default function OthersIndex() {
             <GreedApp />
             <MasudaSlotApp />
             <BookshelfApp />
+            <TanakaDiaryApp />
             <AdsApp />
             <SettingsApp />
             <AdminApp />
-            <TanakaDiaryApp />
           </Suspense>
         </Box>
         <MasusonoAd placement="others-bottom" refreshKey={url} />
