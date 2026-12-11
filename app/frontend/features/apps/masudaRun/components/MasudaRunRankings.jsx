@@ -62,7 +62,9 @@ export default function MasudaRunRankings({ rankings, isLoading, hasError, error
           <Table sx={tableSx} size="small" aria-label="増田RUNランキング">
             <TableHead>
               <TableRow>
-                <TableCell scope="col" align="center">順位</TableCell>
+                <TableCell scope="col" align="center">
+                  順位
+                </TableCell>
                 <TableCell scope="col">ユーザー</TableCell>
                 <TableCell scope="col" align="right">
                   スコア
