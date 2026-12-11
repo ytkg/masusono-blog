@@ -110,7 +110,7 @@ test("home beginnings", async ({ page }) => {
 test("others launcher columns adapt to narrow screens", async ({ page }) => {
   await openPage(page, "/others")
   const buttons = page.locator("#others button")
-  await expect(buttons).toHaveCount(8)
+  await expect(buttons).toHaveCount(9)
   for (const [width, columns] of [
     [390, 5],
     [320, 4],
@@ -313,6 +313,7 @@ for (const [name, button] of [
   ["masuda-run", "増田RUNを開く"],
   ["masuda-tataki", "増田たたきを開く"],
   ["settings", "設定を開く"],
+  ["tanaka-diary", "田中の日記帳を開く"],
 ]) {
   test(name, async ({ page }) => {
     if (name === "settings") {
@@ -338,6 +339,9 @@ for (const [name, button] of [
       const rankings = page.getByRole("table", { name: "増田RUNランキング" })
       await expect(rankings).toBeVisible()
       await expect(rankings.getByRole("row", { name: /増田愛美/ })).toBeVisible()
+    }
+    if (name === "tanaka-diary") {
+      await expect(page.getByRole("dialog", { name: "田中の日記帳" }).getByText("乞うご期待！")).toBeVisible()
     }
     await screenshot(page, name)
     const close = page.getByRole("button", { name: "閉じる", exact: true })

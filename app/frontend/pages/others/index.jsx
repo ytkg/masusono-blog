@@ -14,6 +14,7 @@ const SettingsApp = lazy(() => import("../../features/apps/settings/SettingsApp"
 const BookshelfApp = lazy(() => import("../../features/apps/bookshelf/BookshelfApp"))
 const AdsApp = lazy(() => import("../../features/apps/ads/AdsApp"))
 const AdminApp = lazy(() => import("../../features/apps/admin/AdminApp"))
+const TanakaDiaryApp = lazy(() => import("../../features/apps/tanakaDiary/TanakaDiaryApp"))
 
 function OthersAppFallback() {
   return (
@@ -63,6 +64,7 @@ export default function OthersIndex() {
             <AdsApp />
             <SettingsApp />
             <AdminApp />
+            <TanakaDiaryApp />
           </Suspense>
         </Box>
         <MasusonoAd placement="others-bottom" refreshKey={url} />
