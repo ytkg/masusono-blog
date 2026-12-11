@@ -1,4 +1,4 @@
-import { navigationPaperSx, buildBottomNavigationSx } from "./navigationStyles"
+import { navigationPaperSx, bottomNavigationSx } from "./navigationStyles"
 import { Link, usePage } from "@inertiajs/react"
 import BottomNavigation from "@mui/material/BottomNavigation"
 import BottomNavigationAction from "@mui/material/BottomNavigationAction"
@@ -13,10 +13,6 @@ function matchesNavigationPath(path, href) {
   return path === href || path.startsWith(`${href}/`)
 }
 
-function currentNavigationIndex(path) {
-  return MAIN_NAVIGATION_LINKS.findIndex((tab) => matchesNavigationPath(path, tab.href))
-}
-
 function navigationPathFromUrl(url) {
   return String(url || "/").split(/[?#]/, 1)[0]
 }
@@ -24,13 +20,11 @@ function navigationPathFromUrl(url) {
 export default function FloatingBottomNavigation() {
   const { url } = usePage()
   const path = navigationPathFromUrl(url)
-  const activeIndex = currentNavigationIndex(path)
-  const active = activeIndex >= 0 ? MAIN_NAVIGATION_LINKS[activeIndex].value : null
-  const hasActiveItem = activeIndex >= 0
+  const active = MAIN_NAVIGATION_LINKS.find((tab) => matchesNavigationPath(path, tab.href))?.value ?? null
 
   return (
     <Paper component="nav" elevation={0} aria-label="メインナビゲーション" sx={navigationPaperSx}>
-      <BottomNavigation showLabels value={active} sx={buildBottomNavigationSx(activeIndex, hasActiveItem)}>
+      <BottomNavigation showLabels value={active} sx={bottomNavigationSx}>
         {MAIN_NAVIGATION_LINKS.map((tab) => (
           <BottomNavigationAction
             key={navigationPrefetchKey({ href: tab.href, currentPath: path })}
