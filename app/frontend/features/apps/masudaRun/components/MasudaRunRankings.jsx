@@ -62,7 +62,7 @@ export default function MasudaRunRankings({ rankings, isLoading, hasError, error
           <Table sx={tableSx} size="small" aria-label="増田RUNランキング">
             <TableHead>
               <TableRow>
-                <TableCell scope="col">順位</TableCell>
+                <TableCell scope="col" align="center">順位</TableCell>
                 <TableCell scope="col">ユーザー</TableCell>
                 <TableCell scope="col" align="right">
                   スコア
@@ -75,7 +75,7 @@ export default function MasudaRunRankings({ rankings, isLoading, hasError, error
             <TableBody>
               {topRankings.map((ranking) => (
                 <TableRow key={`${ranking.rank}-${ranking.userId}-${ranking.score}`} hover>
-                  <TableCell component="th" scope="row">
+                  <TableCell component="th" scope="row" align="center">
                     {ranking.rank}
                   </TableCell>
                   <TableCell>{ranking.name}</TableCell>
