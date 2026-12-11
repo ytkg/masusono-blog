@@ -26,7 +26,7 @@ class VisualGateTest(unittest.TestCase):
         self.git("config", "user.email", "gate@example.invalid")
         self.git("remote", "add", "origin", str(self.remote))
         (self.root / "scripts").mkdir()
-        for name in ("check-visual.sh", "push.sh", "visual-docs-only.sh"):
+        for name in ("check-visual.sh", "check-navigation-smoke.sh", "push.sh", "visual-docs-only.sh"):
             shutil.copy2(SCRIPTS / name, self.root / "scripts" / name)
         compose = self.root / ".codex/skills/masusono-worktree/scripts/compose.sh"
         compose.parent.mkdir(parents=True)
@@ -144,29 +144,49 @@ class VisualGateTest(unittest.TestCase):
         self.assertFalse(self.remote_task())
 
     def test_interruption_stops_servers(self):
-        for interrupt, expected in ((signal.SIGINT, 130), (signal.SIGTERM, 143)):
-            with self.subTest(interrupt=interrupt):
-                ready = Path(self.temp.name) / "ready"
-                ready.unlink(missing_ok=True)
-                process = subprocess.Popen(
-                    ["bash", "scripts/check-visual.sh"], cwd=self.root,
-                    env={**self.env, "GATE_WAIT": "1", "GATE_READY": str(ready)},
-                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                    start_new_session=True,
+        for script in ("check-visual.sh", "check-navigation-smoke.sh"):
+            with self.subTest(script=script):
+                for interrupt, expected in ((signal.SIGINT, 130), (signal.SIGTERM, 143)):
+                    with self.subTest(interrupt=interrupt):
+                        ready = Path(self.temp.name) / "ready"
+                        ready.unlink(missing_ok=True)
+                        process = subprocess.Popen(
+                            ["bash", f"scripts/{script}"], cwd=self.root,
+                            env={**self.env, "GATE_WAIT": "1", "GATE_READY": str(ready)},
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            start_new_session=True,
+                        )
+                        try:
+                            deadline = time.monotonic() + 5
+                            while not ready.exists() and time.monotonic() < deadline and process.poll() is None:
+                                time.sleep(0.01)
+                            self.assertTrue(ready.exists(), "Mock comparison did not start")
+                            os.kill(process.pid, interrupt)
+                            process.communicate(timeout=5)
+                            self.assertEqual(process.returncode, expected)
+                            self.assert_servers_stopped()
+                        finally:
+                            if process.poll() is None:
+                                os.killpg(process.pid, signal.SIGKILL)
+                                process.communicate()
+
+    def test_navigation_smoke_status_and_selection(self):
+        for env, expected in (({}, 0), ({"GATE_RESULT": "7"}, 7),
+                              ({"GATE_UP_RESULT": "8"}, 8),
+                              ({"GATE_STOP_RESULT": "9"}, 1),
+                              ({"GATE_RESULT": "7", "GATE_STOP_RESULT": "9"}, 7)):
+            with self.subTest(env=env):
+                self.log.unlink(missing_ok=True)
+                command = self.run_command(
+                    "bash", "scripts/check-navigation-smoke.sh", check=False,
+                    env={**self.env, **env},
                 )
-                try:
-                    deadline = time.monotonic() + 5
-                    while not ready.exists() and time.monotonic() < deadline and process.poll() is None:
-                        time.sleep(0.01)
-                    self.assertTrue(ready.exists(), "Mock comparison did not start")
-                    os.kill(process.pid, interrupt)
-                    process.communicate(timeout=5)
-                    self.assertEqual(process.returncode, expected)
-                    self.assert_servers_stopped()
-                finally:
-                    if process.poll() is None:
-                        os.killpg(process.pid, signal.SIGKILL)
-                        process.communicate()
+                self.assertEqual(command.returncode, expected)
+                self.assert_servers_stopped()
+                calls = self.log.read_text().splitlines()
+                if "GATE_UP_RESULT" not in env:
+                    self.assertIn("--ignore-snapshots", calls[1])
+                    self.assertIn("--grep", calls[1])
 
     def test_failed_comparison_blocks_initial_and_subsequent_push(self):
         self.change("test/visual/example.png")
