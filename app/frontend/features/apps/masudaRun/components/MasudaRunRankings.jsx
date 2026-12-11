@@ -25,6 +25,10 @@ const containerSx = {
 }
 const titleSx = { mb: 1 }
 const tableContainerSx = { flexGrow: 1, minHeight: 0, overflow: "auto" }
+const tableSx = {
+  "& .MuiTableCell-root": { px: { xs: 1, sm: 2 } },
+  "& .MuiTableCell-head": { whiteSpace: "nowrap" },
+}
 const monoSx = { fontVariantNumeric: "tabular-nums" }
 const ERROR_MESSAGES_BY_CODE = Object.freeze({
   upstream_timeout: "ランキング取得がタイムアウトしました。少し待ってから再度お試しください。",
@@ -55,7 +59,7 @@ export default function MasudaRunRankings({ rankings, isLoading, hasError, error
           aria-label="増田RUNランキング（スクロールできます）"
           sx={tableContainerSx}
         >
-          <Table size="small" aria-label="増田RUNランキング">
+          <Table sx={tableSx} size="small" aria-label="増田RUNランキング">
             <TableHead>
               <TableRow>
                 <TableCell scope="col">順位</TableCell>
