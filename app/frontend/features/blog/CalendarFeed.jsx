@@ -9,7 +9,7 @@ import useCalendarFeed from "./useCalendarFeed"
 import EmptyStatus from "../../shared/components/EmptyStatus"
 import ArticlesList from "./ArticlesList"
 
-const articleDayDot = "#765ba3"
+const calendarAccent = "#765ba3"
 
 const monthLengths = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
@@ -94,16 +94,6 @@ export default function CalendarFeed() {
           )
         })}
       </Box>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 2 }}>
-        <Box
-          component="span"
-          aria-hidden="true"
-          sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: articleDayDot }}
-        />
-        <Typography variant="body2" color="text.secondary">
-          記事のある日
-        </Typography>
-      </Box>
       {selectedDay !== null ? (
         <Box component="section" aria-label={selectedLabel} sx={{ mt: 3 }}>
           <Typography component="h2" variant="h6" sx={{ mb: 2, fontWeight: 700 }}>
@@ -132,7 +122,7 @@ function CalendarDayButton({ month, day, count, selected, today, onClick }) {
         borderRadius: 2,
         bgcolor: selected ? "#5c447d" : today ? "action.selected" : count ? "#f2eef8" : "transparent",
         color: selected ? "common.white" : "text.primary",
-        "&.Mui-focusVisible": { outline: "2px solid", outlineColor: articleDayDot, outlineOffset: 2 },
+        "&.Mui-focusVisible": { outline: "2px solid", outlineColor: calendarAccent, outlineOffset: 2 },
         "&:hover": { bgcolor: selected ? "#4c386a" : "#ebe5f4" },
         "&.Mui-disabled": { color: "text.secondary" },
       }}
@@ -147,15 +137,11 @@ function CalendarDayButton({ month, day, count, selected, today, onClick }) {
           sx={{
             position: "absolute",
             bottom: 3,
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 0.5,
             fontSize: "10px",
             lineHeight: "12px",
-            color: selected ? "common.white" : articleDayDot,
+            color: selected ? "common.white" : calendarAccent,
           }}
         >
-          <Box component="span" sx={{ width: 4, height: 4, borderRadius: "50%", bgcolor: "currentColor" }} />
           {count}件
         </Box>
       )}

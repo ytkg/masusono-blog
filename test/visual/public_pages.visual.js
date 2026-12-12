@@ -83,7 +83,6 @@ test("home calendar", async ({ page }) => {
   await expect(day).toHaveAttribute("aria-current", "date")
   await expect(page.getByRole("button", { name: "1月1日、記事0件" })).toBeDisabled()
   const calendar = page.getByRole("tabpanel", { name: "こよみ" })
-  await expect(calendar.getByText("記事のある日", { exact: true })).toBeVisible()
   await expect(calendar.getByText("0件", { exact: true })).toHaveCount(0)
   await expect(day.getByText("1件", { exact: true })).toBeVisible()
   await screenshot(page, "home-calendar-collapsed")
