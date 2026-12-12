@@ -70,16 +70,36 @@ async function expectPageHeading(page, name) {
 
 test("home latest and standalone article list", async ({ page }) => {
   await openPage(page, "/")
-  await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
-  await screenshot(page, "home-feed")
   await expect(page.getByRole("tab")).toHaveText(["新着", "よりぬき", "書き出し", "こよみ"])
+  await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
+  await expect(page.getByRole("region", { name: "最新記事" }).getByRole("heading", { level: 3 })).toHaveCount(2)
+  await screenshot(page, "home-feed")
   await page.getByRole("link", { name: "すべての記事を見る" }).click()
   await expect(page).toHaveURL(/\/articles$/)
   await expect(page.getByRole("heading", { name: "記事一覧", level: 1 })).toBeVisible()
-  await expect(page.getByRole("tab")).toHaveCount(0)
+  await expect(page.getByRole("tablist")).toHaveCount(0)
+  const footer = page.getByRole("navigation", { name: "メインナビゲーション" })
+  await expect(footer.getByRole("link", { name: "記事", exact: true })).toHaveAttribute("aria-current", "page")
+  await footer.getByRole("link", { name: "ホーム", exact: true }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await footer.getByRole("link", { name: "記事", exact: true }).click()
+  await expect(page).toHaveURL(/\/articles$/)
+})
+
+test("home latest wraps long titles without horizontal overflow", async ({ page }) => {
+  const longTitle = "LongUnbrokenArticleTitle".repeat(12)
+  await mockPageProps(page, "/", (props) => {
+    props.articles[0].title = longTitle
+  })
+  await openPage(page, "/")
+  await expect(page.getByRole("heading", { name: longTitle, exact: true })).toHaveCount(1)
+  await expectNoPageOverflow(page)
+})
+
+test("article feed", async ({ page }) => {
+  await openPage(page, "/articles")
+  await expect(page.getByRole("heading", { name: "記事一覧", level: 1 })).toBeVisible()
   await screenshot(page, "articles-feed")
-  await page.goBack()
-  await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
 })
 
 test.describe("home editorial picks", () => {
@@ -114,25 +134,32 @@ test("home calendar", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-01-12T12:00:00+09:00"))
   await openPage(page, "/")
   await page.getByRole("tab", { name: "こよみ" }).click()
+  const calendar = page.getByRole("region", { name: "こよみ", exact: true })
+  async function captureCalendarViewport(name) {
+    await calendar.evaluate((element) => {
+      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 0
+      window.scrollTo({ top: window.scrollY + element.getBoundingClientRect().top - headerHeight - 12, behavior: "instant" })
+    })
+    await screenshot(page, name)
+  }
   const day = page.getByRole("button", { name: /^1月12日、記事/ })
   await expect(day).toHaveAttribute("aria-pressed", "false")
   await expect(day).toHaveAttribute("aria-current", "date")
   await expect(page.getByRole("button", { name: "1月1日、記事0件" })).toBeDisabled()
-  const calendar = page.getByRole("tabpanel", { name: "こよみ" })
   await expect(calendar.getByText("0件", { exact: true })).toHaveCount(0)
   await expect(day.getByText("1件", { exact: true })).toBeVisible()
-  await screenshot(page, "home-calendar-collapsed")
+  await captureCalendarViewport("home-calendar-collapsed")
   await day.focus()
   await page.keyboard.press("Enter")
   await expect(day).toHaveAttribute("aria-pressed", "true")
   const dateHeading = page.getByRole("heading", { name: "1月12日", exact: true })
   await expect(dateHeading).toBeVisible()
-  await screenshot(page, "home-calendar")
+  await captureCalendarViewport("home-calendar")
   const otherDay = page.getByRole("button", { name: /^1月15日、記事/ })
   await otherDay.click()
   await expect(day).toHaveAttribute("aria-pressed", "false")
   await expect(otherDay).toHaveAttribute("aria-pressed", "true")
-  await screenshot(page, "home-calendar-selected")
+  await captureCalendarViewport("home-calendar-selected")
   await page.getByRole("button", { name: "翌月" }).click()
   await expect(dateHeading).not.toBeVisible()
   await expect(page.getByRole("button", { name: /^2月29日、記事/ })).toBeVisible()
@@ -318,13 +345,13 @@ test.describe("article titles", () => {
 
   test("long article title wraps in list and detail", async ({ page }) => {
     const title = "週末の散歩で見つけたもの".repeat(5) + "LongUnbrokenArticleTitle".repeat(4)
-    await mockPageProps(page, "/", (props) => {
+    await mockPageProps(page, "/articles", (props) => {
       props.articles.find(({ id }) => id === "visual-article-1").title = title
     })
     await mockPageProps(page, "/articles/visual-article-1", (props) => {
       props.article.title = title
     })
-    await openPage(page, "/")
+    await openPage(page, "/articles")
     const listTitle = page.getByRole("heading", { name: title, level: 3 })
     await expect(listTitle).toHaveCSS("font-size", "20px")
     await expect(listTitle).toHaveCSS("line-height", "25px")
@@ -397,7 +424,7 @@ test("not found", async ({ page }) => {
   await expectPageHeading(page, "ページが見つかりません")
   await screenshot(page, "not-found")
   await page.getByRole("link", { name: "ホームに戻る" }).click()
-  await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
+  await expect(page.getByRole("link", { name: "すべての記事を見る", exact: true })).toBeVisible()
 })
 
 async function openAdmin(page) {
@@ -484,14 +511,14 @@ test("collapsed excerpts do not request body images", async ({ page }) => {
     if (request.url().endsWith("/excerpt-image.webp")) imageRequests += 1
   })
   await page.route("**/excerpt-image.webp", (route) => route.fulfill({ path: "app/frontend/assets/logo.webp" }))
-  await mockPageProps(page, "/", (props) => {
+  await mockPageProps(page, "/articles", (props) => {
     props.articles[0].content = props.articles[0].content.replace(
       "駅を出て、いつもと違う道を歩きました。",
       '駅を出て、いつもと違う道を歩きました。<img src="/excerpt-image.webp" alt="本文画像">',
     )
   })
 
-  await openPage(page, "/")
+  await openPage(page, "/articles")
   await page.waitForLoadState("networkidle")
   expect(imageRequests).toBe(0)
   await expect(page.getByRole("img", { name: "本文画像" })).toHaveCount(0)
@@ -502,14 +529,14 @@ test("collapsed excerpts do not request body images", async ({ page }) => {
 })
 
 test("article body spacing and expansion", async ({ page }) => {
-  await mockPageProps(page, "/", (props) => {
+  await mockPageProps(page, "/articles", (props) => {
     const article = props.articles.find(({ id }) => id === "visual-article-1")
     article.content = article.content.replace(
       "駅を出て、いつもと違う道を歩きました。",
       "駅を出て、いつもと違う道を歩きました。".repeat(6),
     )
   })
-  await openPage(page, "/")
+  await openPage(page, "/articles")
   const shortBody = page.getByTestId("article-body-html").last()
   await expect(shortBody).toHaveCSS("font-size", "16px")
   await expect(shortBody).toHaveCSS("line-height", "28.8px")
@@ -923,7 +950,7 @@ test("public empty status", async ({ page }) => {
 
 for (const target of ["title", "author", "sentence"]) {
   test(`article focus ${target}`, async ({ page }) => {
-    await openPage(page, "/")
+    await openPage(page, target === "sentence" ? "/" : "/articles")
     if (target === "sentence") {
       await page.getByRole("tab", { name: "書き出し" }).click()
     }

@@ -33,6 +33,14 @@ RSpec.describe YearAgoArticlesBuilder do
     ])
   end
 
+  describe ".latest_for" do
+    it "指定日の前年同日で最も新しい記事を全項目付きで返す" do
+      expect(described_class.latest_for(date: Date.new(2026, 1, 15))).to include(
+        id: "last", title: "日付の終わり", publishedAt: "2025-01-15T14:59:59.999Z"
+      )
+    end
+  end
+
   context "同日の記事がない場合" do
     let(:candidates) { [] }
 

@@ -69,10 +69,10 @@ test("visible phrase overrides preference only while the actual text is visible"
 
 test("multiple visible phrases and navigation restore the appropriate logo", async ({ page }) => {
   await disablePreference(page)
-  await mockPageProps(page, "/", (props) => {
+  await mockPageProps(page, "/articles", (props) => {
     props.articles[0].content = `<p id="first-phrase">${phrase}</p><p id="second-phrase">${phrase}</p>`
   })
-  await openPage(page, "/")
+  await openPage(page, "/articles")
   const logo = page.locator('header img[aria-hidden="false"]')
   await expect(logo).toHaveAttribute("alt", limitedAlt)
   await page.locator("#first-phrase").evaluate((element) => element.remove())

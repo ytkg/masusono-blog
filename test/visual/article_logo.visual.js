@@ -45,11 +45,11 @@ test("article logo follows Inertia navigation and browser back/forward", async (
     if (message.type() === "error" && /hydration|hydrating|didn't match|Minified React error/i.test(message.text()))
       errors.push(message.text())
   })
-  await mockPageProps(page, "/", (props) => {
+  await mockPageProps(page, "/articles", (props) => {
     props.articles[1].id = "1cxjrah487"
     props.articles[1].title = "私に秋服を着させてくれ"
   })
-  await openPage(page, "/")
+  await openPage(page, "/articles")
   const logo = page.locator('header img[aria-hidden="false"]')
   await expect(logo).toHaveAttribute("alt", normalAlt)
   await page.getByRole("link", { name: "私に秋服を着させてくれ", exact: true }).click()

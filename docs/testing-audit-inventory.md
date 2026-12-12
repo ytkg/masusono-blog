@@ -181,7 +181,6 @@
 | `app/frontend/features/blog/CalendarFeed.jsx` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/blog/CodeBlock.jsx` | 未照合 | app/frontend/features/blog/CodeBlock.test.jsx | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/blog/HighlightedCode.jsx` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/frontend/features/blog/HomeTabs.jsx` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/blog/LoadMoreArticles.jsx` | 未照合 | app/frontend/features/blog/LoadMoreArticles.test.jsx | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/blog/RubyExecutableCodeBlock.jsx` | 未照合 | app/frontend/features/blog/RubyExecutableCodeBlock.test.jsx | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/blog/SentenceFeed.jsx` | 未照合 | app/frontend/features/blog/SentenceFeed.test.jsx | 契約と既存テストの照合・追加不要理由は未記録。 |
@@ -211,8 +210,7 @@
 | `app/frontend/features/blog/useCalendarFeed.js` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/blog/useArticleFeed.js` | 契約照合済 | app/frontend/pages/articles.test.jsx; test/visual/home_pagination.visual.js | 重複追加防止、最終cursor、同時取得抑止、同位置再試行、離脱中断・遅い旧応答の無視、履歴/scroll復元と保存失敗時の表示をconsumerで保証。APIページの型/進行性はarticlePagesで保証。 |
 | `app/frontend/features/blog/useArticleFeedScrollRestoration.js` | 契約照合済 | app/frontend/features/blog/useArticleFeedScrollRestoration.test.jsx; test/visual/home_pagination.visual.js | 最新一覧/scrollの前景保存・背景無視、二段RAF後の復元、0位置、途中離脱と変更前の予約取消、購読解除を照合。実ブラウザの戻る復元も保証。 |
-| `app/frontend/features/blog/useHomeTabState.js` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/frontend/features/blog/useRememberedFeed.js` | 契約照合済 | app/frontend/pages/home.test.jsx | こよみ/書き出しの遅延取得、空配列キャッシュ、失敗と同URL再試行、tab離脱のabort・古い結果の履歴汚染抑止をconsumerで保証。loadは各callerのPromise関数で、同期例外を投げる架空のloaderは追加しない。 |
+| `app/frontend/features/blog/useRememberedFeed.js` | 契約照合済 | app/frontend/pages/home.test.jsx | こよみ/書き出しの取得、空配列キャッシュ、失敗と同URL再試行、tab離脱のabort・古い結果の履歴汚染抑止をconsumerで保証。loadは各callerのPromise関数で、同期例外を投げる架空のloaderは追加しない。 |
 | `app/frontend/features/blog/useSentenceFeedLayout.js` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/blog/useSentenceFeedProgress.js` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/blog/useSentenceFeedState.js` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
@@ -243,7 +241,6 @@
 | `app/frontend/shared/lib/analytics.js` | 契約照合済 | app/frontend/shared/lib/analytics.test.js; test/visual/analytics.visual.js | 許可前のGoogle抑止、公開パス/計測ID/UUID、Cookie・遷移と古い許可応答の競合、再試行、URL/fragment/並行重複、履歴・クリックを照合。実ブラウザのGoogleは偽応答。SSRではeffectの計測呼出しがないため窓不在の枝だけを重複追加しない。 |
 | `app/frontend/shared/lib/appendUniqueById.js` | 契約照合済 | app/frontend/features/blog/articlePages.test.js; app/frontend/features/apps/admin/adminListReducer.test.js | IDを持つ記事/媒体配列の既存ID・追加内重複、初出データ/順序保持、元配列の不変を両consumerで保証。helperの同じ入出力を別testへ複製しない。 |
 | `app/frontend/shared/lib/fetchJson.js` | 契約照合済 | app/frontend/shared/lib/fetchJson.test.js | no-store、JSON/204/HTTP契約と非JSON、request ID優先、型不正・表示文言のown-key、Headers形式と追記・中断signal、成功JSON失敗とtransport/Abort例外保持を照合。 |
-| `app/frontend/shared/lib/homeNavigation.js` | 契約照合済 | app/frontend/shared/lib/homeNavigation.test.js; app/frontend/pages/home.test.jsx | 一度だけのintent、通常/修飾/処理済みクリック、Storage取得/読込/書込/削除の失敗を照合。通常の戻る履歴と明示ホーム操作の区別はHomeの消費側で保証。 |
 | `app/frontend/shared/lib/htmlBlockTags.js` | 契約照合済 | app/frontend/features/blog/articleHtmlText.test.js; app/frontend/features/blog/articleCopyText.test.js | 静的タグ集合。代表的block・hr・inlineと前後境界を両parserで保証する。定数一覧をそのまま期待値に複写するだけの試験は追加しない。 |
 | `app/frontend/shared/lib/locationEvents.js` | 部分照合 | app/frontend/shared/lib/locationEvents.test.js | パス・検索・ハッシュ、通知イベント、SSRのwindow欠落を照合。 |
 | `app/frontend/shared/lib/navigationDiagnostics.js` | 契約照合済 | app/frontend/shared/lib/navigationDiagnostics.test.js; test/visual/navigation_diagnostics.visual.js | 段階・停止/遅延閾値、公開URL/保存値/時刻の境界、Storage/Observer不在、古いmodule/commit/ResourceTiming、背景受付・中断・重複visibility、解除時のtimer/RAFと再登録を照合。実ブラウザでPWA・先読みmodule失敗・復元も保証。cancel済みtimer/RAFをブラウザ仕様に反して実行するだけの分岐試験は追加しない。 |

@@ -44,6 +44,14 @@ vi.mock("../features/blog/ArticlesList", () => ({
       <a href="/authors/author-1" onClick={(event) => event.preventDefault()}>
         著者へ
       </a>
+      {articles.map(
+        ({ id, title }) =>
+          title && (
+            <a key={id} href={`/articles/${id}`}>
+              {title}
+            </a>
+          ),
+      )}
       articles:{articles.length}
       {emptyMessage ? ` empty:${emptyMessage}` : null}
     </div>

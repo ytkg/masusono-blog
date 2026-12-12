@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest"
 import { requestJson } from "@/shared/lib/fetchJson"
 import Articles from "./articles"
 
-describe("Article list pagination", () => {
+describe("Article feed pagination", () => {
   it("下端付近で次のページを取得し、重複記事を除いて追加する", async () => {
     let onIntersect
     vi.stubGlobal(

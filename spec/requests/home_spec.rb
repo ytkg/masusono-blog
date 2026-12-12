@@ -41,6 +41,21 @@ RSpec.describe "WebHome", type: :request do
     end
   end
 
+  describe "GET /articles" do
+    it "フィードの初回記事とページ位置を返す" do
+      allow(ArticlesIndexUsecase).to receive(:call).and_return(
+        props: { articles: [ { id: "article-1" } ], pagination: { nextOffset: 10 } }
+      )
+
+      get "/articles", headers: html_headers
+
+      expect(response).to have_http_status(:ok)
+      expect(inertia).to render_component("articles")
+      expect(inertia.props.dig("articles", 0, "id")).to eq("article-1")
+      expect(inertia.props.dig("pagination", "nextOffset")).to eq(10)
+    end
+  end
+
   describe "GET /about" do
     it "Inertiaページを返す" do
       get "/about", headers: html_headers
