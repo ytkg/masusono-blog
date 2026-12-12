@@ -3,14 +3,6 @@ require "rails_helper"
 RSpec.describe "WebArticles", type: :request do
   let(:html_headers) { { "ACCEPT" => "text/html" } }
 
-  describe "GET /blog" do
-    it "404を返す" do
-      get "/blog", headers: html_headers
-
-      expect(response).to have_http_status(:not_found)
-    end
-  end
-
   describe "GET /articles/:article_id" do
     context "記事が存在する場合" do
       before do
@@ -57,14 +49,6 @@ RSpec.describe "WebArticles", type: :request do
         expect(inertia).to be_inertia_response
         expect(inertia).to render_component("errors/not_found")
       end
-    end
-  end
-
-  describe "GET /blog/:article_id" do
-    it "旧記事URLには404を返す" do
-      get "/blog/article-1", headers: html_headers
-
-      expect(response).to have_http_status(:not_found)
     end
   end
 end

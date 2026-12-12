@@ -54,6 +54,7 @@ Rails.application.routes.draw do
   get "sitemap.xml", to: "sitemaps#index"
   get "feed.xml", to: "feeds#show"
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  constraints ->(request) { request.format.html? && !request.path.match?(%r{\A/api(?:/|\z)}) } do
+    get "*unmatched", to: "errors#not_found"
+  end
 end

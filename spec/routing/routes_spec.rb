@@ -9,13 +9,8 @@ RSpec.describe "Web routes", type: :routing do
     expect(get: "/").to route_to("home#index")
   end
 
-  it "does not route the retired /blog page" do
-    expect(get: "/blog").not_to be_routable
-  end
-
-  it "does not route legacy article paths" do
-    expect(get: "/blog/article-1").not_to be_routable
-    expect(get: "/blog/365").not_to be_routable
+  it "routes unmatched HTML pages to the public 404" do
+    expect(get: "/missing-page").to route_to("errors#not_found", unmatched: "missing-page")
   end
 
   it "routes /search to search#index" do
