@@ -1,6 +1,277 @@
 shared:
-  theme: 思い込み
-  introduction: 大人になったらできるはずだったこと。友だちのひと言で、引っ込んだ涙。思っていたのと少し違った、ふたりの話。
-  article_ids:
-    - 1us1swtyc
-    - p9f5pegwpb
+  editions:
+    - week_start: "2026-12-07"
+      published_on: "2026-12-12"
+      theme: "味玉、いる？"
+      introduction: "ラーメンに味玉は頼まない。でも、サービスで出てきたら？ 味玉ひとつで話がひっくり返る。"
+      article_ids: [7xr93fdemkda, yit-ampo8h]
+    - week_start: "2026-12-14"
+      published_on: "2026-12-14"
+      theme: "図書カード"
+      introduction: "一万円分の図書カードで本を買いたい。ところが、まず本屋を見つけるところからだった。"
+      article_ids: [cf0mqt4o47c8, flrqcz-944, 9-6clwo6ajwq]
+    - week_start: "2026-12-21"
+      published_on: "2026-12-21"
+      theme: "年の瀬の一杯"
+      introduction: "赤羽で飲む夜と、大人になってから話せるようになったこと。年の瀬に読みたい酒の席の二本。"
+      article_ids: [rinr3n5z0or, av6cjcg59r]
+    - week_start: "2026-12-28"
+      published_on: "2026-12-28"
+      theme: "思い込み"
+      introduction: "大人になったらできると思っていたこと。言われてみたら、そりゃ合うよなと思ったこと。予想がちょっと外れた話。"
+      article_ids: [1us1swtyc, 8hb7p7jphb]
+    - week_start: "2027-01-04"
+      published_on: "2027-01-04"
+      theme: "久しぶり"
+      introduction: "同期との飲み会と、中高の親友の結婚式。前はよく会っていた人と、また話す時間。"
+      article_ids: [3-p2wy-71f1j, ie9j8vte0, av6cjcg59r]
+    - week_start: "2027-01-11"
+      published_on: "2027-01-11"
+      theme: "ダーツの旅"
+      introduction: "行き先はダーツに任せる。投げて決めるところから、飛ばされた先で過ごすところまで。"
+      article_ids: [2ts8uispz6t, uopmx328ne, 6luamwnh06z]
+    - week_start: "2027-01-18"
+      published_on: "2027-01-18"
+      theme: "いつもの注文"
+      introduction: "コメダで何を頼むか、ハンバーグに何をのせるか、今夜は何を飲むか。注文に出る、それぞれの好み。"
+      article_ids: [h_61_8tkcaff, zm5_f8m7vw, 1u1j9cz2cxob]
+    - week_start: "2027-01-25"
+      published_on: "2027-01-25"
+      theme: "読書の入口"
+      introduction: "青空文庫を開く。読書仲間を探す。もっと気楽に読む。本を手に取るまでの三つの道。"
+      article_ids: [5cuidnblvf, j9oj_i2998k, 9f4vdht1yv]
+    - week_start: "2027-02-01"
+      published_on: "2027-02-01"
+      theme: "あとからわかる"
+      introduction: "「0322」という数字と、無意味だと思っていたこと。あとから意味が見えてくる二本。"
+      article_ids: [f6ogrh8bvzq2, g2skm_wrbxs]
+    - week_start: "2027-02-08"
+      published_on: "2027-02-08"
+      theme: "スマホ代"
+      introduction: "携帯キャリアをどう選ぶか。IIJmioからJALモバイルに替えた話と並べて読む。"
+      article_ids: [lbd2s-yz2e2, wc5eghw2nf]
+    - week_start: "2027-02-15"
+      published_on: "2027-02-15"
+      theme: "恋愛の空白"
+      introduction: "恋愛の空白って、そんなに気になるもの？ 自分の時間の話と、恋愛番組を追いかける話。"
+      article_ids: [f5fb8zpy_tlu, a_-2nxfsd]
+    - week_start: "2027-02-22"
+      published_on: "2027-02-22"
+      theme: "職場の親切"
+      introduction: "人のために動きたい気持ちと、便利な人でいるのをやめたい気持ち。働くときの親切を考える。"
+      article_ids: [bw-l2bcx7, mk6i7x549]
+    - week_start: "2027-03-01"
+      published_on: "2027-03-01"
+      theme: "鉢の中"
+      introduction: "伸びてきた根っこと、数字で追う土の水分。鉢の中をのぞく二つの方法。"
+      article_ids: [n4kafqlxx, r3fi9lpz8hv]
+    - week_start: "2027-03-08"
+      published_on: "2027-03-08"
+      theme: "書けない日"
+      introduction: "書くことがない日、知らないこと、そもそも余裕がない日。書き始める手前の話を三つ。"
+      article_ids: [gyvlqcqmw4, fe8_j9kjy, 8xkf7kcsnn]
+    - week_start: "2027-03-15"
+      published_on: "2027-03-15"
+      theme: "あのラーメン"
+      introduction: "五周年を祝う話と、実家近くでようやく食べられた一杯。たなか青空笑店の二本。"
+      article_ids: [i2u_khymxc8, ivcivjsuy]
+    - week_start: "2027-03-22"
+      published_on: "2027-03-22"
+      theme: "近所を歩く"
+      introduction: "少しだけ街をのぞくところから、そこで暮らすことまで。見慣れた近所を、歩きながら見直す。"
+      article_ids: [phuwqibnx7, mr248ijci2, gecc4q1dvq]
+    - week_start: "2027-03-29"
+      published_on: "2027-03-29"
+      theme: "本を選んでもらう"
+      introduction: "AIに本選びを任せてみる。選んでもらうところから、一冊を読み終えたあとまで。"
+      article_ids: [107pbb7h2, nchs5lgrgr]
+    - week_start: "2027-04-05"
+      published_on: "2027-04-05"
+      theme: "スマホを置く"
+      introduction: "デジタルデトックスをやってみた日と、久しぶりにやってみた日。同じ人の二回を読み比べる。"
+      article_ids: [02e2qrh6rxft, wgsmwsxw3]
+    - week_start: "2027-04-12"
+      published_on: "2027-04-12"
+      theme: "お祝いの席"
+      introduction: "ふとしたひと言と、結婚式に出かけた日。お祝いの場で心に残ったことを読む。"
+      article_ids: [p9f5pegwpb, x4jqhwkxh]
+    - week_start: "2027-04-19"
+      published_on: "2027-04-19"
+      theme: "味玉、いる？"
+      introduction: "ラーメンに味玉は頼まない。でも、サービスで出てきたら？ 味玉ひとつで話がひっくり返る。"
+      article_ids: [7xr93fdemkda, yit-ampo8h]
+    - week_start: "2027-04-26"
+      published_on: "2027-04-26"
+      theme: "本屋で出会う"
+      introduction: "何を買うか決めずに本屋へ。書き出しを読んだり、棚を眺めたりして、一冊を見つける話。"
+      article_ids: [fo_tkdv5ujt, tketrbmhti]
+    - week_start: "2027-05-03"
+      published_on: "2027-05-03"
+      theme: "母との会話"
+      introduction: "母の日が近づいたときの話と、母の言うことに同感した話。贈り物の季節に、ふだんの会話を思い出す。"
+      article_ids: [a8a2arf4w1b, h95dahq7bgf]
+    - week_start: "2027-05-10"
+      published_on: "2027-05-10"
+      theme: "辞める話"
+      introduction: "仕事を辞めると伝える話と、街で出会った人の話。働く場所を離れることを、二つの側から読む。"
+      article_ids: [o1-08j7-po, gecc4q1dvq]
+    - week_start: "2027-05-17"
+      published_on: "2027-05-17"
+      theme: "花を待つ"
+      introduction: "暮らしの中にある花と、陰日向に咲く花。咲いたところに目を向ける二本。"
+      article_ids: [60mibon6-b, p5665csnw]
+    - week_start: "2027-05-24"
+      published_on: "2027-05-24"
+      theme: "ひとりとサシ"
+      introduction: "ひとりで飲む夜と、二人で飲める相手。大人数では見えない酒の席の話。"
+      article_ids: [5n-fku7mw9, 9eecsy5umdwx]
+    - week_start: "2027-05-31"
+      published_on: "2027-05-31"
+      theme: "友達のまま"
+      introduction: "そもそも友達って何だろう。そう考えた文章と、中高の親友の結婚式に出かけた日の記録。"
+      article_ids: [hfub9w9p70, ie9j8vte0]
+    - week_start: "2027-06-07"
+      published_on: "2027-06-07"
+      theme: "雨の日の街"
+      introduction: "雨の日の気分と、街で暮らすということ。天気が変わった日に、ふだんの景色を読み直す。"
+      article_ids: [m0m9qapfk55o, mr248ijci2]
+    - week_start: "2027-06-14"
+      published_on: "2027-06-14"
+      theme: "自分の台所"
+      introduction: "昼のお弁当と、夜中の料理。自分が食べるものを自分で作る、時間帯の違う二本。"
+      article_ids: [dt13ezvab6cf, 8jwh6opn9ah]
+    - week_start: "2027-06-21"
+      published_on: "2027-06-21"
+      theme: "そのひと言"
+      introduction: "悪口に聞こえた言葉と、言葉がどこまで本心を表すかという話。ひと言を受け取る側から読む。"
+      article_ids: [ehbq153prr, 7149ji78dg2w]
+    - week_start: "2027-06-28"
+      published_on: "2027-06-28"
+      theme: "函館、会場まで"
+      introduction: "RubyKaigiの前日から二日目まで。函館に着いてからの寄り道も含めて、順番にたどる。"
+      article_ids: [ywlg25olm, zjumks4rmu, x0wsw-nrpyo]
+    - week_start: "2027-07-05"
+      published_on: "2027-07-05"
+      theme: "家で一杯"
+      introduction: "コーヒーをどう淹れるか。植物をつまみにどう飲むか。家で飲む一杯の楽しみ方が二つ。"
+      article_ids: [guey9bla1pl, yxnu9bmxproy]
+    - week_start: "2027-07-12"
+      published_on: "2027-07-12"
+      theme: "ブログで返事"
+      introduction: "人生は選んだ回数で決まるのか。選ばなくていいなら、そのほうがいいのか。ブログの中で続く会話。"
+      article_ids: [j20gzgmpm, uq9w4zxcw5q, 7sm0kar3eh7s]
+    - week_start: "2027-07-19"
+      published_on: "2027-07-19"
+      theme: "図書カード"
+      introduction: "一万円分の図書カードで本を買いたい。ところが、まず本屋を見つけるところからだった。"
+      article_ids: [cf0mqt4o47c8, flrqcz-944, 9-6clwo6ajwq]
+    - week_start: "2027-07-26"
+      published_on: "2027-07-26"
+      theme: "光る剣"
+      introduction: "屋台の光る剣を買える大人でいたい。夏祭りの楽しさを、当たり前にしない二本。"
+      article_ids: [nqcj6nwtwa8, 1myun0mqe]
+    - week_start: "2027-08-02"
+      published_on: "2027-08-02"
+      theme: "コメダの席"
+      introduction: "朝のコメダ、座る場所、ブーツグラスのその後。メニューの外にも気になるものがある。"
+      article_ids: [vfg2q5cpn, jx3v28asqlhr, gzsq64iz15]
+    - week_start: "2027-08-09"
+      published_on: "2027-08-09"
+      theme: "夏の夜更かし"
+      introduction: "夜に見つけた本屋と、夜中に始めた料理。日が落ちてから、ちょっと楽しくなった話。"
+      article_ids: [9-6clwo6ajwq, 8jwh6opn9ah]
+    - week_start: "2027-08-16"
+      published_on: "2027-08-16"
+      theme: "言葉にする"
+      introduction: "無意味だと思っていたことを振り返る話と、言葉にするとかえって虚しくなる話。言語化の手前とあと。"
+      article_ids: [g2skm_wrbxs, zf8haxrurv]
+    - week_start: "2027-08-23"
+      published_on: "2027-08-23"
+      theme: "予定外の買い物"
+      introduction: "出先で一目惚れしたものと、屋台の光る剣。買う予定はなかったのに、手が伸びた話。"
+      article_ids: [cxyk-g2vs, nqcj6nwtwa8]
+    - week_start: "2027-08-30"
+      published_on: "2027-08-30"
+      theme: "Rubyが好き"
+      introduction: "Rubyそのものを楽しむ話と、RubyKaigiへ足を運んだ日の記録。"
+      article_ids: [ib7kr57xqd6v, pg35iv19j5n5]
+    - week_start: "2027-09-06"
+      published_on: "2027-09-06"
+      theme: "そういう日"
+      introduction: "余裕がない日と、なんかそういう時期。いつものペースで進めない日に読む二本。"
+      article_ids: [8xkf7kcsnn, 8t09en34n]
+    - week_start: "2027-09-13"
+      published_on: "2027-09-13"
+      theme: "脇役の味"
+      introduction: "パセリのおいしさに気づく話と、「そりゃ合うよな」と納得する話。見過ごしがちな味に目を向ける。"
+      article_ids: [9mnlkaljweb, 8hb7p7jphb]
+    - week_start: "2027-09-20"
+      published_on: "2027-09-20"
+      theme: "値段と価値"
+      introduction: "光る剣や、誰かに選んでもらった本。買ったものの値段と、自分にとっての価値はどう違う？"
+      article_ids: [nqcj6nwtwa8, 9rve2zz3p, 107pbb7h2]
+    - week_start: "2027-09-27"
+      published_on: "2027-09-27"
+      theme: "ゲームの時間"
+      introduction: "増田ランで遊ぶ話と、趣味が充実していく話。「もう少しだけ」と時間を使う楽しさ。"
+      article_ids: [mq3upu3q0, lk-h4uu8mw3]
+    - week_start: "2027-10-04"
+      published_on: "2027-10-04"
+      theme: "増その記念日"
+      introduction: "「悪くないね」のひと言から始まったことと、最初に載った「本屋さん」。十月五日の由来をたどる。"
+      article_ids: [jrtpg55tbt, tketrbmhti]
+    - week_start: "2027-10-11"
+      published_on: "2027-10-11"
+      theme: "家の新入り"
+      introduction: "「はじめまして」と「新入りがきた」。何かを迎えて、いつもの家に見るものが増えた日の話。"
+      article_ids: [d9cvng6ng, ki6fx2da9ss9]
+    - week_start: "2027-10-18"
+      published_on: "2027-10-18"
+      theme: "祭りの楽しみ"
+      introduction: "川越祭りの手伝いと、屋台の光る剣。手を動かす人も、つい買ってしまう人もいる。"
+      article_ids: [dn3wxiui6, nqcj6nwtwa8]
+    - week_start: "2027-10-25"
+      published_on: "2027-10-25"
+      theme: "ゲームと再会"
+      introduction: "昔遊んだゲームに戻る話と、今遊んでいるゲームを見送る話。遊べる時間はずっと同じじゃない。"
+      article_ids: [t9j2i_5jvnh, ooievweg_a]
+    - week_start: "2027-11-01"
+      published_on: "2027-11-01"
+      theme: "旅先の一皿"
+      introduction: "日帰りの仙台と、ダーツで決まった行き先。旅程を考えるとき、食べたいものが先に浮かぶ。"
+      article_ids: [y07zyfhf-85n, 6luamwnh06z]
+    - week_start: "2027-11-08"
+      published_on: "2027-11-08"
+      theme: "秋を待つ"
+      introduction: "秋服を着たい気持ちと、紅葉を見に行く話。自分の中の秋と、外の秋を並べて読む。"
+      article_ids: [1cxjrah487, xkoxgidex_n]
+    - week_start: "2027-11-15"
+      published_on: "2027-11-15"
+      theme: "結婚式の支度"
+      introduction: "友だちの結婚式へ。着るものや持ち物を考えるところから、会場に着いたあとのことまで。"
+      article_ids: [x4jqhwkxh, 8ouyqqyv73h, ie9j8vte0]
+    - week_start: "2027-11-22"
+      published_on: "2027-11-22"
+      theme: "コンビニの賭け"
+      introduction: "欲を出した話と、ポケカで儲けた話。買うときにはまだ分からなかった結果を読む。"
+      article_ids: [uqu8cokro, dj2w8c_zvoze]
+    - week_start: "2027-11-29"
+      published_on: "2027-11-29"
+      theme: "ポイントの行方"
+      introduction: "Suicaのオートチャージと、東京ポイントをもらう前後。貯め方だけでなく、使うところまで。"
+      article_ids: [a0v9lkl83yp, ute2l1_n1, p-r9ujk7_q]
+    - week_start: "2027-12-06"
+      published_on: "2027-12-06"
+      theme: "実物を見に"
+      introduction: "画面で見られるものを、わざわざ見に行く理由。実物を見ようという話と、紅葉を見に出かけた話。"
+      article_ids: [cswqgmxb78, xkoxgidex_n]
+    - week_start: "2027-12-13"
+      published_on: "2027-12-13"
+      theme: "漫才を観る"
+      introduction: "M-1に今さらどハマりした話と、「自分らしく」で片付けない話。観て笑ったあとに残るもの。"
+      article_ids: [rbba71-kn, zo1xfslv9ko]
+    - week_start: "2027-12-20"
+      published_on: "2027-12-20"
+      theme: "年の瀬の一杯"
+      introduction: "赤羽で飲む夜と、大人になってから話せるようになったこと。年の瀬に読みたい酒の席の二本。"
+      article_ids: [rinr3n5z0or, av6cjcg59r]
