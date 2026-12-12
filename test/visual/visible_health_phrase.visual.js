@@ -73,6 +73,11 @@ test("multiple visible phrases and navigation restore the appropriate logo", asy
     props.articles[0].content = `<p id="first-phrase">${phrase}</p><p id="second-phrase">${phrase}</p>`
   })
   await openPage(page, "/")
+  await expect(page.getByRole("heading", { name: "思い込み" })).toBeVisible()
+  await page.locator("#first-phrase").evaluate((element) => {
+    const headerHeight = document.querySelector("header").getBoundingClientRect().height
+    window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top - headerHeight - 24)
+  })
   const logo = page.locator('header img[aria-hidden="false"]')
   await expect(logo).toHaveAttribute("alt", limitedAlt)
   await page.locator("#first-phrase").evaluate((element) => element.remove())
