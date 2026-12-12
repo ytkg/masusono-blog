@@ -54,6 +54,13 @@ test("トップページの初回HTMLに説明文と記事一覧を含める", a
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://masusono.com/")
     await expect(page.getByRole("link", { name: "週末の散歩で見つけたもの", exact: true })).toBeVisible()
     await expect(page.locator("main")).toContainText("駅を出て、いつもと違う道を歩きました。")
+
+    const indexResponse = await page.goto("/articles")
+    expect(indexResponse.status()).toBe(200)
+    await expect(page.locator("#app[data-server-rendered]")).toBeVisible()
+    await expect(page.getByRole("heading", { name: "記事一覧", level: 1 })).toBeVisible()
+    await expect(page.getByRole("link", { name: "週末の散歩で見つけたもの", exact: true })).toBeVisible()
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://masusono.com/articles")
   } finally {
     await context.close()
   }
@@ -102,7 +109,7 @@ test("SSRのhydrationとInertia遷移後も操作できる", async ({ page }) =>
   await expect(page.locator("#app[data-server-rendered]")).toBeVisible()
   await page.getByRole("tab", { name: "書き出し", exact: true }).click()
   await expect(page.getByRole("tab", { name: "書き出し", exact: true })).toHaveAttribute("aria-selected", "true")
-  await page.getByRole("tab", { name: "フィード", exact: true }).click()
+  await page.getByRole("tab", { name: "新着", exact: true }).click()
   await page.getByRole("link", { name: "週末の散歩で見つけたもの", exact: true }).click()
   await expect(page).toHaveURL(/\/articles\/visual-article-1$/)
   await page.reload()
@@ -115,7 +122,7 @@ test("SSRのhydrationとInertia遷移後も操作できる", async ({ page }) =>
   await expect(page).toHaveURL(/\/$/)
   await page.getByRole("tab", { name: "書き出し", exact: true }).click()
   await expect(page.getByRole("tab", { name: "書き出し", exact: true })).toHaveAttribute("aria-selected", "true")
-  await page.getByRole("tab", { name: "フィード", exact: true }).click()
+  await page.getByRole("tab", { name: "新着", exact: true }).click()
   await page.getByRole("link", { name: "週末の散歩で見つけたもの", exact: true }).click()
   await expect(page).toHaveURL(/\/articles\/visual-article-1$/)
   await expect(page.locator("head title")).toHaveCount(1)

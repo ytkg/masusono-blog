@@ -30,6 +30,7 @@ RSpec.describe "Public page SSR", type: :request do
     allow(Rails.env).to receive(:test?).and_return(false)
     stub_request(:post, ssr_url).to_return(body: ssr_response.to_json, headers: { "Content-Type" => "application/json" })
     allow(SearchIndexUsecase).to receive(:call).and_return(props: { articles: [] })
+    allow(ArticlesIndexUsecase).to receive(:call).and_return(props: { articles: [] })
     allow(HomeIndexUsecase).to receive(:call).and_return(props: { articles: [] })
     allow(ArticleShowUsecase).to receive(:call).and_return(props: { article: { id: "article-1" } })
     allow(AuthorsIndexUsecase).to receive(:call).and_return(props: { authors: [] })
@@ -41,7 +42,7 @@ RSpec.describe "Public page SSR", type: :request do
     expect(InertiaRails.configuration.ssr_enabled).to be(true)
   end
 
-  [ "/", "/articles/article-1" ].each do |path|
+  [ "/", "/articles", "/articles/article-1" ].each do |path|
     it "#{path}の初回レスポンスにSSRの本文とメタ情報を含める" do
       get path, headers: html_headers
 

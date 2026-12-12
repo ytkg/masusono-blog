@@ -4,6 +4,7 @@ class SitemapEntriesBuilder
   STATIC_ENTRIES = [
     { path: "/", changefreq: "weekly", priority: 1.0 },
     { path: "/about", changefreq: "monthly", priority: 0.7 },
+    { path: "/articles", changefreq: "daily", priority: 0.8 },
     { path: "/authors", changefreq: "monthly", priority: 0.6 },
     { path: "/numbers", changefreq: "monthly", priority: 0.5 },
     { path: "/others", changefreq: "monthly", priority: 0.4 }

@@ -1,4 +1,8 @@
 class ArticlesController < ApplicationController
+  def index
+    render_inertia_result(ArticlesIndexUsecase.call, component: "articles")
+  end
+
   def show
     result = ArticleShowUsecase.call(article_id: params[:article_id])
 

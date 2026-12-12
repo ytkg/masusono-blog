@@ -30,6 +30,7 @@ describe("FloatingBottomNavigation", () => {
     render(<FloatingBottomNavigation />)
 
     expect(screen.getByText("ホーム").closest("a")).toHaveAttribute("href", "/")
+    expect(screen.getByRole("link", { name: "記事" })).toHaveAttribute("href", "/articles")
     expect(screen.getByText("検索").closest("a")).toHaveAttribute("href", "/search")
     expect(screen.getByText("著者").closest("a")).toHaveAttribute("href", "/authors")
     expect(screen.getByText("数字").closest("a")).toHaveAttribute("href", "/numbers")
@@ -49,7 +50,7 @@ describe("FloatingBottomNavigation", () => {
 
     expect(screen.getByText("検索").closest("a")).not.toHaveAttribute("data-prefetch")
 
-    const prefetchedLabels = ["ホーム", "著者", "数字", "その他！"]
+    const prefetchedLabels = ["ホーム", "記事", "著者", "数字", "その他！"]
 
     prefetchedLabels.forEach((label) => {
       expect(screen.getByText(label).closest("a")).toHaveAttribute("data-prefetch", '["hover","mount"]')
@@ -81,14 +82,13 @@ describe("FloatingBottomNavigation", () => {
     })
   })
 
-  it("検索タブを著者タブより左に表示する", () => {
+  it("ホームの直後に検索タブを表示する", () => {
     vi.mocked(usePage).mockReturnValue({ url: "/" })
 
     render(<FloatingBottomNavigation />)
 
-    expect(screen.getByText("検索").compareDocumentPosition(screen.getByText("著者"))).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    )
+    const home = screen.getByRole("link", { name: "ホーム", exact: true })
+    expect(home.nextElementSibling).toBe(screen.getByRole("link", { name: "検索", exact: true }))
   })
 
   it("検索ページでは検索タブを選択する", () => {
@@ -115,8 +115,14 @@ describe("FloatingBottomNavigation", () => {
     expect(screen.getByText("著者").closest(".Mui-selected")).toBeNull()
   })
 
+  it.each(["/articles", "/articles/post-1"])("記事一覧・詳細で記事タブを選ぶ: %s", (url) => {
+    vi.mocked(usePage).mockReturnValue({ url })
+    render(<FloatingBottomNavigation />)
+    expect(screen.getByRole("link", { name: "記事" })).toHaveAttribute("aria-current", "page")
+  })
+
   it("未定義パスではどのタブも選択しない", () => {
-    vi.mocked(usePage).mockReturnValue({ url: "/articles/post-1" })
+    vi.mocked(usePage).mockReturnValue({ url: "/not-a-page" })
 
     render(<FloatingBottomNavigation />)
 

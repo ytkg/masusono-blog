@@ -24,7 +24,7 @@ function publicPath(value) {
   const url = localUrl(value)
   return url &&
     url.pathname.length <= 512 &&
-    /^\/(?:|about|others|search|authors(?:\/[a-zA-Z0-9_-]+)?|numbers|articles\/[a-zA-Z0-9_-]+|blog(?:\/[a-zA-Z0-9_-]+)?)$/.test(
+    /^\/(?:|about|others|search|authors(?:\/[a-zA-Z0-9_-]+)?|numbers|articles(?:\/[a-zA-Z0-9_-]+)?|blog(?:\/[a-zA-Z0-9_-]+)?)$/.test(
       url.pathname,
     )
     ? url.pathname

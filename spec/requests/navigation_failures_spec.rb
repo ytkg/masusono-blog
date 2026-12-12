@@ -4,7 +4,7 @@ RSpec.describe "Navigation failure reports", type: :request do
   include ActiveSupport::Testing::TimeHelpers
   let(:failure) do
     {
-      kind: "http_exception", path: "/authors?q=private", source_path: "/search?q=private",
+      kind: "http_exception", path: "/articles?q=private", source_path: "/search?q=private",
       status: 502, response_request_id: "request-123", content_type: "text/html",
       prefetch: false, prefetch_in_flight: true, elapsed_ms: 350, online: true, service_worker: false
     }
@@ -21,7 +21,7 @@ RSpec.describe "Navigation failure reports", type: :request do
     expect(response.headers["Cache-Control"]).to include("no-store")
     expect(response.headers["X-Request-Id"]).to be_present
     expect(StructuredLogging::EventLogger).to have_received(:navigation_failure).with(payload: {
-      kind: "http_exception", path: "/authors", source_path: "/search", status: 502,
+      kind: "http_exception", path: "/articles", source_path: "/search", status: 502,
       response_request_id: "request-123", content_type: "text/html", prefetch: false,
       prefetch_in_flight: true, elapsed_ms: 350, online: true, service_worker: false
     })

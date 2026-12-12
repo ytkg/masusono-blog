@@ -46,8 +46,8 @@ export const bottomNavigationSx = {
     minWidth: 0,
     flex: "1 1 0",
     position: "relative",
-    px: { xs: 1, sm: 1.25 },
-    mx: 0.25,
+    px: { xs: 0, sm: 1.25 },
+    mx: { xs: 0, sm: 0.25 },
     borderRadius: 999,
     color: "text.secondary",
     "&.Mui-selected": {
