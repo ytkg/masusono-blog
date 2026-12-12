@@ -1,13 +1,15 @@
 import Box from "@mui/material/Box"
 import Button from "@mui/material/Button"
 import MenuItem from "@mui/material/MenuItem"
-import TextField from "@mui/material/TextField"
+import Select from "@mui/material/Select"
 import Typography from "@mui/material/Typography"
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft"
 import ChevronRightIcon from "@mui/icons-material/ChevronRight"
 import useCalendarFeed from "./useCalendarFeed"
 import EmptyStatus from "../../shared/components/EmptyStatus"
 import ArticlesList from "./ArticlesList"
+
+const calendarAccent = "#765ba3"
 
 const monthLengths = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
@@ -27,11 +29,11 @@ export default function CalendarFeed() {
   if (!groups.length) return <EmptyStatus>記事がありません。</EmptyStatus>
 
   const { month, day: selectedDay } = selection
-  const articlesByDay = new Map(
-    groups
-      .filter(({ monthDay }) => Number(monthDay.split("/")[0]) === month)
-      .map(({ monthDay, articles }) => [Number(monthDay.split("/")[1]), articles]),
-  )
+  const articlesByDay = new Map()
+  for (const { monthDay, articles } of groups) {
+    const [articleMonth, day] = monthDay.split("/").map(Number)
+    if (articleMonth === month) articlesByDay.set(day, articles)
+  }
   const selectedLabel = `${month}月${selectedDay}日`
 
   return (
@@ -44,20 +46,24 @@ export default function CalendarFeed() {
         >
           <ChevronLeftIcon />
         </Button>
-        <TextField
-          select
-          label="月"
+        <Select
+          variant="standard"
+          disableUnderline
+          inputProps={{ "aria-label": "月" }}
           value={month}
           onChange={(event) => changeMonth(Number(event.target.value))}
-          size="small"
-          sx={{ minWidth: 120 }}
+          sx={{
+            fontSize: "1.125rem",
+            fontWeight: 700,
+            "& .MuiSelect-select": { minHeight: 44, display: "flex", alignItems: "center", boxSizing: "border-box" },
+          }}
         >
           {monthLengths.map((_, index) => (
             <MenuItem key={index + 1} value={index + 1}>
               {index + 1}月
             </MenuItem>
           ))}
-        </TextField>
+        </Select>
         <Button
           aria-label="翌月"
           onClick={() => changeMonth(month === 12 ? 1 : month + 1)}
@@ -76,40 +82,15 @@ export default function CalendarFeed() {
           const selected = selectedDay === day
           const today = todayMonth === month && todayDay === day
           return (
-            <Button
+            <CalendarDayButton
               key={day}
-              disabled={!count}
-              aria-label={`${month}月${day}日、記事${count}件`}
-              aria-pressed={selected}
-              aria-current={today ? "date" : undefined}
+              month={month}
+              day={day}
+              count={count}
+              selected={selected}
+              today={today}
               onClick={() => selectDay(day)}
-              sx={{
-                minWidth: 0,
-                minHeight: { xs: 48, sm: 52 },
-                px: 0,
-                py: 0.5,
-                flexDirection: "column",
-                border: "1px solid",
-                borderColor: selected || today ? "primary.main" : "divider",
-                ...(today && {
-                  outline: "2px solid",
-                  outlineColor: selected ? "primary.contrastText" : "primary.main",
-                  outlineOffset: -4,
-                }),
-                bgcolor: selected ? "primary.main" : "background.paper",
-                color: selected ? "primary.contrastText" : "text.primary",
-                "&.Mui-focusVisible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2 },
-                "&:hover": { bgcolor: selected ? "primary.dark" : "action.hover" },
-                "&.Mui-disabled": { color: "text.disabled", borderColor: today ? "primary.main" : "divider" },
-              }}
-            >
-              <Typography component="span" sx={{ fontWeight: 700 }}>
-                {day}
-              </Typography>
-              <Typography component="span" sx={{ fontSize: { xs: 10, sm: 12 } }}>
-                {count}件
-              </Typography>
-            </Button>
+            />
           )
         })}
       </Box>
@@ -122,5 +103,48 @@ export default function CalendarFeed() {
         </Box>
       ) : null}
     </Box>
+  )
+}
+
+function CalendarDayButton({ month, day, count, selected, today, onClick }) {
+  return (
+    <Button
+      disabled={!count}
+      aria-label={`${month}月${day}日、記事${count}件`}
+      aria-pressed={selected}
+      aria-current={today ? "date" : undefined}
+      onClick={onClick}
+      sx={{
+        minWidth: 0,
+        minHeight: { xs: 44, sm: 48 },
+        position: "relative",
+        px: 0,
+        borderRadius: 2,
+        bgcolor: selected ? "#5c447d" : today ? "action.selected" : count ? "#f2eef8" : "transparent",
+        color: selected ? "common.white" : "text.primary",
+        "&.Mui-focusVisible": { outline: "2px solid", outlineColor: calendarAccent, outlineOffset: 2 },
+        "&:hover": { bgcolor: selected ? "#4c386a" : "#ebe5f4" },
+        "&.Mui-disabled": { color: "text.secondary" },
+      }}
+    >
+      <Typography component="span" sx={{ fontWeight: count || today ? 700 : 400, transform: "translateY(-3px)" }}>
+        {day}
+      </Typography>
+      {count > 0 && (
+        <Box
+          component="span"
+          aria-hidden="true"
+          sx={{
+            position: "absolute",
+            bottom: 3,
+            fontSize: "10px",
+            lineHeight: "12px",
+            color: selected ? "common.white" : calendarAccent,
+          }}
+        >
+          {count}件
+        </Box>
+      )}
+    </Button>
   )
 }
