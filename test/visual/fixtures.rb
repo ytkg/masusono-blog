@@ -34,6 +34,11 @@ module VisualTestFixtures
     }
   ].freeze
 
+  EDITORIAL_ARTICLES = [
+    ARTICLES[0].merge(id: "1us1swtyc", title: "思ってたんと違う。"),
+    ARTICLES[1].merge(id: "p9f5pegwpb", title: "聞き間違い？")
+  ].freeze
+
   METRICS = {
     distribution: Array.new(11) { |index| { minChars: index * 200, maxChars: index == 10 ? nil : index * 200 + 199, articles: index.zero? ? 2 : 0 } },
     rows: [
@@ -97,8 +102,11 @@ module VisualTestFixtures
         return VisualTestFixtures::ARTICLES[1].merge(id: id, title: "私に秋服を着させてくれ", tags: "秋服")
       end
 
-      VisualTestFixtures::ARTICLES.find { |article| article[:id] == id }
+      VisualTestFixtures::ARTICLES.find { |article| article[:id] == id } ||
+        VisualTestFixtures::EDITORIAL_ARTICLES.find { |article| article[:id] == id }
     end
+
+    def find_many(ids) = ids.filter_map { |id| find(id) }
 
     def for_author(author_id) = VisualTestFixtures::ARTICLES.select { |article| article[:author][:id] == author_id }
   end

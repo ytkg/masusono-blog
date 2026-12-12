@@ -72,7 +72,7 @@ test("home latest and standalone article list", async ({ page }) => {
   await openPage(page, "/")
   await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
   await screenshot(page, "home-feed")
-  await expect(page.getByRole("tab")).toHaveText(["新着", "書き出し", "こよみ"])
+  await expect(page.getByRole("tab")).toHaveText(["新着", "よりぬき", "書き出し", "こよみ"])
   await page.getByRole("link", { name: "すべての記事を見る" }).click()
   await expect(page).toHaveURL(/\/articles$/)
   await expect(page.getByRole("heading", { name: "記事一覧", level: 1 })).toBeVisible()
@@ -80,6 +80,19 @@ test("home latest and standalone article list", async ({ page }) => {
   await screenshot(page, "articles-feed")
   await page.goBack()
   await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
+})
+
+test("home editorial picks", async ({ page }) => {
+  await openPage(page, "/")
+  await page.getByRole("tab", { name: "よりぬき" }).click()
+  const picks = page.getByRole("region", { name: "今週のよりぬき" })
+  await expect(picks.getByRole("heading", { name: "思い込み" })).toBeVisible()
+  await expect(picks.getByRole("heading", { level: 3 })).toHaveCount(2)
+  await screenshot(page, "home-editorial")
+  await picks.getByRole("link", { name: "思ってたんと違う。" }).click()
+  await expect(page).toHaveURL(/\/articles\/1us1swtyc$/)
+  await page.goBack()
+  await expect(page.getByRole("tab", { name: "よりぬき" })).toHaveAttribute("aria-selected", "true")
 })
 
 test("home calendar", async ({ page }) => {
