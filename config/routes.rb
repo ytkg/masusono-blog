@@ -14,8 +14,7 @@ Rails.application.routes.draw do
   get "numbers", to: "numbers#index"
   get "authors/:author_id", to: "authors#show"
   get "articles/:article_id/ogp/:version.png", to: "article_images#show", as: :article_image
-  get "articles/:article_id", to: "blog#show"
-  get "blog", to: "blog#index"
+  get "articles/:article_id", to: "articles#show"
   scope "/api/app/management", module: :admin do
     resource :session, only: %i[show create], defaults: { format: :json }
     resources :media, only: %i[index create], defaults: { format: :json }
@@ -25,9 +24,6 @@ Rails.application.routes.draw do
     namespace :microcms do
       resources :articles, only: :create
     end
-  end
-  constraints(lambda { |request| request.path_parameters[:article_id] != "365" }) do
-    get "blog/:article_id", to: redirect("/articles/%{article_id}")
   end
   namespace :api do
     namespace :app do

@@ -31,7 +31,7 @@ RSpec.describe "Public page SSR", type: :request do
     stub_request(:post, ssr_url).to_return(body: ssr_response.to_json, headers: { "Content-Type" => "application/json" })
     allow(SearchIndexUsecase).to receive(:call).and_return(props: { articles: [] })
     allow(HomeIndexUsecase).to receive(:call).and_return(props: { articles: [] })
-    allow(BlogShowUsecase).to receive(:call).and_return(props: { article: { id: "article-1" } })
+    allow(ArticleShowUsecase).to receive(:call).and_return(props: { article: { id: "article-1" } })
     allow(AuthorsIndexUsecase).to receive(:call).and_return(props: { authors: [] })
     allow(NumbersIndexUsecase).to receive(:call).and_return(props: { metrics: {} })
     allow(AuthorShowUsecase).to receive(:call).and_return(props: { author: { id: "author-1" }, articles: [] })
@@ -99,7 +99,7 @@ RSpec.describe "Public page SSR", type: :request do
   end
 
   it "記事が存在しない場合の404を維持する" do
-    allow(BlogShowUsecase).to receive(:call).and_return(props: { article: nil })
+    allow(ArticleShowUsecase).to receive(:call).and_return(props: { article: nil })
 
     get "/articles/missing", headers: html_headers
 

@@ -9,11 +9,12 @@ RSpec.describe "Web routes", type: :routing do
     expect(get: "/").to route_to("home#index")
   end
 
-  it "routes /blog to blog#index" do
-    expect(get: "/blog").to route_to("blog#index")
+  it "does not route the retired /blog page" do
+    expect(get: "/blog").not_to be_routable
   end
 
-  it "does not route the retired /blog/365 page" do
+  it "does not route legacy article paths" do
+    expect(get: "/blog/article-1").not_to be_routable
     expect(get: "/blog/365").not_to be_routable
   end
 
@@ -29,8 +30,8 @@ RSpec.describe "Web routes", type: :routing do
     expect(get: "/authors/9wgrey2lh3").to route_to("authors#show", author_id: "9wgrey2lh3")
   end
 
-  it "routes /articles/:article_id to blog#show" do
-    expect(get: "/articles/article-1").to route_to("blog#show", article_id: "article-1")
+  it "routes /articles/:article_id to articles#show" do
+    expect(get: "/articles/article-1").to route_to("articles#show", article_id: "article-1")
   end
 
   it "routes /api/app/masuda_run/rankings.json to api/app/masuda_run/rankings#index" do
