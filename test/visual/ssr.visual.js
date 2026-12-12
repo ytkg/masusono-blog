@@ -55,7 +55,8 @@ test("トップページの初回HTMLに説明文と記事一覧を含める", a
     await expect(page.locator("#home > section > div > :is(h1, h2)")).toHaveText(["よりぬき", "新着", "こよみ", "書き出し"])
     const picks = page.getByRole("region", { name: "よりぬき" })
     await expect(picks.getByRole("heading", { name: "思い込み" })).toBeVisible()
-    await expect(picks.getByRole("link", { name: "思ってたんと違う。" })).toBeVisible()
+    await expect(picks.getByText(/^大人になったらできるはずだったこと。/)).toBeVisible()
+    await expect(picks.getByRole("link", { name: "思ってたんと違う。" })).toHaveAttribute("href", "/articles/1us1swtyc")
     await expect(page.getByRole("link", { name: "週末の散歩で見つけたもの", exact: true })).toBeVisible()
     await expect(page.locator("main")).toContainText("駅を出て、いつもと違う道を歩きました。")
 

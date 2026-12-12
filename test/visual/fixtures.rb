@@ -88,6 +88,18 @@ module VisualTestFixtures
     }
   ].freeze
 
+  module Editorial
+    def call
+      super(today: Date.new(2026, 12, 28), editions: [ {
+        week_start: "2026-12-28",
+        published_on: "2026-12-28",
+        theme: "思い込み",
+        introduction: "大人になったらできるはずだったこと。友だちのひと言で、引っ込んだ涙。思っていたのと少し違った、ふたりの話。",
+        article_ids: VisualTestFixtures::EDITORIAL_ARTICLES.pluck(:id)
+      } ])
+    end
+  end
+
   module Articles
     def fetch_by_filter(filters) = []
 

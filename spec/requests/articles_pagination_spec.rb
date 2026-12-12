@@ -10,9 +10,15 @@ RSpec.describe "Public articles pagination", type: :request do
   end
 
   describe "ホーム" do
-    let(:edition) { Rails.application.config_for(:editorial_home) }
+    let(:edition) { Rails.application.config_for(:editorial_home).fetch(:editions).find { |row| row[:week_start] == "2026-12-28" } }
     let(:editorial_ids) { edition.fetch(:article_ids) }
     let(:editorial_query) { { ids: editorial_ids.join(","), limit: "100", offset: "0", orders: "-publishedAt" } }
+
+    include ActiveSupport::Testing::TimeHelpers
+
+    around do |example|
+      travel_to(Time.zone.local(2026, 12, 28)) { example.run }
+    end
 
     before do
       stub_microcms_get(endpoint:, query: { limit: "3", offset: "0", orders: "-publishedAt" },
@@ -30,6 +36,12 @@ RSpec.describe "Public articles pagination", type: :request do
       expect(inertia.props.dig("editorial", "theme")).to eq(edition.fetch(:theme))
       expect(inertia.props.dig("editorial", "articles").pluck("id")).to eq(editorial_ids)
       expect(inertia.props).not_to have_key("pagination")
+      editorial = inertia.props.fetch("editorial")
+
+      get "/api/app/editorial_articles"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to eq(editorial)
     end
 
     it "よりぬきの取得に失敗しても新着を表示できる" do

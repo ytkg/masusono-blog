@@ -2,9 +2,16 @@ require "rails_helper"
 
 RSpec.describe "Editorial articles", type: :request do
   let(:endpoint) { Microcms::FetchArticlesService::ENDPOINT }
-  let(:edition) { Rails.application.config_for(:editorial_home) }
+  let(:edition) { Rails.application.config_for(:editorial_home).fetch(:editions).find { |row| row[:week_start] == "2026-12-28" } }
   let(:ids) { edition.fetch(:article_ids) }
+  let(:request_time) { Time.zone.local(2026, 12, 28) }
   let(:query) { { ids: ids.join(","), limit: "100", offset: "0", orders: "-publishedAt" } }
+
+  include ActiveSupport::Testing::TimeHelpers
+
+  around do |example|
+    travel_to(request_time) { example.run }
+  end
 
   it "特集のテーマ・紹介文と、設定順の記事を返す" do
     articles = ids.map { |id| { id:, content: "<p>記事の本文</p>" } }
@@ -35,6 +42,17 @@ RSpec.describe "Editorial articles", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body.fetch("articles")).to eq([])
+  end
+
+  context "掲載枠がない場合" do
+    let(:request_time) { Time.zone.local(2026, 12, 11, 23, 59) }
+
+    it "microCMSに問い合わせず空の特集を返す" do
+      get "/api/app/editorial_articles"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to eq("theme" => "", "introduction" => "", "articles" => [])
+    end
   end
 
   it "上流のタイムアウトを共通エラーで返す" do

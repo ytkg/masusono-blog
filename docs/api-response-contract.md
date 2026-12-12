@@ -25,7 +25,7 @@ Response: `{ "articles": Array<Article>, "pagination": { "nextOffset": Integer |
 
 ## GET /api/app/editorial_articles
 
-設定済みの特集を返す。ホームの「よりぬき」は同じデータを初回HTMLに含める。認証不要。内容が取得できた記事だけを設定順で返し、取得可能な記事がなければ `articles` は空配列。レスポンスは `Cache-Control: no-store` を返し、upstream 障害は共通エラー形式で返す。
+日本時間の掲載期間に該当する週の特集を返す。掲載枠がない日は microCMS に問い合わせず、`theme` と `introduction` は空文字、`articles` は空配列を返す。ホームの「よりぬき」は同じデータを初回HTMLに含める。認証不要。内容が取得できた記事だけを設定順で返し、取得可能な記事がなければ `articles` は空配列。レスポンスは `Cache-Control: no-store` を返し、upstream 障害は共通エラー形式で返す。
 
 Response: `{ "theme": String, "introduction": String, "articles": Array<Article> }`
 
