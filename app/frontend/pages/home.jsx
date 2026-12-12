@@ -1,38 +1,26 @@
-import { HEADER_HEIGHT } from "../layouts/pageLayout"
-import useHomeTabState from "../features/blog/useHomeTabState"
+import { Link } from "@inertiajs/react"
+import { useEffect } from "react"
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward"
+import Box from "@mui/material/Box"
+import Button from "@mui/material/Button"
+import Typography from "@mui/material/Typography"
+import AllSentenceFeed from "../features/blog/AllSentenceFeed"
+import ArticlesList from "../features/blog/ArticlesList"
+import CalendarFeed from "../features/blog/CalendarFeed"
+import EditorialPicks from "../features/blog/EditorialPicks"
 import useArticleFeedScrollRestoration from "../features/blog/useArticleFeedScrollRestoration"
 import useImmediateRemember from "@/shared/hooks/useImmediateRemember"
-import { useEffect, useId } from "react"
-import Box from "@mui/material/Box"
-import Tab from "@mui/material/Tab"
-import Tabs from "@mui/material/Tabs"
 import { ensureUserIdCookie } from "@/shared/lib/userId"
-import { HOME_TABS } from "../features/blog/HomeTabs"
 import PageContainer from "../shared/components/PageContainer"
 import SeoHead from "../shared/components/SeoHead"
 
-const HOME_TAB_HEIGHT = 38
-const compactTabSx = {
-  minHeight: HOME_TAB_HEIGHT,
-  minWidth: 0,
-  px: 0.5,
-  py: 0.75,
-}
-
-export default function Home({ articles = [] }) {
-  const tabsId = useId()
-  const { mode, changeMode } = useHomeTabState()
+export default function Home({ articles = [], editorial }) {
   const { state, stateRef, commit } = useImmediateRemember({}, "home-articles")
   useArticleFeedScrollRestoration({ scrollY: state.scrollY, stateRef, commit })
-  const activeTab = HOME_TABS.find((tab) => tab.id === mode)
 
   useEffect(() => {
     ensureUserIdCookie()
   }, [])
-
-  function handleModeChange(_, nextMode) {
-    changeMode(nextMode)
-  }
 
   return (
     <>
@@ -41,47 +29,59 @@ export default function Home({ articles = [] }) {
         description="増田とその仲間たちが、日々の出来事や思ったことを気ままに綴る「増田とその他！」。日常のブログから、気軽に遊べるミニゲームまで。"
         canonicalPath="/"
       />
-      <PageContainer id="home" sx={{ pt: 0 }}>
-        <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 1.5 }}>
-          <Box
-            sx={{
-              position: "sticky",
-              top: HEADER_HEIGHT,
-              zIndex: (theme) => theme.zIndex.appBar - 1,
-              bgcolor: "background.default",
-              borderBottom: "1px solid",
-              borderColor: "divider",
-            }}
+      <PageContainer
+        id="home"
+        sx={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr)",
+          gap: 2,
+          overflowWrap: "anywhere",
+        }}
+      >
+        <HomeSection id="home-editorial" title="よりぬき" headingComponent="h1">
+          <EditorialPicks editorial={editorial} />
+        </HomeSection>
+        <HomeSection id="home-latest" title="新着">
+          <ArticlesList articles={articles} />
+          <Button
+            component={Link}
+            href="/articles"
+            variant="outlined"
+            fullWidth
+            endIcon={<ArrowForwardIcon />}
+            sx={{ mt: 2, minHeight: 44, borderColor: "divider", borderRadius: 2, fontWeight: 700 }}
           >
-            <Tabs
-              value={mode}
-              onChange={handleModeChange}
-              aria-label="トップページの表示切り替え"
-              variant="fullWidth"
-              sx={{ minHeight: HOME_TAB_HEIGHT }}
-            >
-              {HOME_TABS.map((tab) => (
-                <Tab
-                  key={tab.id}
-                  id={`${tabsId}-${tab.id}`}
-                  aria-controls={`${tabsId}-panel`}
-                  label={tab.label}
-                  value={tab.id}
-                  sx={compactTabSx}
-                />
-              ))}
-            </Tabs>
-          </Box>
-          <Box
-            role="tabpanel"
-            id={`${tabsId}-panel`}
-            aria-labelledby={`${tabsId}-${mode}`}
-            sx={{ pt: mode === "calendar" ? 0.5 : 1 }}
-          >
-            {activeTab?.renderContent({ articles })}
-          </Box>
-        </Box>
+            すべての記事を見る
+          </Button>
+        </HomeSection>
+        <HomeSection id="home-calendar" title="こよみ">
+          <CalendarFeed />
+        </HomeSection>
+        <HomeSection id="home-beginnings" title="書き出し">
+          <AllSentenceFeed />
+        </HomeSection>
       </PageContainer>
     </>
+  )
+}
+
+function HomeSection({ id, title, headingComponent = "h2", children }) {
+  return (
+    <Box
+      component="section"
+      aria-labelledby={id}
+      sx={{
+        bgcolor: "background.paper",
+        border: "1px solid",
+        borderColor: "divider",
+        borderRadius: 2,
+        p: { xs: 1.5, sm: 2.5 },
+      }}
+    >
+      <Typography id={id} component={headingComponent} variant="h5" sx={{ mb: 1.5, fontWeight: 700 }}>
+        {title}
+      </Typography>
+      {children}
+    </Box>
   )
 }
