@@ -43,7 +43,7 @@ test("logo setting persists through reload, navigation and SSR", async ({ page }
   const onHtml = await page.request.get("/articles/visual-article-1")
   expect(await onHtml.text()).toContain('alt="増田とその他！と、私の体調"')
   await page.getByRole("link", { name: "ホーム", exact: true }).click()
-  await expect(page.getByRole("tab", { name: "新着", exact: true })).toBeVisible()
+  await expect(page.getByRole("region", { name: "新着", exact: true })).toBeVisible()
   await expect(logo).toHaveAttribute("alt", "増田とその他！と、私の体調")
   await openPage(page, "/others")
   await page.getByRole("button", { name: "設定を開く" }).click()

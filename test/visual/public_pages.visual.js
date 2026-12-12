@@ -68,70 +68,66 @@ async function expectPageHeading(page, name) {
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.width)
 }
 
-test("home latest and standalone article list", async ({ page }) => {
+test("home sections and standalone article list", async ({ page }) => {
   await openPage(page, "/")
-  await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
+  await expect(page.getByRole("region", { name: "新着" })).toBeVisible()
+  const headings = page.locator("#home > section > :is(h1, h2)")
+  await expect(headings).toHaveText(["よりぬき", "新着", "こよみ", "書き出し"])
+  await expect(page.getByRole("tablist")).toHaveCount(0)
+  await expect(page.getByRole("heading", { name: "思い込み" })).toBeVisible()
   await screenshot(page, "home-feed")
-  await expect(page.getByRole("tab")).toHaveText(["新着", "よりぬき", "書き出し", "こよみ"])
   await page.getByRole("link", { name: "すべての記事を見る" }).click()
   await expect(page).toHaveURL(/\/articles$/)
   await expect(page.getByRole("heading", { name: "記事一覧", level: 1 })).toBeVisible()
   await expect(page.getByRole("tab")).toHaveCount(0)
   await screenshot(page, "articles-feed")
   await page.goBack()
-  await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
+  await expect(page.getByRole("region", { name: "新着" })).toBeVisible()
 })
 
-test.describe("home editorial picks", () => {
-  test.use({ serviceWorkers: "block" })
+test("home editorial picks and article navigation", async ({ page }) => {
+  await openPage(page, "/")
+  const panel = page.getByRole("region", { name: "よりぬき" })
+  await expect(panel.getByRole("heading", { name: "思い込み" })).toBeVisible()
+  await expect(panel.getByRole("heading", { level: 3 })).toHaveCount(2)
+  await panel.getByRole("link", { name: "思ってたんと違う。" }).click()
+  await expect(page).toHaveURL(/\/articles\/1us1swtyc$/)
+  await page.goBack()
+  await expect(panel.getByRole("heading", { name: "思い込み" })).toBeVisible()
+})
 
-  test("home editorial picks load on demand and retry", async ({ page }) => {
-    let attempts = 0
-    let shouldFail = true
-    await page.route("**/api/app/editorial_articles", (route) => {
-      attempts += 1
-      return shouldFail ? route.fulfill({ status: 500, json: {} }) : route.continue()
-    })
-    await openPage(page, "/")
-    expect(attempts).toBe(0)
-    await page.getByRole("tab", { name: "よりぬき" }).click()
-    const panel = page.getByRole("tabpanel", { name: "よりぬき" })
-    await expect(panel.getByRole("status")).toContainText("記事を読み込めませんでした。")
-    shouldFail = false
-    await panel.getByRole("button", { name: "再試行" }).click()
-    const picks = page.getByRole("region", { name: "今週のよりぬき" })
-    await expect(picks.getByRole("heading", { name: "思い込み" })).toBeVisible()
-    await expect(picks.getByRole("heading", { level: 3 })).toHaveCount(2)
-    await screenshot(page, "home-editorial")
-    await picks.getByRole("link", { name: "思ってたんと違う。" }).click()
-    await expect(page).toHaveURL(/\/articles\/1us1swtyc$/)
-    await page.goBack()
-    await expect(page.getByRole("tab", { name: "よりぬき" })).toHaveAttribute("aria-selected", "true")
+async function scrollHomeSection(page, section) {
+  await expect(page.getByRole("heading", { name: "思い込み" })).toBeVisible()
+  await section.evaluate((element) => {
+    const headerHeight = document.querySelector("header").getBoundingClientRect().height
+    window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top - headerHeight - 12)
   })
-})
+}
 
 test("home calendar", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-01-12T12:00:00+09:00"))
   await openPage(page, "/")
-  await page.getByRole("tab", { name: "こよみ" }).click()
   const day = page.getByRole("button", { name: /^1月12日、記事/ })
   await expect(day).toHaveAttribute("aria-pressed", "false")
   await expect(day).toHaveAttribute("aria-current", "date")
   await expect(page.getByRole("button", { name: "1月1日、記事0件" })).toBeDisabled()
-  const calendar = page.getByRole("tabpanel", { name: "こよみ" })
+  const calendar = page.getByRole("region", { name: "こよみ" })
   await expect(calendar.getByText("0件", { exact: true })).toHaveCount(0)
   await expect(day.getByText("1件", { exact: true })).toBeVisible()
+  await scrollHomeSection(page, calendar)
   await screenshot(page, "home-calendar-collapsed")
   await day.focus()
   await page.keyboard.press("Enter")
   await expect(day).toHaveAttribute("aria-pressed", "true")
   const dateHeading = page.getByRole("heading", { name: "1月12日", exact: true })
   await expect(dateHeading).toBeVisible()
+  await scrollHomeSection(page, calendar)
   await screenshot(page, "home-calendar")
   const otherDay = page.getByRole("button", { name: /^1月15日、記事/ })
   await otherDay.click()
   await expect(day).toHaveAttribute("aria-pressed", "false")
   await expect(otherDay).toHaveAttribute("aria-pressed", "true")
+  await scrollHomeSection(page, calendar)
   await screenshot(page, "home-calendar-selected")
   await page.getByRole("button", { name: "翌月" }).click()
   await expect(dateHeading).not.toBeVisible()
@@ -140,9 +136,8 @@ test("home calendar", async ({ page }) => {
 
 test("home beginnings", async ({ page }) => {
   await openPage(page, "/")
-  await page.getByRole("tab", { name: "書き出し" }).click()
-  await expect(page.getByRole("tab", { name: "書き出し" })).toHaveAttribute("aria-selected", "true")
   await expect(page.locator(".sentence-card").first()).toBeVisible()
+  await scrollHomeSection(page, page.getByRole("region", { name: "書き出し" }))
   await screenshot(page, "home-beginnings")
 })
 
@@ -397,7 +392,7 @@ test("not found", async ({ page }) => {
   await expectPageHeading(page, "ページが見つかりません")
   await screenshot(page, "not-found")
   await page.getByRole("link", { name: "ホームに戻る" }).click()
-  await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
+  await expect(page.getByRole("region", { name: "新着" })).toBeVisible()
 })
 
 async function openAdmin(page) {
@@ -924,13 +919,14 @@ test("public empty status", async ({ page }) => {
 for (const target of ["title", "author", "sentence"]) {
   test(`article focus ${target}`, async ({ page }) => {
     await openPage(page, "/")
+    await expect(page.getByRole("heading", { name: "思い込み" })).toBeVisible()
     if (target === "sentence") {
-      await page.getByRole("tab", { name: "書き出し" }).click()
+      await expect(page.getByRole("combobox", { name: "月" })).toBeVisible()
     }
     const link = target === "title"
       ? page.getByRole("heading", { name: "週末の散歩で見つけたもの" }).getByRole("link")
       : target === "author"
-        ? page.getByTestId("article-meta-author").first()
+        ? page.getByRole("region", { name: "新着" }).getByTestId("article-meta-author").first()
         : page.locator(".sentence-card").first()
     await page.keyboard.press("Tab")
     await link.focus()
@@ -945,33 +941,31 @@ for (const target of ["title", "author", "sentence"]) {
 }
 
 for (const width of [390, 600, 1280]) {
-  for (const path of ["/", "/search"]) {
-    test(`sticky alignment ${width}px ${path}`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name !== "desktop")
-      await page.setViewportSize({ width, height: 844 })
-      await openPage(page, path)
-      await page.addStyleTag({ content: "main { min-height: 200vh; }" })
-      const fixed = path === "/" ? page.getByRole("tablist") : page.getByRole("textbox", { name: "記事を検索" })
-      const bounds = async () => fixed.evaluate((element) => {
-        let parent = element
-        while (parent && getComputedStyle(parent).position !== "sticky") parent = parent.parentElement
-        return {
-          top: parent.getBoundingClientRect().top,
-          headerBottom: document.querySelector("header").getBoundingClientRect().bottom,
-          headerHeight: document.querySelector("header").getBoundingClientRect().height,
-        }
-      })
-      for (const scrollY of [0, 80]) {
-        await page.evaluate((y) => window.scrollTo(0, y), scrollY)
-        await expect.poll(async () => {
-          const value = await bounds()
-          return Math.round(value.top - value.headerBottom)
-        }).toBe(0)
-        expect(Math.round((await bounds()).headerHeight)).toBe(width < 600 ? 45 : 55)
+  test(`sticky alignment ${width}px /search`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop")
+    await page.setViewportSize({ width, height: 844 })
+    await openPage(page, "/search")
+    await page.addStyleTag({ content: "main { min-height: 200vh; }" })
+    const fixed = page.getByRole("textbox", { name: "記事を検索" })
+    const bounds = async () => fixed.evaluate((element) => {
+      let parent = element
+      while (parent && getComputedStyle(parent).position !== "sticky") parent = parent.parentElement
+      return {
+        top: parent.getBoundingClientRect().top,
+        headerBottom: document.querySelector("header").getBoundingClientRect().bottom,
+        headerHeight: document.querySelector("header").getBoundingClientRect().height,
       }
-      await screenshot(page, `sticky-${path === "/" ? "home" : "search"}-${width}`)
     })
-  }
+    for (const scrollY of [0, 80]) {
+      await page.evaluate((y) => window.scrollTo(0, y), scrollY)
+      await expect.poll(async () => {
+        const value = await bounds()
+        return Math.round(value.top - value.headerBottom)
+      }).toBe(0)
+      expect(Math.round((await bounds()).headerHeight)).toBe(width < 600 ? 45 : 55)
+    }
+    await screenshot(page, `sticky-search-${width}`)
+  })
 }
 
 test("masuda tataki play and replay", async ({ page }) => {
