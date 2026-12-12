@@ -8,7 +8,11 @@ class YearAgoArticlesBuilder
     end
   end
 
-  def self.articles_for_previous_year(date, excluding_id:)
+  def self.latest_for(date:)
+    articles_for_previous_year(date).first
+  end
+
+  def self.articles_for_previous_year(date, excluding_id: nil)
     return [] unless date
     return [] if date.month == 2 && date.day == 29
 

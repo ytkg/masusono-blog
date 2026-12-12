@@ -19,7 +19,7 @@ const compactTabSx = {
   py: 0.75,
 }
 
-export default function Home({ articles = [] }) {
+export default function Home({ articles = [], calendarArticle }) {
   const tabsId = useId()
   const { mode, changeMode } = useHomeTabState()
   const { state, stateRef, commit } = useImmediateRemember({}, "home-articles")
@@ -76,9 +76,9 @@ export default function Home({ articles = [] }) {
             role="tabpanel"
             id={`${tabsId}-panel`}
             aria-labelledby={`${tabsId}-${mode}`}
-            sx={{ pt: mode === "calendar" ? 0.5 : 1 }}
+            sx={{ pt: mode === "calendar" ? 0.5 : 1, overflowWrap: "anywhere" }}
           >
-            {activeTab?.renderContent({ articles })}
+            {activeTab?.renderContent({ articles, calendarArticle })}
           </Box>
         </Box>
       </PageContainer>
