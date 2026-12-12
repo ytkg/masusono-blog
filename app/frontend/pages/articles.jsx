@@ -17,12 +17,12 @@ export default function Articles({ articles = [], pagination }) {
   return (
     <>
       <SeoHead
-        title="記事一覧"
+        title="記事"
         description="増田とその他！の記事一覧。新しい順に記事を読めます。"
         canonicalPath="/articles"
       />
       <PageContainer id="articles">
-        <PageHeading>記事一覧</PageHeading>
+        <PageHeading>記事</PageHeading>
         <ArticlesList articles={feed.articles} />
         <LoadMoreArticles {...feed} buffer={400} />
       </PageContainer>
