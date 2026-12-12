@@ -8,7 +8,7 @@ InertiaRails.configure do |config|
       !respond_to?(:request) ||
       request.path_parameters[:controller] == "errors" ||
       request.path == "/" ||
-      request.path.match?(%r{\A/articles/[^/]+\z})
+      request.path.match?(%r{\A/articles(?:/[^/]+)?\z})
     )
   }
   config.ssr_url ||= "http://127.0.0.1:13714" if Rails.env.production?

@@ -42,7 +42,7 @@ class NavigationFailurePayloadBuilder
     return if uri.host || uri.scheme
 
     path = uri.path
-    return unless path.match?(%r{\A/(?:|about|others|search|authors(?:/[a-zA-Z0-9_-]+)?|numbers|articles/[a-zA-Z0-9_-]+|blog(?:/[a-zA-Z0-9_-]+)?)\z})
+    return unless path.match?(%r{\A/(?:|about|others|search|authors(?:/[a-zA-Z0-9_-]+)?|numbers|articles(?:/[a-zA-Z0-9_-]+)?|blog(?:/[a-zA-Z0-9_-]+)?)\z})
 
     path
   rescue URI::InvalidURIError

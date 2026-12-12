@@ -1,14 +1,14 @@
-# トップページ・記事詳細のSSR
+# トップページ・記事一覧・記事詳細のSSR
 
 コマンドはリポジトリルートで実行します。管理対象 worktree では `docker compose` を専用 Compose ラッパーに置き換えます。
 
-トップページ（`/`）と記事詳細（`/articles/:id`）をInertia SSRで描画し、本文・リンク・SEO情報を初回HTMLに含めます。トップページは初回取得の最大10件を描画し、続きはブラウザで取得します。著者・紹介・検索・ミニアプリ・数字ページはブラウザで描画します。
+トップページ（`/`）、記事一覧（`/articles`）、記事詳細（`/articles/:id`）をInertia SSRで描画し、本文・リンク・SEO情報を初回HTMLに含めます。トップページの「新着」には最新3件を表示します。記事一覧は初回取得の最大10件を描画し、続きはブラウザで取得します。著者・紹介・検索・ミニアプリ・数字ページはブラウザで描画します。
 
 未定義のブラウザ向けURLは共通の404ページをSSRし、HTTP 404を返します。
 
 描画構成は `application/InertiaApp.jsx` でブラウザとSSRに共通化しています。`ArticleBody` は抜粋と展開を担当し、`ArticleHtml` はSSRと初回描画のHTMLを揃え、コード操作部品をマウント後に読み込みます。HTMLからの文字抽出は、ブラウザでは非表示のtemplate、SSRではparse5を使います。
 
-トップページと追加取得APIは `ArticlesPageQuery` で同じ記事・ページング情報を作り、それぞれのusecaseがpropsまたはJSONとして返します。フロントエンドでは `articlePages.js` がレスポンス検証と重複除去、`useArticleFeed` が取得状態、`useArticleFeedScrollRestoration` が履歴復元を担当します。自動取得の距離は `HOME_TABS` にタブごとに定義しています。
+記事一覧と追加取得APIは `ArticlesPageQuery` で同じ記事・ページング情報を作り、それぞれのusecaseがpropsまたはJSONとして返します。フロントエンドでは `articlePages.js` がレスポンス検証と重複除去、`useArticleFeed` が取得状態、`useArticleFeedScrollRestoration` が履歴復元を担当します。自動取得の距離は `pages/articles.jsx` で指定しています。
 
 Docker ComposeではViteのSSRエンドポイントをRailsから呼び出し、開発アセットはRailsのViteプロキシ経由で配信します。管理対象worktreeでは通常どおり専用の `compose.sh up --build` を使います。ホストでの開発はRailsと `npm run dev` を起動すると、Inertia RailsがViteを検出します。
 

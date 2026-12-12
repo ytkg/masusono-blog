@@ -1,7 +1,7 @@
 import { HEADER_HEIGHT } from "../layouts/pageLayout"
 import useHomeTabState from "../features/blog/useHomeTabState"
-import useArticleFeed from "../features/blog/useArticleFeed"
-import LoadMoreArticles from "../features/blog/LoadMoreArticles"
+import useArticleFeedScrollRestoration from "../features/blog/useArticleFeedScrollRestoration"
+import useImmediateRemember from "@/shared/hooks/useImmediateRemember"
 import { useEffect, useId } from "react"
 import Box from "@mui/material/Box"
 import Tab from "@mui/material/Tab"
@@ -17,10 +17,11 @@ const compactTabSx = {
   py: 0.75,
 }
 
-export default function Home({ articles = [], pagination }) {
+export default function Home({ articles = [] }) {
   const tabsId = useId()
   const { mode, changeMode } = useHomeTabState()
-  const feed = useArticleFeed(articles, pagination)
+  const { state, stateRef, commit } = useImmediateRemember({}, "home-articles")
+  useArticleFeedScrollRestoration({ scrollY: state.scrollY, stateRef, commit })
   const activeTab = HOME_TABS.find((tab) => tab.id === mode)
 
   useEffect(() => {
@@ -75,13 +76,7 @@ export default function Home({ articles = [], pagination }) {
             aria-labelledby={`${tabsId}-${mode}`}
             sx={{ pt: mode === "calendar" ? 0.5 : 1 }}
           >
-            {activeTab?.renderContent({
-              articles: feed.articles,
-              hasMore: feed.hasMore,
-            })}
-            {activeTab?.articleLoadBuffer !== undefined ? (
-              <LoadMoreArticles {...feed} buffer={activeTab.articleLoadBuffer} />
-            ) : null}
+            {activeTab?.renderContent({ articles })}
           </Box>
         </Box>
       </PageContainer>
