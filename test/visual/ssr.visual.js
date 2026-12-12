@@ -58,7 +58,8 @@ test("トップページの初回HTMLに説明文と記事一覧を含める", a
     const indexResponse = await page.goto("/articles")
     expect(indexResponse.status()).toBe(200)
     await expect(page.locator("#app[data-server-rendered]")).toBeVisible()
-    await expect(page.getByRole("heading", { name: "記事一覧", level: 1 })).toBeVisible()
+    await expect(page).toHaveTitle("記事 | 増田とその他！")
+    await expect(page.getByRole("heading", { name: "記事", exact: true, level: 1 })).toBeVisible()
     await expect(page.getByRole("link", { name: "週末の散歩で見つけたもの", exact: true })).toBeVisible()
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://masusono.com/articles")
   } finally {

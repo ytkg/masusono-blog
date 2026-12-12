@@ -75,7 +75,7 @@ test("home latest and standalone article list", async ({ page }) => {
   await expect(page.getByRole("tab")).toHaveText(["新着", "よりぬき", "書き出し", "こよみ"])
   await page.getByRole("link", { name: "すべての記事を見る" }).click()
   await expect(page).toHaveURL(/\/articles$/)
-  await expect(page.getByRole("heading", { name: "記事一覧", level: 1 })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "記事", exact: true, level: 1 })).toBeVisible()
   await expect(page.getByRole("tab")).toHaveCount(0)
   await screenshot(page, "articles-feed")
   await page.goBack()
