@@ -14,10 +14,12 @@ import SeoHead from "../shared/components/SeoHead"
 const HOME_TAB_HEIGHT = 38
 const compactTabSx = {
   minHeight: HOME_TAB_HEIGHT,
+  minWidth: 0,
+  px: 0.5,
   py: 0.75,
 }
 
-export default function Home({ articles = [] }) {
+export default function Home({ articles = [], editorial }) {
   const tabsId = useId()
   const { mode, changeMode } = useHomeTabState()
   const { state, stateRef, commit } = useImmediateRemember({}, "home-articles")
@@ -40,7 +42,7 @@ export default function Home({ articles = [] }) {
         canonicalPath="/"
       />
       <PageContainer id="home" sx={{ pt: 0 }}>
-        <Box sx={{ display: "grid", gap: 1.5 }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 1.5 }}>
           <Box
             sx={{
               position: "sticky",
@@ -76,7 +78,7 @@ export default function Home({ articles = [] }) {
             aria-labelledby={`${tabsId}-${mode}`}
             sx={{ pt: mode === "calendar" ? 0.5 : 1 }}
           >
-            {activeTab?.renderContent({ articles })}
+            {activeTab?.renderContent({ articles, editorial })}
           </Box>
         </Box>
       </PageContainer>

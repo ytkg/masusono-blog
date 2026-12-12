@@ -14,6 +14,12 @@ class Article
     normalize(Microcms::FetchArticlesService.execute(ids: id)).first
   end
 
+  def self.find_many(ids)
+    return [] if ids.empty?
+
+    normalize(Microcms::FetchArticlesService.execute(ids: ids.join(",")))
+  end
+
   def self.for_author(author_id)
     return [] if author_id.nil? || author_id.empty?
 
