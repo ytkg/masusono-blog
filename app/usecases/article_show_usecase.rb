@@ -1,4 +1,4 @@
-class BlogShowUsecase
+class ArticleShowUsecase
   def self.call(article_id:)
     article = Article.find(article_id)
     unless article

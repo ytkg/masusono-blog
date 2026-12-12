@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe BlogShowUsecase do
+RSpec.describe ArticleShowUsecase do
   describe ".call" do
     subject(:result) { described_class.call(article_id: article_id) }
 

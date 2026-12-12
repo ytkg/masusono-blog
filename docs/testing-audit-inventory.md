@@ -59,7 +59,7 @@
 | `app/controllers/application_controller.rb` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/controllers/article_images_controller.rb` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/controllers/authors_controller.rb` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/controllers/blog_controller.rb` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
+| `app/controllers/articles_controller.rb` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/controllers/feeds_controller.rb` | 契約照合済 | spec/requests/feeds_spec.rb; spec/requests/api_error_contract_spec.rb | RSS本文/type/status/no-store、120件・重複・不正日時、CORS任意originと4xx/5xx/timeout/connectionの共通JSON。独自分岐のないrender入口に追加unit不要。 |
 | `app/controllers/home_controller.rb` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/controllers/numbers_controller.rb` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
@@ -348,8 +348,7 @@
 | `app/usecases/articles_page_usecase.rb` | 契約照合済 | spec/requests/articles_pagination_spec.rb; spec/requests/upstream_response_shape_spec.rb | 共通Query結果をjsonキーへ渡す薄い入口。正常と不正入力/上流異常の実requestで照合済みで、同じmockの単体testは不要。 |
 | `app/usecases/author_show_usecase.rb` | 未照合 | spec/usecases/author_show_usecase_spec.rb | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/usecases/authors_index_usecase.rb` | 未照合 | spec/usecases/authors_index_usecase_spec.rb | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/usecases/blog_index_usecase.rb` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/usecases/blog_show_usecase.rb` | 未照合 | spec/usecases/blog_show_usecase_spec.rb | 契約と既存テストの照合・追加不要理由は未記録。 |
+| `app/usecases/article_show_usecase.rb` | 未照合 | spec/usecases/article_show_usecase_spec.rb | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/usecases/bookshelf_cover_usecase.rb` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/usecases/bookshelf_index_usecase.rb` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/usecases/calendar_articles_usecase.rb` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |

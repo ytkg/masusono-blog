@@ -1,20 +1,12 @@
 require "rails_helper"
 
-RSpec.describe "WebBlog", type: :request do
+RSpec.describe "WebArticles", type: :request do
   let(:html_headers) { { "ACCEPT" => "text/html" } }
-
-  describe "GET /blog" do
-    it "トップページへリダイレクトする" do
-      get "/blog", headers: html_headers
-
-      expect(response).to redirect_to("/")
-    end
-  end
 
   describe "GET /articles/:article_id" do
     context "記事が存在する場合" do
       before do
-        allow(BlogShowUsecase).to receive(:call).with(article_id: "article-1").and_return(
+        allow(ArticleShowUsecase).to receive(:call).with(article_id: "article-1").and_return(
           {
             props: {
               article: {
@@ -41,7 +33,7 @@ RSpec.describe "WebBlog", type: :request do
 
     context "記事が存在しない場合" do
       before do
-        allow(BlogShowUsecase).to receive(:call).with(article_id: "missing").and_return(
+        allow(ArticleShowUsecase).to receive(:call).with(article_id: "missing").and_return(
           {
             props: {
               article: nil
@@ -57,14 +49,6 @@ RSpec.describe "WebBlog", type: :request do
         expect(inertia).to be_inertia_response
         expect(inertia).to render_component("errors/not_found")
       end
-    end
-  end
-
-  describe "GET /blog/:article_id" do
-    it "新しい記事URLへリダイレクトする" do
-      get "/blog/article-1", headers: html_headers
-
-      expect(response).to redirect_to("/articles/article-1")
     end
   end
 end

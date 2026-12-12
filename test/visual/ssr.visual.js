@@ -59,6 +59,20 @@ test("トップページの初回HTMLに説明文と記事一覧を含める", a
   }
 })
 
+test("未定義のURLでも初回HTMLで404ページを表示する", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
+  try {
+    const page = await context.newPage()
+    const response = await page.goto("/blog/retired-article")
+    expect(response.status()).toBe(404)
+    await expect(page.locator("#app[data-server-rendered]")).toBeVisible()
+    await expect(page.getByRole("heading", { name: "ページが見つかりません" })).toBeVisible()
+    await expect(page.getByRole("link", { name: "ホームに戻る" })).toHaveAttribute("href", "/")
+  } finally {
+    await context.close()
+  }
+})
+
 for (const path of ["/authors", "/authors/visual-author-1", "/about"]) {
   test(`SSR対象外の初回HTML: ${path}`, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
