@@ -68,10 +68,18 @@ async function expectPageHeading(page, name) {
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.width)
 }
 
-test("home feed", async ({ page }) => {
+test("home latest and standalone article list", async ({ page }) => {
   await openPage(page, "/")
-  await expect(page.getByRole("tab", { name: "フィード" })).toHaveAttribute("aria-selected", "true")
+  await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
   await screenshot(page, "home-feed")
+  await expect(page.getByRole("tab")).toHaveText(["新着", "書き出し", "こよみ"])
+  await page.getByRole("link", { name: "すべての記事を見る" }).click()
+  await expect(page).toHaveURL(/\/articles$/)
+  await expect(page.getByRole("heading", { name: "記事一覧", level: 1 })).toBeVisible()
+  await expect(page.getByRole("tab")).toHaveCount(0)
+  await screenshot(page, "articles-feed")
+  await page.goBack()
+  await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
 })
 
 test("home calendar", async ({ page }) => {
@@ -361,7 +369,7 @@ test("not found", async ({ page }) => {
   await expectPageHeading(page, "ページが見つかりません")
   await screenshot(page, "not-found")
   await page.getByRole("link", { name: "ホームに戻る" }).click()
-  await expect(page.getByRole("tab", { name: "フィード" })).toHaveAttribute("aria-selected", "true")
+  await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
 })
 
 async function openAdmin(page) {
@@ -788,7 +796,7 @@ for (const width of [390, 600, 1280, 1920, 2560]) {
     expect(bounds.nav.width).toBe(outerWidth - padding * 2)
     expect(bounds.scrollWidth).toBe(width)
     const links = page.getByRole("navigation", { name: "メインナビゲーション" }).getByRole("link")
-    await expect(links).toHaveCount(5)
+    await expect(links).toHaveText(["ホーム", "検索", "記事", "著者", "数字", "その他！"])
     for (const link of await links.all()) {
       await expect(link).toBeVisible()
       const box = await link.boundingBox()

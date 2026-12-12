@@ -3,7 +3,7 @@ import { mockPageProps, openPage } from "./helpers"
 
 test.use({ serviceWorkers: "block" })
 
-test("ホームの追加読み込み・再試行・記事から戻った位置の復元", async ({ page, context }) => {
+test("記事一覧の追加読み込み・再試行・記事から戻った位置の復元", async ({ page, context }) => {
   const makeArticle = (index) => ({
     id: `paged-${index}`,
     title: `ページ記事${index}`,
@@ -14,16 +14,19 @@ test("ホームの追加読み込み・再試行・記事から戻った位置�
   const first = Array.from({ length: 10 }, (_, i) => makeArticle(i + 1))
   const next = Array.from({ length: 10 }, (_, i) => makeArticle(i + 11))
   next[9] = { ...next[9], id: "visual-article-2", title: "友人と食べた昼ごはん" }
-  await mockPageProps(page, "/", (props) => {
+  await mockPageProps(page, "/articles", (props) => {
     props.articles = first
     props.pagination = { nextOffset: 10 }
   })
   const prefetchReady = Promise.withResolvers()
   const releasePrefetch = Promise.withResolvers()
+  let heldHomePrefetch = false
   await page.route(
     (url) => url.pathname === "/",
     async (route) => {
-      if (route.request().headers().purpose !== "prefetch") return route.fallback()
+      // Hold only the original prefetch; remounting the feed can start a fresh one.
+      if (heldHomePrefetch || route.request().headers().purpose !== "prefetch") return route.fallback()
+      heldHomePrefetch = true
       const response = await route.fetch()
       prefetchReady.resolve()
       await releasePrefetch.promise
@@ -40,7 +43,7 @@ test("ホームの追加読み込み・再試行・記事から戻った位置�
     }
   })
 
-  await openPage(page, "/")
+  await openPage(page, "/articles")
   await expect(page.locator("main h3")).toHaveCount(10)
   expect(requests).toBe(0)
   await page.getByRole("button", { name: "さらに読み込む" }).scrollIntoViewIfNeeded()
@@ -69,7 +72,7 @@ test("ホームの追加読み込み・再試行・記事から戻った位置�
   } finally {
     releasePrefetch.resolve()
   }
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/articles$/)
   await expect(page.locator("main h3")).toHaveCount(20)
   await expect
     .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - scrollPosition))
@@ -83,7 +86,7 @@ for (const errorName of ["SecurityError", "QuotaExceededError"]) {
     await page.addInitScript(() => {
       window.IntersectionObserver = undefined
     })
-    await mockPageProps(page, "/", (props) => {
+    await mockPageProps(page, "/articles", (props) => {
       props.articles = [article("one")]
       props.pagination = { nextOffset: 10 }
     })
@@ -100,7 +103,7 @@ for (const errorName of ["SecurityError", "QuotaExceededError"]) {
     })
     const errors = []
     page.on("pageerror", (error) => errors.push(error.message))
-    await openPage(page, "/")
+    await openPage(page, "/articles")
     await expect(page.locator("main h3")).toHaveCount(1)
     await page.evaluate((name) => {
       const original = window.history.replaceState.bind(window.history)

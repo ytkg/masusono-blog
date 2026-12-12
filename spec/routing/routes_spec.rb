@@ -25,6 +25,10 @@ RSpec.describe "Web routes", type: :routing do
     expect(get: "/authors/9wgrey2lh3").to route_to("authors#show", author_id: "9wgrey2lh3")
   end
 
+  it "routes /articles to articles#index" do
+    expect(get: "/articles").to route_to("articles#index")
+  end
+
   it "routes /articles/:article_id to articles#show" do
     expect(get: "/articles/article-1").to route_to("articles#show", article_id: "article-1")
   end

@@ -30,7 +30,7 @@ test("home beginnings waits for all periods and retries without displaying recen
   )
   expect(new Set(ids).size).toBe(80)
   expect(ids.some((id) => Number(id.split("-").at(-1)) >= 10)).toBe(true)
-  await page.getByRole("tab", { name: "フィード" }).click()
+  await page.getByRole("tab", { name: "新着" }).click()
   await page.getByRole("tab", { name: "書き出し" }).click()
   await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(80)
   expect(

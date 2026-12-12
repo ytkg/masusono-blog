@@ -8,5 +8,5 @@ test("back from a directly opened article falls back to home when there is no pr
   })
   await page.getByRole("button", { name: "前のページに戻る" }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole("tab", { name: "フィード", exact: true })).toBeVisible()
+  await expect(page.getByRole("tab", { name: "新着", exact: true })).toBeVisible()
 })
