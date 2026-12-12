@@ -22,3 +22,15 @@ export async function fetchSentenceArticles({ signal }) {
     throw new Error("Invalid sentence articles")
   return result.articles
 }
+
+export async function fetchEditorialArticles({ signal }) {
+  const result = await requestJson("/api/app/editorial_articles", { signal })
+  if (
+    typeof result?.theme !== "string" ||
+    typeof result.introduction !== "string" ||
+    !Array.isArray(result.articles) ||
+    result.articles.some((article) => typeof article?.id !== "string")
+  )
+    throw new Error("Invalid editorial articles")
+  return result
+}

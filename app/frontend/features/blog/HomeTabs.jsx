@@ -3,6 +3,7 @@ import Button from "@mui/material/Button"
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward"
 import ArticlesList from "./ArticlesList"
 import CalendarFeed from "./CalendarFeed"
+import EditorialFeed from "./EditorialFeed"
 import AllSentenceFeed from "./AllSentenceFeed"
 
 // Home-only features are registered here. Removing a tab is intentionally a
@@ -12,6 +13,11 @@ export const HOME_TABS = Object.freeze([
     id: "feed",
     label: "新着",
     renderContent: ({ articles }) => <LatestArticles articles={articles} />,
+  },
+  {
+    id: "editorial",
+    label: "よりぬき",
+    renderContent: () => <EditorialFeed />,
   },
   {
     id: "beginnings",
