@@ -19,7 +19,7 @@ const compactTabSx = {
   py: 0.75,
 }
 
-export default function Home({ articles = [], editorial }) {
+export default function Home({ articles = [] }) {
   const tabsId = useId()
   const { mode, changeMode } = useHomeTabState()
   const { state, stateRef, commit } = useImmediateRemember({}, "home-articles")
@@ -78,7 +78,7 @@ export default function Home({ articles = [], editorial }) {
             aria-labelledby={`${tabsId}-${mode}`}
             sx={{ pt: mode === "calendar" ? 0.5 : 1 }}
           >
-            {activeTab?.renderContent({ articles, editorial })}
+            {activeTab?.renderContent({ articles })}
           </Box>
         </Box>
       </PageContainer>

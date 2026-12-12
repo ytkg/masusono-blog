@@ -82,17 +82,32 @@ test("home latest and standalone article list", async ({ page }) => {
   await expect(page.getByRole("tab", { name: "新着" })).toHaveAttribute("aria-selected", "true")
 })
 
-test("home editorial picks", async ({ page }) => {
-  await openPage(page, "/")
-  await page.getByRole("tab", { name: "よりぬき" }).click()
-  const picks = page.getByRole("region", { name: "今週のよりぬき" })
-  await expect(picks.getByRole("heading", { name: "思い込み" })).toBeVisible()
-  await expect(picks.getByRole("heading", { level: 3 })).toHaveCount(2)
-  await screenshot(page, "home-editorial")
-  await picks.getByRole("link", { name: "思ってたんと違う。" }).click()
-  await expect(page).toHaveURL(/\/articles\/1us1swtyc$/)
-  await page.goBack()
-  await expect(page.getByRole("tab", { name: "よりぬき" })).toHaveAttribute("aria-selected", "true")
+test.describe("home editorial picks", () => {
+  test.use({ serviceWorkers: "block" })
+
+  test("home editorial picks load on demand and retry", async ({ page }) => {
+    let attempts = 0
+    let shouldFail = true
+    await page.route("**/api/app/editorial_articles", (route) => {
+      attempts += 1
+      return shouldFail ? route.fulfill({ status: 500, json: {} }) : route.continue()
+    })
+    await openPage(page, "/")
+    expect(attempts).toBe(0)
+    await page.getByRole("tab", { name: "よりぬき" }).click()
+    const panel = page.getByRole("tabpanel", { name: "よりぬき" })
+    await expect(panel.getByRole("status")).toContainText("記事を読み込めませんでした。")
+    shouldFail = false
+    await panel.getByRole("button", { name: "再試行" }).click()
+    const picks = page.getByRole("region", { name: "今週のよりぬき" })
+    await expect(picks.getByRole("heading", { name: "思い込み" })).toBeVisible()
+    await expect(picks.getByRole("heading", { level: 3 })).toHaveCount(2)
+    await screenshot(page, "home-editorial")
+    await picks.getByRole("link", { name: "思ってたんと違う。" }).click()
+    await expect(page).toHaveURL(/\/articles\/1us1swtyc$/)
+    await page.goBack()
+    await expect(page.getByRole("tab", { name: "よりぬき" })).toHaveAttribute("aria-selected", "true")
+  })
 })
 
 test("home calendar", async ({ page }) => {

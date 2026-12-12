@@ -9,11 +9,7 @@ RSpec.describe "Public articles pagination", type: :request do
                       contents: articles, total_count: 128, limit: 10)
   end
 
-  it "ホームは最新3記事と、設定順のよりぬき記事を返す" do
-    editorial_ids = Rails.application.config_for(:editorial_home).fetch(:article_ids)
-    picked = editorial_ids.each_with_index.map { |id, index| articles.fetch(index).merge(id:) }
-    stub_microcms_get(endpoint:, query: { ids: editorial_ids.join(","), limit: "100", offset: "0", orders: "-publishedAt" },
-                      contents: picked.reverse, total_count: picked.size, limit: 100)
+  it "ホームは最新3記事を返す" do
     stub_microcms_get(endpoint:, query: { limit: "3", offset: "0", orders: "-publishedAt" },
                       contents: articles.first(3), total_count: 128, limit: 3)
 
@@ -21,7 +17,6 @@ RSpec.describe "Public articles pagination", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(inertia.props.fetch("articles").pluck("id")).to eq(articles.first(3).pluck(:id))
-    expect(inertia.props.dig("editorial", "articles").pluck("id")).to eq(editorial_ids)
     expect(inertia.props).not_to have_key("pagination")
   end
 
