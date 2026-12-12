@@ -7,7 +7,6 @@ import Toolbar from "@mui/material/Toolbar"
 import { Link, usePage } from "@inertiajs/react"
 import ArrowBackIcon from "@mui/icons-material/ArrowBack"
 import { currentLocationPath, LOCATION_CHANGE_EVENT } from "@/shared/lib/locationEvents"
-import { requestHomeFeed } from "@/shared/lib/homeNavigation"
 import { navigationPrefetchKey, navigationPrefetchProps } from "@/shared/lib/navigationPrefetch"
 import logo from "../assets/logo.webp"
 import seasonalLogo from "../assets/logo-autumn-health-v8.png"
@@ -73,7 +72,6 @@ export default function Header() {
               key={navigationPrefetchKey({ href: "/", currentPath: path })}
               {...navigationPrefetchProps({ href: "/", currentPath: path })}
               href="/"
-              onClick={requestHomeFeed}
               sx={{ display: "inline-flex", maxWidth: "100%", transformStyle: "preserve-3d" }}
             >
               {[false, true].map((seasonal) => (

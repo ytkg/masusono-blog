@@ -4,7 +4,6 @@ import BottomNavigation from "@mui/material/BottomNavigation"
 import BottomNavigationAction from "@mui/material/BottomNavigationAction"
 import Paper from "@mui/material/Paper"
 import { MAIN_NAVIGATION_LINKS } from "./mainNavigationLinks"
-import { requestHomeFeed } from "../shared/lib/homeNavigation"
 import { navigationPrefetchKey, navigationPrefetchProps } from "../shared/lib/navigationPrefetch"
 
 function matchesNavigationPath(path, href) {
@@ -35,7 +34,6 @@ export default function FloatingBottomNavigation() {
             icon={tab.icon}
             component={Link}
             href={tab.href}
-            onClick={tab.href === "/" ? requestHomeFeed : undefined}
           />
         ))}
       </BottomNavigation>

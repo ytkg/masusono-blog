@@ -8,7 +8,7 @@ import Header from "../components/Header"
 import { PAGE_MAX_WIDTH } from "./pageLayout"
 
 export default function AppLayout({ children }) {
-  const { url } = usePage()
+  const { component, url } = usePage()
   useLayoutEffect(() => {
     recordNavigationCommit(url)
   })
@@ -21,7 +21,7 @@ export default function AppLayout({ children }) {
         disableGutters
         sx={{
           flexGrow: 1,
-          maxWidth: PAGE_MAX_WIDTH,
+          maxWidth: component === "home" ? "none" : PAGE_MAX_WIDTH,
           py: 0,
           px: 0,
           pb: {

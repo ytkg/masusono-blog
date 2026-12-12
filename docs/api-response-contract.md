@@ -21,17 +21,17 @@ Response: `{ "articles": Array<Article>, "pagination": { "nextOffset": Integer |
 
 ## GET /api/app/sentence_articles
 
-「書き出し」タブを開いたときに全期間の記事を取得する。認証不要。Response: `{ "articles": Array<{ "id": String, "content": String }> }`。記事0件は空配列。全件取得の上限は既存の microCMS ページング保護と同じ。ブラウザは全記事から書き出しを抽出してシャッフルし、初期表示から全期間を候補にする。`Cache-Control: no-store` と upstream の共通エラー形式を維持する。
+ホームの「書き出し」欄で全期間の記事を取得する。認証不要。Response: `{ "articles": Array<{ "id": String, "content": String }> }`。記事0件は空配列。全件取得の上限は既存の microCMS ページング保護と同じ。ブラウザは全記事から書き出しを抽出してシャッフルし、初期表示から全期間を候補にする。`Cache-Control: no-store` と upstream の共通エラー形式を維持する。
 
 ## GET /api/app/editorial_articles
 
-ホームの「よりぬき」タブを開いたときに、設定済みの特集を取得する。認証不要。内容が取得できた記事だけを設定順で返し、取得可能な記事がなければ `articles` は空配列。レスポンスは `Cache-Control: no-store` を返し、upstream 障害は共通エラー形式で返す。
+設定済みの特集を返す。ホームの「よりぬき」は同じデータを初回HTMLに含める。認証不要。内容が取得できた記事だけを設定順で返し、取得可能な記事がなければ `articles` は空配列。レスポンスは `Cache-Control: no-store` を返し、upstream 障害は共通エラー形式で返す。
 
 Response: `{ "theme": String, "introduction": String, "articles": Array<Article> }`
 
 ## GET /api/app/calendar_articles
 
-「こよみ」タブ用。認証不要。全期間の記事を取得し、日本時間の公開日の月日でまとめる。全件取得の上限は既存の microCMS ページング保護と同じ。通常のホーム表示では呼び出さず、タブを開いたときに取得する。
+ホームの「こよみ」欄用。認証不要。全期間の記事を取得し、日本時間の公開日の月日でまとめる。全件取得の上限は既存の microCMS ページング保護と同じ。ホームの初回HTMLを表示した後、ブラウザで取得する。
 
 Response: `{ "groups": Array<{ "monthDay": String, "articles": Array<Article> }> }`
 
