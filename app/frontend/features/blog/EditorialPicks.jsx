@@ -18,7 +18,9 @@ export default function EditorialPicks({ editorial }) {
         <Typography component="h2" variant="body1" sx={{ mt: 0.5, fontWeight: 700, lineHeight: 1.25 }}>
           {theme}
         </Typography>
-        <Typography variant="body2" sx={{ mt: 1, lineHeight: 1.5 }}>{introduction}</Typography>
+        <Typography variant="body2" sx={{ mt: 1, lineHeight: 1.5 }}>
+          {introduction}
+        </Typography>
       </Box>
       <Box sx={{ mt: 2 }}>
         <ArticlesList articles={articles} />
