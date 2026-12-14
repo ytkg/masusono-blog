@@ -101,7 +101,7 @@ module Articles
 
     def build_candidate_articles(rows)
       candidates = rows.filter_map do |row|
-        next unless blank?(value(row, :tags))
+        next unless split_tags(value(row, :tags)).empty?
 
         article_payload(row)
       end

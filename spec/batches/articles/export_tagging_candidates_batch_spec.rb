@@ -111,6 +111,23 @@ RSpec.describe Articles::ExportTaggingCandidatesBatch do
       SQL
     end
 
+    context "タグに空要素が含まれる場合" do
+      let(:rows) do
+        [
+          { "id" => "commas", "tags" => ", , " },
+          { "id" => "tagged", "tags" => ", 本, , " },
+          { "id" => "empty", "tags" => "," }
+        ]
+      end
+
+      it "有効なタグがない記事を候補に含め、タグ付き記事と分ける" do
+        expect(result.candidate_articles.pluck(:id)).to eq([ "commas", "empty" ])
+        expect(result.tagged_articles.pluck(:id)).to eq([ "tagged" ])
+        expect(result.tagged_articles.first[:tag_list]).to eq([ "本" ])
+        expect(result.existing_tags).to eq([ { tag: "本", count: 1 } ])
+      end
+    end
+
     context "BigQueryの行がシンボルキーの場合" do
       let(:rows) { [ { id: "symbol", title: "記事", tags: nil, author_name: "著者", published_at: Time.utc(2026, 1, 1), content: "本文" } ] }
 
