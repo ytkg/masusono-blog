@@ -11,7 +11,7 @@ export default function EditorialPicks({ editorial }) {
 
   return (
     <>
-      <Box sx={{ bgcolor: "#f3f0e9", borderRadius: 2, p: { xs: 2, sm: 2.5 } }}>
+      <Box sx={{ bgcolor: "#f7f5f0", borderRadius: 2, p: { xs: 2, sm: 2.5 } }}>
         <Typography variant="body2" color="text.secondary">
           テーマ
         </Typography>
