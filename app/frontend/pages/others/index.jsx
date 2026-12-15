@@ -63,8 +63,8 @@ export default function OthersIndex() {
             <GreedApp />
             <MasudaSlotApp />
             <BookshelfApp />
-            <TanakaDiaryApp />
             <OpeningQuizApp />
+            <TanakaDiaryApp />
             <AdsApp />
             <SettingsApp />
             <AdminApp />
