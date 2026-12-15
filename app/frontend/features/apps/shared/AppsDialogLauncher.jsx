@@ -73,6 +73,7 @@ export default function AppsDialogLauncher({
   contentSx,
   showLauncherLabel = true,
   titleAccessory,
+  titleSx,
   edgeToEdge = false,
   renderLauncher,
 }) {
@@ -204,7 +205,13 @@ export default function AppsDialogLauncher({
                 : undefined
             }
           >
-            <AppDialogHeader title={title} titleId={titleId} accessory={titleAccessory} onClose={handleClose} />
+            <AppDialogHeader
+              title={title}
+              titleId={titleId}
+              titleSx={titleSx}
+              accessory={titleAccessory}
+              onClose={handleClose}
+            />
           </Box>
           <AppsLoadingProvider value={registerLoadingTask}>
             <AppActivityProvider value={isActive}>

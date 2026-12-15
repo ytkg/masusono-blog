@@ -15,10 +15,10 @@ const dialogHeaderSx = {
   borderColor: "divider",
 }
 
-export default function AppDialogHeader({ title, titleId, accessory, onClose }) {
+export default function AppDialogHeader({ title, titleId, titleSx, accessory, onClose }) {
   return (
     <Box sx={dialogHeaderSx}>
-      <Typography id={titleId} variant="h5" component="h2" sx={titleTextSx}>
+      <Typography id={titleId} variant="h5" component="h2" sx={titleSx ? [titleTextSx, titleSx] : titleTextSx}>
         {title}
       </Typography>
       <Box sx={{ ml: "auto", display: "flex", alignItems: "center", gap: 1 }}>

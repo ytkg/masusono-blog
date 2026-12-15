@@ -23,6 +23,12 @@ Response: `{ "articles": Array<Article>, "pagination": { "nextOffset": Integer |
 
 ホームの「書き出し」欄で全期間の記事を取得する。認証不要。Response: `{ "articles": Array<{ "id": String, "content": String }> }`。記事0件は空配列。全件取得の上限は既存の microCMS ページング保護と同じ。ブラウザは全記事から書き出しを抽出してシャッフルし、初期表示から全期間を候補にする。`Cache-Control: no-store` と upstream の共通エラー形式を維持する。
 
+## GET /api/app/opening_quiz
+
+「これって誰の書き出し？」の起動時に取得する。認証不要。公開著者の表示名と、公開取得できる全記事を対象とする。現行の公開著者と照合できない記事、タイトルが空の記事は省略する。書き出しの抽出と空文・名乗り・重複の除外はブラウザで行う。`Cache-Control: no-store` と upstream の共通エラー形式を維持する。
+
+Response: `{ "authors": Array<{ "id": String, "name": String }>, "articles": Array<{ "id": String, "title": String, "authorId": String, "content": String }> }`
+
 ## GET /api/app/editorial_articles
 
 日本時間の掲載期間に該当する週の特集を返す。掲載枠がない日は microCMS に問い合わせず、`theme` と `introduction` は空文字、`articles` は空配列を返す。ホームの「よりぬき」は同じデータを初回HTMLに含める。認証不要。内容が取得できた記事だけを設定順で返し、取得可能な記事がなければ `articles` は空配列。レスポンスは `Cache-Control: no-store` を返し、upstream 障害は共通エラー形式で返す。
