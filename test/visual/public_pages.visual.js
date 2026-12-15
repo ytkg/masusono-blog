@@ -175,7 +175,7 @@ test("home beginnings", async ({ page }) => {
 test("others launcher columns adapt to narrow screens", async ({ page }) => {
   await openPage(page, "/others")
   const buttons = page.locator("#others button")
-  await expect(buttons).toHaveCount(9)
+  await expect(buttons).toHaveCount(10)
   for (const [width, columns] of [
     [390, 5],
     [320, 4],
@@ -215,7 +215,7 @@ for (const [name, path, heading] of [
     }
     if (name === "others") {
       await waitForClientReady(page)
-      for (const button of ["増田RUNを開く", "設定を開く", "管理を開く"]) {
+      for (const button of ["増田RUNを開く", "これって誰の書き出し？を開く", "設定を開く", "管理を開く"]) {
         await expect(page.getByRole("button", { name: button })).toBeVisible()
       }
     }

@@ -16,6 +16,8 @@ const AdsApp = lazy(() => import("../../features/apps/ads/AdsApp"))
 const AdminApp = lazy(() => import("../../features/apps/admin/AdminApp"))
 const TanakaDiaryApp = lazy(() => import("../../features/apps/tanakaDiary/TanakaDiaryApp"))
 
+const OpeningQuizApp = lazy(() => import("../../features/apps/openingQuiz/OpeningQuizApp"))
+
 function OthersAppFallback() {
   return (
     <Box
@@ -62,6 +64,7 @@ export default function OthersIndex() {
             <MasudaSlotApp />
             <BookshelfApp />
             <TanakaDiaryApp />
+            <OpeningQuizApp />
             <AdsApp />
             <SettingsApp />
             <AdminApp />
