@@ -35,6 +35,7 @@ test("opening quiz plays five distinct rounds with keyboard, scores once and can
   expect(loads).toBe(0)
   const dialog = await launchQuiz(page)
   await expect(dialog.getByRole("button", { name: "はじめる" })).toBeVisible()
+  await expect(dialog.getByRole("button", { name: "閉じる" })).toHaveCSS("color", "rgb(102, 102, 102)")
   await expect(dialog.getByRole("link", { name: "「書き出し」を読む ↗" })).toHaveAttribute(
     "href",
     "/articles/fo_tkdv5ujt",
@@ -105,14 +106,25 @@ test("opening quiz plays five distinct rounds with keyboard, scores once and can
 
 test("opening quiz retries a failed load and blocks a pool with too few playable articles", async ({ page }) => {
   let loads = 0
-  await page.route("**/api/app/opening_quiz", (route) => {
+  const firstLoad = Promise.withResolvers()
+  await page.route("**/api/app/opening_quiz", async (route) => {
     loads += 1
-    if (loads === 1) return route.fulfill({ status: 500 })
+    if (loads === 1) {
+      await firstLoad.promise
+      return route.fulfill({ status: 500 })
+    }
     return route.fulfill({ json: { authors, articles: articles.slice(0, 4) } })
   })
   await openPage(page, "/others")
   const dialog = await launchQuiz(page)
-  await expect(dialog.getByRole("alert")).toHaveText("問題を読み込めませんでした。")
+  try {
+    await expect(dialog.getByRole("status", { name: "これって誰の書き出し？を読み込み中" })).toBeVisible()
+    await expect(dialog).toHaveCSS("background-color", "rgb(255, 255, 255)")
+    await expect(dialog).toHaveCSS("background-image", "none")
+  } finally {
+    firstLoad.resolve()
+  }
+  await expect(dialog.getByRole("alert")).toContainText("問題を読み込めませんでした。")
   await dialog.getByRole("button", { name: "再試行" }).click()
   await expect(dialog.getByRole("status")).toHaveText("公開中の出題対象が足りないため、クイズを開始できません。")
   await expect(dialog.getByRole("button", { name: "はじめる" })).toHaveCount(0)

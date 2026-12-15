@@ -1,5 +1,6 @@
 import { useReducer, useRef, useState } from "react"
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined"
+import Alert from "@mui/material/Alert"
 import Box from "@mui/material/Box"
 import Button from "@mui/material/Button"
 import Stack from "@mui/material/Stack"
@@ -224,38 +225,45 @@ export default function OpeningQuizApp() {
 
   const start = () => dispatch({ type: "start", questions: drawQuestions(data.articles, data.authors) })
   const names = new Map(data?.authors.map(({ id, name }) => [id, name]))
+  const canPlay = data && data.articles.length >= QUESTION_COUNT && data.authors.length >= CHOICE_COUNT
 
   return (
     <AppsDialogLauncher
+      edgeToEdge
       title={title}
-      titleSx={{ color: paper, "@media (max-width: 360px)": { fontSize: "1.25rem" } }}
-      paperSx={{
-        bgcolor: ink,
-        color: paper,
-        backgroundImage: "radial-gradient(ellipse at 50% 30%, #2a3651 0%, transparent 68%)",
-        '& button[aria-label="閉じる"]': {
-          color: paper,
-          "&:hover": { bgcolor: "#ffffff20" },
-          "&.Mui-focusVisible": { outlineColor: gold },
-        },
-      }}
+      titleSx={{ "@media (max-width: 360px)": { fontSize: "1.25rem" } }}
+      contentSx={
+        canPlay
+          ? {
+              bgcolor: ink,
+              color: paper,
+              backgroundImage: "radial-gradient(ellipse at 50% 30%, #2a3651 0%, transparent 68%)",
+            }
+          : undefined
+      }
       launcherLabel="書き出し"
       buttonAriaLabel={`${title}を開く`}
       buttonIcon={<ArticleOutlinedIcon />}
       onOpen={load}
       onClose={close}
     >
-      <Box sx={{ maxWidth: 640, mx: "auto", pb: 2 }}>
+      <Box
+        sx={{
+          maxWidth: 672,
+          mx: "auto",
+          pt: 3,
+          pl: "max(16px, env(safe-area-inset-left))",
+          pr: "max(16px, env(safe-area-inset-right))",
+          pb: "max(16px, env(safe-area-inset-bottom))",
+        }}
+      >
         {failed ? (
-          <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
-            <Typography role="alert">問題を読み込めませんでした。</Typography>
-            <Button variant="outlined" sx={{ ...actionSx, color: gold, borderColor: rule }} onClick={load}>
-              再試行
-            </Button>
-          </Stack>
+          <Alert severity="error" action={<Button onClick={load}>再試行</Button>}>
+            問題を読み込めませんでした。
+          </Alert>
         ) : !data ? (
           <Typography role="status">問題を読み込んでいます…</Typography>
-        ) : data.articles.length < QUESTION_COUNT || data.authors.length < CHOICE_COUNT ? (
+        ) : !canPlay ? (
           <Typography role="status">公開中の出題対象が足りないため、クイズを開始できません。</Typography>
         ) : !play ? (
           <Stack spacing={2} sx={{ alignItems: "center", textAlign: "center" }}>
