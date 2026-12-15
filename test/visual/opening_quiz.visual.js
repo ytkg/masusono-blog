@@ -35,6 +35,11 @@ test("opening quiz plays five distinct rounds with keyboard, scores once and can
   expect(loads).toBe(0)
   const dialog = await launchQuiz(page)
   await expect(dialog.getByRole("button", { name: "はじめる" })).toBeVisible()
+  await expect(dialog.getByRole("link", { name: "「書き出し」を読む ↗" })).toHaveAttribute(
+    "href",
+    "/articles/fo_tkdv5ujt",
+  )
+  await dialog.locator("img").evaluate((image) => image.decode())
   await expect(dialog).toHaveScreenshot("opening-quiz-start.png")
   await dialog.getByRole("button", { name: "はじめる" }).press("Enter")
   await expect(dialog.getByRole("heading", { name: "第 1 問 / 5" })).toBeFocused()
@@ -64,10 +69,10 @@ test("opening quiz plays five distinct rounds with keyboard, scores once and can
     const button = dialog.getByRole("button", { name: choiceName, exact: true })
     await button.press("Enter")
     const status = dialog.getByRole("status")
-    await expect(status).toContainText(`${index === 0 ? "正解" : "不正解"}。正解は ${correct.name}`)
+    await expect(status).toContainText(`${index === 0 ? "正解" : "不正解 正解は"} ${correct.name}`)
     await button.press("Enter")
     await dialog.getByRole("button", { name: correct.name, exact: true }).dispatchEvent("click")
-    await expect(status).toContainText(`${index === 0 ? "正解" : "不正解"}。正解は ${correct.name}`)
+    await expect(status).toContainText(`${index === 0 ? "正解" : "不正解 正解は"} ${correct.name}`)
     await expect(dialog.getByRole("link", { name: "記事を読む ↗" })).toHaveAttribute("href", `/articles/${article.id}`)
     if (index === 1) await expect(dialog).toHaveScreenshot("opening-quiz-answer.png")
     await dialog.getByRole("button", { name: index === 4 ? "結果を見る" : "次の問題 →" }).click()
@@ -92,7 +97,7 @@ test("opening quiz plays five distinct rounds with keyboard, scores once and can
   expect(second.y).toBeGreaterThanOrEqual(first.y + first.height)
 
   await choices.filter({ hasNotText: "増田" }).first().click()
-  await expect(dialog.getByRole("status")).toContainText("不正解。正解は 増田")
+  await expect(dialog.getByRole("status")).toContainText("不正解 正解は 増田")
   if (testInfo.project.name === "mobile") await expect(dialog).toHaveScreenshot("opening-quiz-answer-narrow.png")
   await dialog.getByRole("link", { name: "記事を読む ↗" }).click()
   await expect(page).toHaveURL(/\/articles\/visual-article-1$/)
