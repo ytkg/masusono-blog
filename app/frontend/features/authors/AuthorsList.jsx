@@ -15,6 +15,7 @@ function AuthorListProfile({ member, isLast }) {
       headingComponent="h3"
       imageAlt={`${member.name}の人物像イラスト`}
       imageLoading="lazy"
+      textMaxWidth={{ xs: 640, md: "none" }}
       sx={{ pt: 2.5, pb: isLast ? 0 : 2.5, borderBottom: isLast ? "none" : "1px solid", borderColor: "divider" }}
     >
       <Box
