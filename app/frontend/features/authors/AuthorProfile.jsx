@@ -8,6 +8,7 @@ export default function AuthorProfile({
   headingComponent = "h1",
   imageAlt = `${author.name}のアイコン`,
   imageLoading,
+  textMaxWidth = 640,
   children,
   sx,
   ...props
@@ -30,7 +31,7 @@ export default function AuthorProfile({
       ]}
     >
       {image ? <Box component="img" src={image} alt={imageAlt} loading={imageLoading} sx={imageSx} /> : null}
-      <Stack spacing={profileTextSpacing} sx={{ width: "100%", minWidth: 0, maxWidth: 640, overflowWrap: "anywhere" }}>
+      <Stack spacing={profileTextSpacing} sx={{ width: "100%", minWidth: 0, maxWidth: textMaxWidth, overflowWrap: "anywhere" }}>
         <Typography variant="overline" color="text.secondary" sx={labelTextSx}>
           {author.title}
         </Typography>

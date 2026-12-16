@@ -245,8 +245,7 @@ test.describe("author profiles", () => {
     const link = profile.getByRole("link", { name: "その他5の記事を読む" })
     const profileBox = await profile.boundingBox()
     const linkBox = await link.boundingBox()
-    const contentWidth = Math.min(profileBox.width, 640)
-    const contentRight = profileBox.x + (profileBox.width + contentWidth) / 2
+    const contentRight = profileBox.x + profileBox.width
     expect(Math.abs(linkBox.x + linkBox.width - contentRight)).toBeLessThan(1)
     await screenshot(page, "authors-name-only")
   })
@@ -276,8 +275,15 @@ test.describe("author profiles", () => {
       const nameHeading = page.getByRole("heading", { name: "増田愛美", exact: true }).first()
       await expect(nameHeading).toHaveCSS("font-size", "24px")
       await expect(nameHeading).toHaveCSS("font-weight", "700")
-      await expect(page.getByText(bio, { exact: true })).toHaveCSS("font-size", "16px")
-      await expect(page.getByText(bio, { exact: true })).toHaveCSS("line-height", "30.4px")
+      const bioText = page.getByText(bio, { exact: true })
+      await expect(bioText).toHaveCSS("font-size", "16px")
+      await expect(bioText).toHaveCSS("line-height", "30.4px")
+      if (name === "list") {
+        const headingBox = await page.getByRole("heading", { name: "著者", level: 1 }).boundingBox()
+        const bioBox = await bioText.boundingBox()
+        expect(bioBox.x).toBeCloseTo(headingBox.x)
+        expect(bioBox.width).toBeCloseTo(headingBox.width)
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize().width)
       await expect.soft(page).toHaveScreenshot(`author-profile-long-${name}.png`)
     }
