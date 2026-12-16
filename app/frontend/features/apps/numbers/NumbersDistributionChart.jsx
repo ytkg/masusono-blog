@@ -11,6 +11,7 @@ export default function NumbersDistributionChart({ distribution }) {
   const total = distribution.reduce((sum, bucket) => sum + bucket.articles, 0)
   const step = Math.max(1, Math.ceil(Math.max(...distribution.map((bucket) => bucket.articles)) / 4))
   const maximum = step * 4
+  const minimumPlotWidth = distribution.length * 36
   const baseline = 188
   const chartHeight = 160
   const format = (value) => value.toLocaleString("ja-JP")
@@ -27,7 +28,7 @@ export default function NumbersDistributionChart({ distribution }) {
       <Typography variant="caption" color="text.secondary">
         記事数（本）
       </Typography>
-      <Box sx={{ display: "flex", minWidth: 0, maxWidth: 396 + axisWidth }}>
+      <Box sx={{ display: "flex", minWidth: 0 }}>
         <Box
           component="svg"
           width={axisWidth}
@@ -58,6 +59,7 @@ export default function NumbersDistributionChart({ distribution }) {
           aria-label="文字数の分布グラフ（左右の矢印キーでスクロール）"
           tabIndex={0}
           sx={{
+            flex: 1,
             overflowX: "auto",
             minWidth: 0,
             "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main" },
@@ -65,20 +67,20 @@ export default function NumbersDistributionChart({ distribution }) {
         >
           <Box
             component="svg"
-            width="396"
+            width="100%"
             height="254"
-            sx={{ display: "block", minWidth: 396 }}
+            sx={{ display: "block", minWidth: minimumPlotWidth }}
             role="group"
             aria-label="本文文字数（字）ごとの記事数（本）"
           >
             {Array.from({ length: 5 }, (_, index) => {
               const y = baseline - (index / 4) * chartHeight
               return (
-                <line key={index} x1="0" x2="396" y1={y} y2={y} stroke={theme.palette.divider} aria-hidden="true" />
+                <line key={index} x1="0" x2="100%" y1={y} y2={y} stroke={theme.palette.divider} aria-hidden="true" />
               )
             })}
             {distribution.map((bucket, index) => {
-              const x = 18 + index * 36
+              const x = `${((index + 0.5) / distribution.length) * 100}%`
               const height = (bucket.articles / maximum) * chartHeight
               const label =
                 bucket.maxChars === null
@@ -86,7 +88,14 @@ export default function NumbersDistributionChart({ distribution }) {
                   : `${format(bucket.minChars)}〜${format(bucket.maxChars)}字`
               return (
                 <g key={bucket.minChars} role="img" aria-label={`${label}：${format(bucket.articles)}本`}>
-                  <rect x={x - 10} y={baseline - height} width="20" height={height} fill={theme.palette.primary.main} />
+                  <rect
+                    x={x}
+                    y={baseline - height}
+                    width="20"
+                    height={height}
+                    transform="translate(-10 0)"
+                    fill={theme.palette.primary.main}
+                  />
                   <text
                     x={x}
                     y={baseline - height - 9}
@@ -113,7 +122,7 @@ export default function NumbersDistributionChart({ distribution }) {
           </Box>
         </Box>
       </Box>
-      <Typography variant="caption" color="text.secondary" sx={{ textAlign: "center", maxWidth: 396 + axisWidth }}>
+      <Typography variant="caption" color="text.secondary" sx={{ textAlign: "center" }}>
         本文文字数（字）
       </Typography>
     </Stack>
