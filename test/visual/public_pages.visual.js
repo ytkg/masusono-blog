@@ -1083,6 +1083,9 @@ test("numbers distribution", async ({ page }) => {
   const axis = chart.getByTestId("distribution-axis")
   const axisBefore = await axis.boundingBox()
   expect(axisBefore.width).toBeLessThan(24)
+  const chartBounds = await chart.boundingBox()
+  const regionBounds = await region.boundingBox()
+  expect(regionBounds.x + regionBounds.width).toBeCloseTo(chartBounds.x + chartBounds.width)
   const visibleBars = await chart.locator("rect").evaluateAll((bars) => {
     const region = bars[0].closest('[role="region"]').getBoundingClientRect()
     return bars.filter((bar) => {
