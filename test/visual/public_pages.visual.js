@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { expectNoPageOverflow, mockBlogmuraBanner, mockPageProps, waitForClientReady } from "./helpers"
+import { expectNoPageOverflow, mockExternalAssets, mockPageProps, waitForClientReady } from "./helpers"
 
 test.beforeEach(async ({ page }, testInfo) => {
   const stableSentenceOrder = ["home calendar", "home beginnings", "article focus sentence"].includes(testInfo.title)
@@ -19,7 +19,7 @@ test.afterEach(async ({ page }) => {
 })
 
 async function openPage(page, path, status = 200) {
-  await mockBlogmuraBanner(page)
+  await mockExternalAssets(page)
   const response = await page.goto(path)
   expect(response?.status()).toBe(status)
   await page.locator("main").waitFor()
