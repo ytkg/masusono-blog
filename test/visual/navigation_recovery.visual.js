@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test"
+import { mockExternalAssets } from "./helpers"
 
 test.use({ serviceWorkers: "block" })
 
 async function prepareEarlyNavigation(page) {
+  await mockExternalAssets(page)
   const reports = []
   await page.route("**/api/app/navigation_failures", async (route) => {
     reports.push(route.request().postDataJSON().failure)

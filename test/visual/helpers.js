@@ -53,11 +53,15 @@ export async function mockBlogmuraBanner(page) {
   )
 }
 
-export async function openPage(page, path) {
+export async function mockExternalAssets(page) {
   await page.route("https://ads.masusono.com/ad.js", (route) =>
     route.fulfill({ contentType: "application/javascript", body: "" }),
   )
   await mockBlogmuraBanner(page)
+}
+
+export async function openPage(page, path) {
+  await mockExternalAssets(page)
   const response = await page.goto(path)
   expect(response?.status()).toBe(200)
   await waitForClientReady(page)
