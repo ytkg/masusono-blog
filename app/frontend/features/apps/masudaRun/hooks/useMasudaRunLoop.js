@@ -6,8 +6,7 @@ import {
   drawGround,
   drawObstacles,
   drawPlayer,
-  drawSky,
-  drawStateText,
+  drawRunnerEffects,
   getNow,
   maybeSpawnCloud,
   maybeSpawnObstacle,
@@ -41,9 +40,7 @@ export const useMasudaRunLoop = ({
     canvasRef,
     canvasWrapRef,
     scaleRef,
-    imgRef,
-    obsShortRef,
-    obsTallRef,
+    imagesRef,
     reqRef,
   } = refs
   const update = useCallback(
@@ -81,9 +78,9 @@ export const useMasudaRunLoop = ({
   )
 
   const draw = useCallback(
-    (ctx, W, H) => {
+    (ctx, W, H, reducedMotion) => {
       const w = worldRef.current
-      drawSky(ctx, W, H)
+      ctx.clearRect(0, 0, W, H)
 
       for (const c of w.clouds) {
         ctx.save()
@@ -91,13 +88,16 @@ export const useMasudaRunLoop = ({
         drawCloud(ctx, c.x, c.y, c.w, c.h, c.shape)
         ctx.restore()
       }
-      drawGround(ctx, w, W)
-      drawObstacles(ctx, w.obstacles, { short: obsShortRef.current, tall: obsTallRef.current })
-      drawPlayer(ctx, w.player, imgRef.current)
+      // The score accumulates speed * FRAME_MS * 0.01 per step. Reuse it without touching the simulation.
+      const distance = scoreRef.current / (FRAME_MS * 0.01)
+      drawGround(ctx, w.groundY, W, reducedMotion ? 0 : distance)
+      if (state === "ready") return
+      drawRunnerEffects(ctx, w, distance, reducedMotion)
+      drawObstacles(ctx, w.obstacles, imagesRef.current)
+      drawPlayer(ctx, w.player, imagesRef.current, reducedMotion ? 0 : w.t)
       updateScoreDisplay(scoreRef, scoreDisplayRef, setScore)
-      drawStateText(ctx, W, H, state)
     },
-    [state, scoreRef, scoreDisplayRef, setScore, worldRef, imgRef, obsShortRef, obsTallRef],
+    [state, scoreRef, scoreDisplayRef, setScore, worldRef, imagesRef],
   )
 
   useEffect(() => {
@@ -125,6 +125,7 @@ export const useMasudaRunLoop = ({
     if (!canvas) return
     const ctx = canvas.getContext("2d")
     if (!ctx) return
+    const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)")
     let last = performance.now()
     let accumulated = 0
     const loop = (now) => {
@@ -142,7 +143,7 @@ export const useMasudaRunLoop = ({
       const p = worldRef.current.player
       if (p.spin > 0) p.spin = Math.max(0, p.spin - dt)
       ctx.setTransform(scaleRef.current, 0, 0, scaleRef.current, 0, 0)
-      draw(ctx, CFG.BASE_W, CFG.BASE_H)
+      draw(ctx, CFG.BASE_W, CFG.BASE_H, motion?.matches)
       reqRef.current = requestAnimationFrame(loop)
     }
     reqRef.current = requestAnimationFrame(loop)

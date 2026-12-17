@@ -45,13 +45,13 @@ describe("MasudaRunApp", () => {
     render(<MasudaRunApp />)
 
     expect(useRankings).toHaveBeenCalledWith(false)
-    fireEvent.click(screen.getByRole("button", { name: "増田RUN" }))
+    fireEvent.click(screen.getByRole("button", { name: "増田RUN 2" }))
 
     await waitFor(() => {
       expect(useRankings).toHaveBeenLastCalledWith(true)
     })
 
-    fireEvent.click(screen.getByRole("button", { name: "増田RUN" }))
+    fireEvent.click(screen.getByRole("button", { name: "増田RUN 2" }))
 
     await waitFor(() => {
       expect(refreshRankings).toHaveBeenCalledTimes(1)
@@ -74,7 +74,7 @@ describe("MasudaRunApp", () => {
     fireEvent.click(screen.getByRole("button", { name: "submit-score" }))
     expect(submitRanking).not.toHaveBeenCalled()
 
-    fireEvent.click(screen.getByRole("button", { name: "増田RUN" }))
+    fireEvent.click(screen.getByRole("button", { name: "増田RUN 2" }))
     rerender(<MasudaRunApp />)
     fireEvent.click(screen.getByRole("button", { name: "submit-score" }))
 

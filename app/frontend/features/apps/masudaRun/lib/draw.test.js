@@ -1,18 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { drawCenterText, drawCloud, drawSky } from "./draw"
-
-describe("drawCenterText", () => {
-  it("中央寄せで fillText する", () => {
-    const ctx = {
-      measureText: vi.fn().mockReturnValue({ width: 80 }),
-      fillText: vi.fn(),
-    }
-
-    drawCenterText(ctx, 300, 120, "Hello")
-
-    expect(ctx.fillText).toHaveBeenCalledWith("Hello", 110, 60)
-  })
-})
+import { drawCloud } from "./draw"
 
 describe("drawCloud", () => {
   it("立体感のある雲を描画する", () => {
@@ -40,22 +27,5 @@ describe("drawCloud", () => {
     expect(ctx.createRadialGradient).toHaveBeenCalledTimes(1)
     expect(highlightGradient.addColorStop).toHaveBeenCalledTimes(2)
     expect(ctx.fill).toHaveBeenCalledTimes(2)
-  })
-})
-
-describe("drawSky", () => {
-  it("青空のグラデーションを描画する", () => {
-    const skyGradient = { addColorStop: vi.fn() }
-    const ctx = {
-      createLinearGradient: vi.fn(() => skyGradient),
-      fillRect: vi.fn(),
-      fillStyle: "",
-    }
-
-    drawSky(ctx, 900, 300)
-
-    expect(ctx.createLinearGradient).toHaveBeenCalledWith(0, 0, 0, 300)
-    expect(skyGradient.addColorStop).toHaveBeenCalledTimes(7)
-    expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 900, 300)
   })
 })

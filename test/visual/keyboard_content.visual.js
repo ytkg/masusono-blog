@@ -50,9 +50,9 @@ test("code and Ruby output can be reached and scrolled with the keyboard", async
 
 test("RUN canvas has a visible keyboard focus and keeps its start control", async ({ page }) => {
   await openPage(page, "/others")
-  await page.getByRole("button", { name: "増田RUNを開く" }).click()
+  await page.getByRole("button", { name: "増田RUN 2を開く" }).click()
   await expect(page.getByTestId("app-content")).toHaveAttribute("aria-hidden", "false")
-  const canvas = page.getByRole("img", { name: "増田RUNのゲーム画面" })
+  const canvas = page.getByRole("img", { name: "増田RUN 2のゲーム画面" })
   await canvas.focus()
   await page.keyboard.press("Shift+Tab")
   await page.keyboard.press("Tab")

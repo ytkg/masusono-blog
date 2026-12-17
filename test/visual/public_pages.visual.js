@@ -215,7 +215,8 @@ for (const [name, path, heading] of [
     }
     if (name === "others") {
       await waitForClientReady(page)
-      for (const button of ["増田RUNを開く", "これって誰の書き出し？を開く", "設定を開く", "管理を開く"]) {
+      await expect(page.getByText("増田RUN 2", { exact: true })).toBeVisible()
+      for (const button of ["増田RUN 2を開く", "これって誰の書き出し？を開く", "設定を開く", "管理を開く"]) {
         await expect(page.getByRole("button", { name: button })).toBeVisible()
       }
     }
@@ -381,7 +382,7 @@ test.describe("article titles", () => {
 })
 
 for (const [name, button] of [
-  ["masuda-run", "増田RUNを開く"],
+  ["masuda-run", "増田RUN 2を開く"],
   ["masuda-tataki", "増田たたきを開く"],
   ["settings", "設定を開く"],
   ["tanaka-diary", "田中の日記帳を開く"],
@@ -407,7 +408,7 @@ for (const [name, button] of [
       }
     }
     if (name === "masuda-run") {
-      const rankings = page.getByRole("table", { name: "増田RUNランキング" })
+      const rankings = page.getByRole("table", { name: "増田RUN 2ランキング" })
       await expect(rankings).toBeVisible()
       await expect(rankings.getByRole("row", { name: /増田愛美/ })).toBeVisible()
     }
@@ -763,7 +764,7 @@ for (const state of ["empty", "error"]) {
       }
     }, state)
     await openPage(page, "/others")
-    await page.getByRole("button", { name: "増田RUNを開く" }).click()
+    await page.getByRole("button", { name: "増田RUN 2を開く" }).click()
     await expect(page.getByTestId("app-content")).toHaveAttribute("aria-hidden", "false")
     await expect(
       page.getByText(state === "error" ? "ランキングの取得に失敗しました。" : "まだランキングがありません。"),

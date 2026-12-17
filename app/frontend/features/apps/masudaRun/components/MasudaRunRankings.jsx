@@ -56,10 +56,10 @@ export default function MasudaRunRankings({ rankings, isLoading, hasError, error
         <TableContainer
           tabIndex={0}
           role="region"
-          aria-label="増田RUNランキング（スクロールできます）"
+          aria-label="増田RUN 2ランキング（スクロールできます）"
           sx={tableContainerSx}
         >
-          <Table sx={tableSx} size="small" aria-label="増田RUNランキング">
+          <Table sx={tableSx} size="small" aria-label="増田RUN 2ランキング">
             <TableHead>
               <TableRow>
                 <TableCell scope="col" align="center">

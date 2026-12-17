@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
 test("RUN pauses score and releases input while the page is hidden", async ({ page }) => {
   await page.route("**/api/app/masuda_run/rankings.json", (route) => route.fulfill({ json: [] }))
   await openPage(page, "/others")
-  await page.getByRole("button", { name: "増田RUNを開く" }).click()
+  await page.getByRole("button", { name: "増田RUN 2を開く" }).click()
   await expect(page.getByTestId("app-content")).toHaveAttribute("aria-hidden", "false")
   await page.clock.install()
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))

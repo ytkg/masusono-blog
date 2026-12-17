@@ -15,6 +15,16 @@ export default function GamePrimaryAction({ state, restartCooling, onAction }) {
         variant="contained"
         color="primary"
         size="large"
+        sx={{
+          bgcolor: "#12375b",
+          color: "#fff",
+          fontWeight: 700,
+          borderRadius: 2,
+          boxShadow: "inset 0 -4px #082442",
+          "&:hover": { bgcolor: "#194a76" },
+          "&:active": { boxShadow: "inset 0 3px #082442" },
+          "&.Mui-disabled": { boxShadow: "none" },
+        }}
         disableRipple
         disabled={restartCooling}
         onPointerDown={(e) => {

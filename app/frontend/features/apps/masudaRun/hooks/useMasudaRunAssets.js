@@ -1,24 +1,22 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { loadImage } from "../../shared/loadImage"
 
 const noop = () => {}
 
-export const useMasudaRunAssets = ({ imgRef, obsShortRef, obsTallRef, sources, registerLoadingTask = noop }) => {
+export const useMasudaRunAssets = (sources, registerLoadingTask = noop) => {
+  const imagesRef = useRef({})
   useEffect(() => {
     const controller = new AbortController()
-    for (const [ref, src] of [
-      [imgRef, sources.player],
-      [obsShortRef, sources.short],
-      [obsTallRef, sources.tall],
-    ]) {
+    for (const [key, src] of Object.entries(sources)) {
       const loaded = loadImage(src, { signal: controller.signal }).then((image) => {
-        if (!controller.signal.aborted) ref.current = image
+        if (!controller.signal.aborted) imagesRef.current[key] = image
       }, noop)
       registerLoadingTask(loaded)
     }
     return () => {
       controller.abort()
-      for (const ref of [imgRef, obsShortRef, obsTallRef]) ref.current = null
+      imagesRef.current = {}
     }
-  }, [imgRef, obsShortRef, obsTallRef, registerLoadingTask, sources.player, sources.short, sources.tall])
+  }, [sources, registerLoadingTask])
+  return imagesRef
 }

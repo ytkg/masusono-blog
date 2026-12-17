@@ -1,22 +1,3 @@
-export function drawCenterText(ctx, width, height, text) {
-  const metrics = ctx.measureText(text)
-  ctx.fillText(text, (width - metrics.width) / 2, height / 2)
-}
-
-export function drawSky(ctx, width, height) {
-  const skyGradient = ctx.createLinearGradient(0, 0, 0, height)
-
-  skyGradient.addColorStop(0, "#88cef4")
-  skyGradient.addColorStop(0.15, "#a4d9f5")
-  skyGradient.addColorStop(0.3, "#c9e9f9")
-  skyGradient.addColorStop(0.43, "#e1f3fc")
-  skyGradient.addColorStop(0.55, "#f2f9fd")
-  skyGradient.addColorStop(0.65, "#ffffff")
-  skyGradient.addColorStop(1, "#ffffff")
-  ctx.fillStyle = skyGradient
-  ctx.fillRect(0, 0, width, height)
-}
-
 export function drawCloud(ctx, x, y, w, h, shape = {}) {
   const leftPuffX = shape.leftPuffX ?? 0.32
   const leftPuffY = shape.leftPuffY ?? 0.47
