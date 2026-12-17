@@ -70,6 +70,7 @@ export default function AppsDialogLauncher({
   buttonSx,
   buttonIcon,
   paperSx,
+  layoutSx,
   contentSx,
   showLauncherLabel = true,
   titleAccessory,
@@ -193,6 +194,7 @@ export default function AppsDialogLauncher({
           sx={{
             ...dialogContentSx,
             ...(edgeToEdge ? { px: 0, pb: 0, gap: 0 } : {}),
+            ...layoutSx,
             opacity: isContentVisible ? 1 : 0,
             transition: prefersReducedMotion ? "none" : "opacity 180ms ease",
             pointerEvents: isContentVisible ? "auto" : "none",

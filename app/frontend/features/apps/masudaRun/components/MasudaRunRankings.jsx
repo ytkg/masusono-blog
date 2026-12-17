@@ -1,3 +1,4 @@
+import { landscape } from "./layout"
 import EmptyStatus from "@/shared/components/EmptyStatus"
 import StatusAlert from "@/shared/components/StatusAlert"
 import LoadingStatus from "@/shared/components/LoadingStatus"
@@ -13,6 +14,7 @@ import { getApiErrorDisplayMessage } from "@/shared/lib/fetchJson"
 
 const TOP_RANKINGS_LIMIT = 10
 const containerSx = {
+  [landscape]: { flex: "none" },
   pt: 1,
   display: "flex",
   flexDirection: "column",
