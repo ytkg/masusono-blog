@@ -7,7 +7,7 @@ test("RUN starts from the opening in one tap and shows the result before retryin
   await page.route("**/api/app/masuda_run/rankings.json", (route) => route.fulfill({ json: [] }))
   await openPage(page, "/others")
   await page.getByRole("button", { name: "増田RUN 2を開く" }).click()
-  await expect(page.getByText("タップ / スペースで開始")).toBeVisible()
+  await expect(page.getByAltText("増田RUN 2")).toBeVisible()
   await page.clock.install()
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
   await page.evaluate(() => {

@@ -13,21 +13,27 @@ import { getApiErrorDisplayMessage } from "@/shared/lib/fetchJson"
 
 const TOP_RANKINGS_LIMIT = 10
 const containerSx = {
-  border: "1px solid",
-  borderColor: "divider",
-  borderRadius: 1,
-  p: 2,
+  pt: 1,
   display: "flex",
   flexDirection: "column",
   flex: "1 1 0",
   minHeight: 120,
   overflow: "hidden",
 }
-const titleSx = { mb: 1 }
+const titleSx = { mb: 1, fontWeight: 700, fontSize: 17 }
 const tableContainerSx = { flexGrow: 1, minHeight: 0, overflow: "auto" }
 const tableSx = {
   "& .MuiTableCell-root": { px: { xs: 1, sm: 2 } },
-  "& .MuiTableCell-head": { whiteSpace: "nowrap" },
+  "& .MuiTableCell-head": {
+    whiteSpace: "nowrap",
+    color: "text.secondary",
+    bgcolor: "action.hover",
+    fontSize: 12,
+    fontWeight: 700,
+  },
+  "& tbody th, & tbody td:nth-of-type(2)": { fontWeight: 700, fontVariantNumeric: "tabular-nums" },
+  "& tbody td:last-of-type": { color: "text.secondary", fontSize: 12 },
+  "& tbody td, & tbody th": { py: 1.25 },
 }
 const monoSx = { fontVariantNumeric: "tabular-nums" }
 const ERROR_MESSAGES_BY_CODE = Object.freeze({

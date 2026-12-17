@@ -120,7 +120,7 @@ describe("MasudaRunGame", () => {
       <MasudaRunGame rankings={[{ rank: 1 }]} rankingsLoading={false} rankingsError={false} onScoreSubmit={vi.fn()} />,
     )
 
-    expect(screen.getByText("タップ / スペースで開始")).toBeInTheDocument()
+    expect(screen.getByAltText("増田RUN 2")).toBeInTheDocument()
     expect(screen.getByText("スコア 00000")).toBeInTheDocument()
     expect(screen.getByText("ハイスコア 00042")).toBeInTheDocument()
     expect(screen.getByText("rankings:1")).toBeInTheDocument()
@@ -133,7 +133,7 @@ describe("MasudaRunGame", () => {
     })
 
     expect(screen.getByRole("button", { name: "ジャンプ" })).toBeInTheDocument()
-    expect(screen.queryByText("タップ / スペースで開始")).not.toBeInTheDocument()
+    expect(screen.queryByAltText("増田RUN 2")).not.toBeInTheDocument()
   })
 
   it("gameover になったラウンドでスコア送信する", async () => {

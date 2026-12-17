@@ -7,14 +7,14 @@ const headerSx = {
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
-  px: 1,
+  px: 0.5,
   pb: 0.25,
 }
 
 const scoreTextSx = {
   display: "flex",
   alignItems: "center",
-  gap: 0.5,
+  gap: 0.75,
   fontSize: { xs: 14, sm: 16 },
   fontWeight: 700,
   fontVariantNumeric: "tabular-nums",
@@ -27,11 +27,11 @@ export default function GameScoreboard({ score, high }) {
   return (
     <Box sx={headerSx}>
       <Typography variant="body2" sx={scoreTextSx}>
-        <FlagRounded fontSize="small" sx={{ color: "#2193ba" }} />
+        <FlagRounded fontSize="small" sx={{ color: "text.primary" }} />
         スコア {score.toString().padStart(SCORE_PAD, "0")}
       </Typography>
       <Typography variant="body2" sx={scoreTextSx}>
-        <EmojiEventsRounded fontSize="small" sx={{ color: "#e59516" }} />
+        <EmojiEventsRounded fontSize="small" sx={{ color: "text.primary" }} />
         ハイスコア {Math.max(high, score).toString().padStart(SCORE_PAD, "0")}
       </Typography>
     </Box>

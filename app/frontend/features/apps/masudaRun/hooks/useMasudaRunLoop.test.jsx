@@ -9,7 +9,8 @@ vi.mock("../lib", async () => {
   return {
     ...actual,
     drawRunnerEffects: noop,
-    drawGround: noop,
+    drawCoast: noop,
+    drawGulls: noop,
     drawObstacles: noop,
     drawPlayer: noop,
     resizeCanvas: noop,

@@ -1,31 +1,73 @@
 import { CFG, CHAR_H, CHAR_W } from "./constants"
 
-export const drawGround = (ctx, y, width, distance) => {
-  const sand = ctx.createLinearGradient(0, y, 0, CFG.BASE_H)
-  sand.addColorStop(0, "#ffedb7")
-  sand.addColorStop(0.45, "#f6d587")
-  sand.addColorStop(1, "#e9b365")
-  ctx.fillStyle = sand
-  ctx.fillRect(0, y, width, CFG.BASE_H - y)
-  ctx.fillStyle = "#fff5d5"
-  ctx.fillRect(0, y, width, 3)
+// Crossfade the open water at both ends once, before scrolling the repeating strips.
+export function prepareCoast(image) {
+  const tile = document.createElement("canvas")
+  const overlap = Math.round(image.width * 0.08)
+  tile.width = image.width - overlap
+  tile.height = image.height
+  const ctx = tile.getContext("2d")
+  if (!ctx) return image
+  ctx.drawImage(image, 0, 0)
+  const fade = ctx.createLinearGradient(0, 0, overlap, 0)
+  fade.addColorStop(0, "transparent")
+  fade.addColorStop(1, "black")
+  ctx.globalCompositeOperation = "destination-in"
+  ctx.fillStyle = fade
+  ctx.fillRect(0, 0, tile.width, tile.height)
+  ctx.globalCompositeOperation = "destination-over"
+  ctx.drawImage(image, -tile.width, 0)
+  return tile
+}
 
-  for (let x = -(distance % 240); x < width; x += 240) {
-    ctx.fillStyle = "#dbac63"
-    ctx.fillRect(x + 24, y + 16, 6, 3)
-    ctx.fillRect(x + 32, y + 13, 3, 2)
-    ctx.fillRect(x + 113, y + 36, 4, 3)
-    ctx.fillRect(x + 207, y + 23, 8, 3)
-    ctx.fillRect(x + 219, y + 19, 3, 2)
-    ctx.fillStyle = "#ffe5a3"
-    ctx.beginPath()
-    ctx.moveTo(x + 4, y + 44)
-    ctx.quadraticCurveTo(x + 40, y + 33, x + 96, y + 42)
-    ctx.quadraticCurveTo(x + 38, y + 39, x + 4, y + 44)
-    ctx.moveTo(x + 131, y + 27)
-    ctx.quadraticCurveTo(x + 150, y + 17, x + 201, y + 28)
-    ctx.fill()
+// The three strips of coast.jpg meet below the islands and just beyond the foam.
+// Scroll them independently, wrapping the same view at either edge.
+export function drawCoast(ctx, image, distance) {
+  const { BASE_W: width, BASE_H: height } = CFG
+  if (!image) {
+    ctx.fillStyle = "#bfe9f5"
+    ctx.fillRect(0, 0, width, height)
+    return
   }
+
+  function strip(top, bottom, y, h, speed) {
+    const offset = (distance * speed) % width
+    const sy = image.height * top
+    const sh = image.height * (bottom - top)
+    ctx.drawImage(image, 0, sy, image.width, sh, -offset, y, width, h)
+    if (offset > 0) ctx.drawImage(image, 0, sy, image.width, sh, width - offset, y, width, h)
+  }
+
+  strip(0, 0.59, 0, 150, 0.05)
+  strip(0.59, 0.82, 150, 80, 0.2)
+  strip(0.82, 1, 230, height - 230, 1)
+}
+
+export function drawGulls(ctx, time) {
+  const x = CFG.BASE_W + 70 - ((time * 0.056 + 330) % (CFG.BASE_W + 140))
+  ctx.save()
+  ctx.fillStyle = "#09355c"
+  for (const [dx, dy, scale] of [
+    [0, 0, 1],
+    [38, -14, 0.72],
+    [55, 12, 0.56],
+  ]) {
+    const phase = time / 310 + dx
+    const y = 58 + dy + 6 * Math.sin(phase * 0.4)
+    const tip = 6 * Math.sin(phase)
+    ctx.save()
+    ctx.translate(x + dx, y)
+    ctx.scale(scale, scale)
+    ctx.beginPath()
+    ctx.moveTo(-16, tip)
+    ctx.quadraticCurveTo(-7, -4, 0, 2)
+    ctx.quadraticCurveTo(7, -4, 16, tip)
+    ctx.quadraticCurveTo(7, -1, 0, 6)
+    ctx.quadraticCurveTo(-7, -1, -16, tip)
+    ctx.fill()
+    ctx.restore()
+  }
+  ctx.restore()
 }
 
 // Keep the full rotation visible near the ceiling. Collision checks still use player.y.

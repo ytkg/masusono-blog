@@ -1,25 +1,33 @@
 import { describe, expect, it, vi } from "vitest"
 import { CFG, CHAR_H, CHAR_W } from "./constants"
-import { drawGround, drawObstacles, drawPlayer, drawRunnerEffects } from "./render"
+import { drawCoast, prepareCoast, drawObstacles, drawPlayer, drawRunnerEffects } from "./render"
 import { createInitialWorld } from "./world"
 
 describe("走行演出", () => {
-  it("砂の模様が移動距離に合わせてスクロールし、一定間隔で繰り返す", () => {
-    const ctx = {
-      fillRect: vi.fn(),
-      createLinearGradient: () => ({ addColorStop() {} }),
-      beginPath() {},
-      moveTo() {},
-      quadraticCurveTo() {},
-      fill() {},
+  it("遠景の両端を重ねてスクロールの継ぎ目をぼかす", () => {
+    const ctx = { drawImage: vi.fn(), createLinearGradient: () => ({ addColorStop() {} }), fillRect: vi.fn() }
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx)
+    try {
+      const image = { width: 1000, height: 300 }
+      const tile = prepareCoast(image)
+      expect(tile.width).toBe(920)
+      expect(ctx.drawImage).toHaveBeenLastCalledWith(image, -920, 0)
+      getContext.mockReturnValue(null)
+      expect(prepareCoast(image)).toBe(image)
+    } finally {
+      getContext.mockRestore()
     }
-    const frame = (distance) => {
-      ctx.fillRect.mockClear()
-      drawGround(ctx, 240, 900, distance)
-      return ctx.fillRect.mock.calls
-    }
-    expect(frame(5)).toContainEqual([19, 256, 6, 3])
-    expect(frame(245)).toEqual(frame(5))
+  })
+
+  it("島、波、砂浜の順に速く流れ、画面端から次の背景が続く", () => {
+    const image = { width: 2172, height: 724 }
+    const ctx = { drawImage: vi.fn() }
+    drawCoast(ctx, image, 1000)
+    expect(ctx.drawImage.mock.calls.map((call) => call[5])).toEqual([-50, 850, -200, 700, -100, 800])
+    ctx.drawImage.mockClear()
+    drawCoast(ctx, image, 18000)
+    expect(ctx.drawImage).toHaveBeenCalledTimes(3)
+    expect(ctx.drawImage.mock.calls.every((call) => call[5] === 0)).toBe(true)
   })
 
   it("砂ぼこりと回転の軌跡はワールドも出現用乱数も変更せず、動きを減らす設定では影だけ描く", () => {

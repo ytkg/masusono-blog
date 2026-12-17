@@ -3,7 +3,8 @@ import {
   CFG,
   RESTART_DELAY_MS,
   drawCloud,
-  drawGround,
+  drawCoast,
+  drawGulls,
   drawObstacles,
   drawPlayer,
   drawRunnerEffects,
@@ -82,19 +83,22 @@ export const useMasudaRunLoop = ({
       const w = worldRef.current
       ctx.clearRect(0, 0, W, H)
 
+      if (state === "ready") return
+      // The score accumulates speed * FRAME_MS * 0.01 per step.
+      const distance = scoreRef.current / (FRAME_MS * 0.01)
+      const time = reducedMotion ? 0 : w.t
+      drawCoast(ctx, imagesRef.current.coast, reducedMotion ? 0 : distance)
       for (const c of w.clouds) {
         ctx.save()
         ctx.globalAlpha = c.alpha
+        ctx.filter = "blur(3px)"
         drawCloud(ctx, c.x, c.y, c.w, c.h, c.shape)
         ctx.restore()
       }
-      // The score accumulates speed * FRAME_MS * 0.01 per step. Reuse it without touching the simulation.
-      const distance = scoreRef.current / (FRAME_MS * 0.01)
-      drawGround(ctx, w.groundY, W, reducedMotion ? 0 : distance)
-      if (state === "ready") return
+      drawGulls(ctx, time)
       drawRunnerEffects(ctx, w, distance, reducedMotion)
       drawObstacles(ctx, w.obstacles, imagesRef.current)
-      drawPlayer(ctx, w.player, imagesRef.current, reducedMotion ? 0 : w.t)
+      drawPlayer(ctx, w.player, imagesRef.current, time)
       updateScoreDisplay(scoreRef, scoreDisplayRef, setScore)
     },
     [state, scoreRef, scoreDisplayRef, setScore, worldRef, imagesRef],

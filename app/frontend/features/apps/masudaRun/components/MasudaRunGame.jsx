@@ -3,6 +3,8 @@ import GamePrimaryAction from "./GamePrimaryAction"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import Box from "@mui/material/Box"
 import Typography from "@mui/material/Typography"
+import coast from "../assets/coast.jpg"
+import opening from "../assets/opening.jpg"
 import player from "../assets/runner.png"
 import jump from "../assets/jump.png"
 import tuck from "../assets/tuck.png"
@@ -20,7 +22,7 @@ import usePageVisible from "@/shared/hooks/usePageVisible"
 import { useAppActive } from "../../shared/AppActivityContext"
 import { focusVisibleInsetSx } from "@/shared/styles/focusStyles"
 
-const sources = { player, jump, tuck, short: obsShortSrc, tall: obsTallSrc }
+const sources = { coast, opening, player, jump, tuck, short: obsShortSrc, tall: obsTallSrc }
 
 const containerSx = {
   display: "flex",
@@ -45,9 +47,7 @@ const canvasFrameSx = {
   position: "relative",
   width: "fit-content",
   maxWidth: "100%",
-  border: "1px solid",
-  borderColor: "divider",
-  borderRadius: 1,
+  borderRadius: 3,
   overflow: "hidden",
   "& canvas": focusVisibleInsetSx,
 }
@@ -172,7 +172,7 @@ export default function MasudaRunGame({ rankings, rankingsLoading, rankingsError
   }, [state, doJump, startOrRestart])
 
   return (
-    <Box sx={containerSx}>
+    <Box className="masuda-run" sx={containerSx}>
       <GameScoreboard score={score} high={high} />
       <Box ref={canvasWrapRef} sx={canvasWrapSx}>
         <Box className="run-scene" sx={canvasFrameSx}>
@@ -190,8 +190,15 @@ export default function MasudaRunGame({ rankings, rankingsLoading, rankingsError
         </Box>
       </Box>
       <GamePrimaryAction state={state} restartCooling={restartCooling} onAction={handlePrimaryAction} />
-      <Typography id={instructionsId} variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>
-        タップまたはスペース/↑でジャンプ。空中でもう一度押すと二段ジャンプ！
+      <Typography
+        id={instructionsId}
+        variant="body2"
+        color="text.secondary"
+        sx={{ flexShrink: 0, textAlign: "center", fontSize: 13 }}
+      >
+        タップまたはスペース/↑でジャンプ。
+        <wbr />
+        空中でもう一度押すと二段ジャンプ。
       </Typography>
       <MasudaRunRankings
         rankings={rankings}
