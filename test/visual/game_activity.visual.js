@@ -15,7 +15,7 @@ test("RUN accepts keys only after loading and releases them when closing", async
     }
   })
   await openPage(page, "/others")
-  await page.getByRole("button", { name: "増田RUNを開く" }).click()
+  await page.getByRole("button", { name: "増田RUN 2を開く" }).click()
   const content = page.getByTestId("app-content")
   await expect(content).toHaveAttribute("aria-hidden", "true")
   await expect(content).toHaveAttribute("inert", "")
@@ -29,7 +29,7 @@ test("RUN accepts keys only after loading and releases them when closing", async
   await expect(content).toHaveAttribute("aria-hidden", "false")
   await expect(content).not.toHaveAttribute("inert")
   await expect(page.getByRole("button", { name: "スタート", exact: true })).toBeVisible()
-  await page.getByRole("img", { name: "増田RUNのゲーム画面" }).focus()
+  await page.getByRole("img", { name: "増田RUN 2のゲーム画面" }).focus()
   await page.keyboard.press("Space")
   await expect(page.getByRole("button", { name: "ジャンプ", exact: true })).toBeVisible()
 
@@ -43,5 +43,5 @@ test("RUN accepts keys only after loading and releases them when closing", async
   ).toBe(true)
   await page.clock.runFor(1000)
   await expect(page.getByRole("dialog")).not.toBeVisible()
-  await expect(page.getByRole("button", { name: "増田RUNを開く" })).toBeFocused()
+  await expect(page.getByRole("button", { name: "増田RUN 2を開く" })).toBeFocused()
 })

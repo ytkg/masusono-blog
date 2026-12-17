@@ -1,42 +1,64 @@
 import { describe, expect, it, vi } from "vitest"
-import { drawCenterText } from "./draw"
 import { CFG, CHAR_H, CHAR_W } from "./constants"
-import { drawGround, drawObstacles, drawPlayer, drawStateText } from "./render"
+import { drawCoast, prepareCoast, drawObstacles, drawPlayer, drawRunnerEffects } from "./render"
+import { createInitialWorld } from "./world"
 
-vi.mock("./draw", () => ({
-  drawCenterText: vi.fn(),
-}))
-
-describe("drawGround", () => {
-  it("地面の線から下を黄土色で塗り、線を引く", () => {
-    const ctx = {
-      beginPath: vi.fn(),
-      fillRect: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      stroke: vi.fn(),
+describe("走行演出", () => {
+  it("遠景の両端を重ねてスクロールの継ぎ目をぼかす", () => {
+    const ctx = { drawImage: vi.fn(), createLinearGradient: () => ({ addColorStop() {} }), fillRect: vi.fn() }
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx)
+    try {
+      const image = { width: 1000, height: 300 }
+      const tile = prepareCoast(image)
+      expect(tile.width).toBe(920)
+      expect(ctx.drawImage).toHaveBeenLastCalledWith(image, -920, 0)
+      getContext.mockReturnValue(null)
+      expect(prepareCoast(image)).toBe(image)
+    } finally {
+      getContext.mockRestore()
     }
-
-    drawGround(ctx, { groundY: 240 }, 900)
-
-    expect(ctx.fillStyle).toBe("#EBCB72")
-    expect(ctx.fillRect).toHaveBeenCalledWith(0, 240, 900, CFG.BASE_H - 240)
-    expect(ctx.strokeStyle).toBe("#C8B37D")
-    expect(ctx.moveTo).toHaveBeenCalledWith(0, 240.5)
-    expect(ctx.lineTo).toHaveBeenCalledWith(900, 240.5)
-    expect(ctx.stroke).toHaveBeenCalledTimes(1)
   })
-})
 
-describe("drawStateText", () => {
-  it("ready と gameover のメッセージを描く", () => {
-    const ctx = { font: "" }
+  it("島、波、砂浜の順に速く流れ、画面端から次の背景が続く", () => {
+    const image = { width: 2172, height: 724 }
+    const ctx = { drawImage: vi.fn() }
+    drawCoast(ctx, image, 1000)
+    expect(ctx.drawImage.mock.calls.map((call) => call[5])).toEqual([-50, 850, -200, 700, -100, 800])
+    ctx.drawImage.mockClear()
+    drawCoast(ctx, image, 18000)
+    expect(ctx.drawImage).toHaveBeenCalledTimes(3)
+    expect(ctx.drawImage.mock.calls.every((call) => call[5] === 0)).toBe(true)
+  })
 
-    drawStateText(ctx, 900, 300, "ready")
-    drawStateText(ctx, 900, 300, "gameover")
-
-    expect(drawCenterText).toHaveBeenNthCalledWith(1, ctx, 900, 300, "増田RUN - スペース/タップで開始")
-    expect(drawCenterText).toHaveBeenNthCalledWith(2, ctx, 900, 300, "GAME OVER  -  スペース/タップで再開")
+  it("砂ぼこりと回転の軌跡はワールドも出現用乱数も変更せず、動きを減らす設定では影だけ描く", () => {
+    const world = createInitialWorld()
+    const ctx = Object.fromEntries(
+      ["save", "beginPath", "ellipse", "fill", "arc", "restore", "translate", "rotate", "stroke"].map((key) => [
+        key,
+        vi.fn(),
+      ]),
+    )
+    const random = vi.spyOn(Math, "random")
+    try {
+      const initial = structuredClone(world)
+      drawRunnerEffects(ctx, world, 32, false)
+      expect(ctx.arc).toHaveBeenCalledTimes(3)
+      expect(world).toEqual(initial)
+      world.player.onGround = false
+      world.player.y -= 80
+      world.player.spin = CFG.SPIN_MS / 2
+      const jumping = structuredClone(world)
+      drawRunnerEffects(ctx, world, 32, false)
+      expect(ctx.stroke).toHaveBeenCalledTimes(2)
+      ctx.arc.mockClear()
+      drawRunnerEffects(ctx, world, 32, true)
+      expect(ctx.arc).not.toHaveBeenCalled()
+      expect(ctx.ellipse).toHaveBeenCalledTimes(3)
+      expect(world).toEqual(jumping)
+      expect(random).not.toHaveBeenCalled()
+    } finally {
+      random.mockRestore()
+    }
   })
 })
 
@@ -63,13 +85,23 @@ describe("drawObstacles", () => {
 })
 
 describe("drawPlayer", () => {
-  it("spin がないときはそのまま画像を描く", () => {
+  it("接地中は4コマを繰り返し、着地でジャンプ画像から切り替える", () => {
+    const ctx = { drawImage: vi.fn() }
+    const { player } = createInitialWorld()
+    const images = { player: {}, jump: {}, tuck: {} }
+    for (const time of [0, 100, 200, 300, 400]) drawPlayer(ctx, player, images, time)
+    expect(ctx.drawImage.mock.calls.map(([image, left]) => [image, left])).toEqual(
+      [0, 262, 466, 751, 0].map((left) => [images.player, left]),
+    )
+  })
+
+  it("通常ジャンプでは片膝を上げた画像を描く", () => {
     const ctx = {
       drawImage: vi.fn(),
       fillRect: vi.fn(),
     }
 
-    drawPlayer(ctx, { x: 20, y: 100, w: 40, h: 50, spin: 0 }, { width: 10, height: 10 })
+    drawPlayer(ctx, { x: 20, y: 100, w: 40, h: 50, spin: 0 }, { jump: { width: 10, height: 10 } }, 0)
 
     expect(ctx.drawImage).toHaveBeenCalledWith(
       expect.anything(),
@@ -81,13 +113,20 @@ describe("drawPlayer", () => {
     expect(ctx.fillRect).not.toHaveBeenCalled()
   })
 
+  it("二段ジャンプが画面上端を越えても、回転の描画だけを画面内に収める", () => {
+    const ctx = Object.fromEntries(["save", "translate", "rotate", "drawImage", "restore"].map((key) => [key, vi.fn()]))
+    const player = Object.freeze({ ...createInitialWorld().player, y: -52, spin: 200, onGround: false })
+    drawPlayer(ctx, player, { tuck: { width: 320, height: 306 } }, 0)
+    expect(ctx.translate.mock.calls[0][1]).toBeGreaterThanOrEqual(CHAR_H / 2)
+  })
+
   it("画像がなければ矩形で描く", () => {
     const ctx = {
       drawImage: vi.fn(),
       fillRect: vi.fn(),
     }
 
-    drawPlayer(ctx, { x: 20, y: 100, w: 40, h: 50, spin: 0 }, null)
+    drawPlayer(ctx, { x: 20, y: 100, w: 40, h: 50, spin: 0 }, {}, 0)
 
     expect(ctx.fillRect).toHaveBeenCalledTimes(1)
   })
@@ -97,13 +136,14 @@ it.each([CFG.SPIN_MS, CFG.SPIN_MS / 2, CFG.SPIN_MS / 4])("回転の残り時間 
   const ctx = Object.fromEntries(["save", "translate", "rotate", "drawImage", "restore"].map((key) => [key, vi.fn()]))
   const player = { x: 20, y: 100, w: 40, h: 50, spin }
   const image = { width: 10, height: 10 }
-  drawPlayer(ctx, player, image)
+  drawPlayer(ctx, player, { tuck: image }, 0)
   expect(ctx.translate).toHaveBeenCalledWith(
     Math.round(player.x - (CHAR_W - player.w) / 2) + CHAR_W / 2,
     Math.round(player.y + player.h - CHAR_H) + CHAR_H / 2,
   )
   expect(ctx.rotate).toHaveBeenCalledWith((1 - spin / CFG.SPIN_MS) * Math.PI * 2)
-  expect(ctx.drawImage).toHaveBeenCalledWith(image, -CHAR_W / 2, -CHAR_H / 2, CHAR_W, CHAR_H)
+  const size = Math.round(CHAR_H * 0.68)
+  expect(ctx.drawImage).toHaveBeenCalledWith(image, -size / 2, -size / 2, size, size)
   expect(ctx.save).toHaveBeenCalledOnce()
   expect(ctx.restore).toHaveBeenCalledOnce()
   expect(ctx.save.mock.invocationCallOrder[0]).toBeLessThan(ctx.rotate.mock.invocationCallOrder[0])

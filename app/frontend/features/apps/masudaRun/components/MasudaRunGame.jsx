@@ -3,7 +3,12 @@ import GamePrimaryAction from "./GamePrimaryAction"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import Box from "@mui/material/Box"
 import Typography from "@mui/material/Typography"
-import charImgSrc from "../assets/masuda_run.webp"
+import coast from "../assets/coast.jpg"
+import opening from "../assets/opening.jpg"
+import player from "../assets/runner.png"
+import jump from "../assets/jump.png"
+import tuck from "../assets/tuck.png"
+import RunOverlay from "./RunOverlay"
 import obsShortSrc from "../assets/other1.webp"
 import obsTallSrc from "../assets/other2.webp"
 import { useMasudaRunAssets } from "../hooks/useMasudaRunAssets"
@@ -16,6 +21,8 @@ import { useAppLoading } from "../../shared/AppsLoadingContext"
 import usePageVisible from "@/shared/hooks/usePageVisible"
 import { useAppActive } from "../../shared/AppActivityContext"
 import { focusVisibleInsetSx } from "@/shared/styles/focusStyles"
+
+const sources = { coast, opening, player, jump, tuck, short: obsShortSrc, tall: obsTallSrc }
 
 const containerSx = {
   display: "flex",
@@ -37,11 +44,10 @@ const canvasWrapSx = {
 }
 
 const canvasFrameSx = {
+  position: "relative",
   width: "fit-content",
   maxWidth: "100%",
-  border: "1px solid",
-  borderColor: "divider",
-  borderRadius: 1,
+  borderRadius: 3,
   overflow: "hidden",
   "& canvas": focusVisibleInsetSx,
 }
@@ -63,6 +69,7 @@ export default function MasudaRunGame({ rankings, rankingsLoading, rankingsError
   const scoreDisplayRef = useRef(0)
   const [score, setScore] = useState(0)
   const [high, setHigh] = useState(() => getStoredHighScore())
+  const [roundBest, setRoundBest] = useState(high)
   const restartReadyAtRef = useRef(0)
   const [restartReadyAt, setRestartReadyAt] = useState(0)
   const roundIdRef = useRef(0)
@@ -71,17 +78,7 @@ export default function MasudaRunGame({ rankings, rankingsLoading, rankingsError
 
   const world = useRef(createInitialWorld())
 
-  const imgRef = useRef(null)
-  const obsShortRef = useRef(null)
-  const obsTallRef = useRef(null)
-
-  useMasudaRunAssets({
-    imgRef,
-    obsShortRef,
-    obsTallRef,
-    sources: { player: charImgSrc, short: obsShortSrc, tall: obsTallSrc },
-    registerLoadingTask,
-  })
+  const imagesRef = useMasudaRunAssets(sources, registerLoadingTask)
 
   useEffect(() => {
     if (rankingsLoading && !rankingsLoadingTaskRef.current) {
@@ -106,12 +103,13 @@ export default function MasudaRunGame({ rankings, rankingsLoading, rankingsError
     world.current = createInitialWorld()
     scoreRef.current = 0
     scoreDisplayRef.current = 0
+    setRoundBest(high)
     setScore(0)
     restartReadyAtRef.current = 0
     setRestartReadyAt(0)
     roundIdRef.current += 1
     setState("playing")
-  }, [state, active])
+  }, [state, active, high])
 
   const doJump = useCallback(() => {
     if (!active || state !== "playing") return
@@ -149,9 +147,7 @@ export default function MasudaRunGame({ rankings, rankingsLoading, rankingsError
     canvasRef,
     canvasWrapRef,
     scaleRef,
-    imgRef,
-    obsShortRef,
-    obsTallRef,
+    imagesRef,
     reqRef,
   }
 
@@ -176,25 +172,33 @@ export default function MasudaRunGame({ rankings, rankingsLoading, rankingsError
   }, [state, doJump, startOrRestart])
 
   return (
-    <Box sx={containerSx}>
+    <Box className="masuda-run" sx={containerSx}>
       <GameScoreboard score={score} high={high} />
       <Box ref={canvasWrapRef} sx={canvasWrapSx}>
-        <Box sx={canvasFrameSx}>
+        <Box className="run-scene" sx={canvasFrameSx}>
           <canvas
             ref={canvasRef}
             width={CFG.BASE_W}
             height={CFG.BASE_H}
             role="img"
-            aria-label="増田RUNのゲーム画面"
+            aria-label="増田RUN 2のゲーム画面"
             aria-describedby={instructionsId}
             tabIndex={0}
             style={canvasStyle}
           />
+          <RunOverlay active={appActive} state={state} score={score} newBest={score > roundBest} />
         </Box>
       </Box>
       <GamePrimaryAction state={state} restartCooling={restartCooling} onAction={handlePrimaryAction} />
-      <Typography id={instructionsId} variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>
-        操作: スペース/↑でジャンプ（タップでジャンプ）。ゲームオーバー時はスペース/タップで再開。
+      <Typography
+        id={instructionsId}
+        variant="body2"
+        color="text.secondary"
+        sx={{ flexShrink: 0, textAlign: "center", fontSize: 13 }}
+      >
+        タップまたはスペース/↑でジャンプ。
+        <wbr />
+        空中でもう一度押すと二段ジャンプ。
       </Typography>
       <MasudaRunRankings
         rankings={rankings}

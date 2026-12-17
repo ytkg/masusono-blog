@@ -32,8 +32,8 @@ export default function MasudaRunApp() {
 
   return (
     <AppsDialogLauncher
-      title="増田RUN"
-      buttonAriaLabel="増田RUNを開く"
+      title="増田RUN 2"
+      buttonAriaLabel="増田RUN 2を開く"
       buttonIcon={<DirectionsRunIcon />}
       onOpen={loadRankings}
       contentSx={{ display: "flex", minHeight: 0, overflow: "hidden" }}

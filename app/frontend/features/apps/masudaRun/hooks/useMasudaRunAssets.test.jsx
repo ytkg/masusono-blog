@@ -18,34 +18,24 @@ describe("useMasudaRunAssets", () => {
 
     vi.stubGlobal("Image", MockImage)
 
-    const imgRef = { current: null }
-    const obsShortRef = { current: null }
-    const obsTallRef = { current: null }
-    const { unmount } = renderHook(() =>
-      useMasudaRunAssets({
-        imgRef,
-        obsShortRef,
-        obsTallRef,
-        sources: {
-          player: "/player.png",
-          short: "/short.png",
-          tall: "/tall.png",
-        },
-      }),
+    const { result, unmount } = renderHook(() =>
+      useMasudaRunAssets({ player: "p", jump: "j", tuck: "t", short: "s", tall: "l" }),
     )
-
+    const ref = result.current
     images.forEach((image) => image.onload())
     await Promise.resolve()
 
-    expect(imgRef.current.src).toBe("/player.png")
-    expect(obsShortRef.current.src).toBe("/short.png")
-    expect(obsTallRef.current.src).toBe("/tall.png")
+    expect(ref.current).toEqual({
+      player: images[0],
+      jump: images[1],
+      tuck: images[2],
+      short: images[3],
+      tall: images[4],
+    })
+    expect(ref.current.tuck.src).toBe("t")
 
     unmount()
-
-    expect(imgRef.current).toBeNull()
-    expect(obsShortRef.current).toBeNull()
-    expect(obsTallRef.current).toBeNull()
+    expect(ref.current).toEqual({})
   })
 })
 
@@ -60,23 +50,17 @@ it("disposes pending image events and settles loading tasks on unmount", async (
     },
   )
   const tasks = []
-  const refs = [{ current: null }, { current: null }, { current: null }]
-  const { unmount } = renderHook(() =>
-    useMasudaRunAssets({
-      imgRef: refs[0],
-      obsShortRef: refs[1],
-      obsTallRef: refs[2],
-      sources: { player: "p", short: "s", tall: "t" },
-      registerLoadingTask: (task) => tasks.push(task),
-    }),
+  const { result, unmount } = renderHook(() =>
+    useMasudaRunAssets({ player: "p", short: "s", tall: "t" }, (task) => tasks.push(task)),
   )
+  const ref = result.current
   unmount()
   images.forEach((image) => {
     expect(image.onload).toBeNull()
     expect(image.onerror).toBeNull()
   })
   await Promise.all(tasks)
-  expect(refs.every((ref) => ref.current === null)).toBe(true)
+  expect(ref.current).toEqual({})
   vi.unstubAllGlobals()
 })
 
@@ -90,21 +74,13 @@ it("差替え前の画像はrefを上書きせず、失敗は他の画像の表�
       }
     },
   )
-  const refs = [{ current: null }, { current: null }, { current: null }]
   const tasks = []
-  const registerLoadingTask = (task) => tasks.push(task)
   try {
-    const { rerender, unmount } = renderHook(
-      ({ player }) =>
-        useMasudaRunAssets({
-          imgRef: refs[0],
-          obsShortRef: refs[1],
-          obsTallRef: refs[2],
-          sources: { player, short: "s", tall: "t" },
-          registerLoadingTask,
-        }),
+    const { result, rerender, unmount } = renderHook(
+      ({ player }) => useMasudaRunAssets({ player, short: "s", tall: "t" }, (task) => tasks.push(task)),
       { initialProps: { player: "old" } },
     )
+    const ref = result.current
     const oldLoad = images[0].onload
     rerender({ player: "new" })
     images[3].onload()
@@ -112,11 +88,11 @@ it("差替え前の画像はrefを上書きせず、失敗は他の画像の表�
     images[5].onload()
     oldLoad()
     await Promise.all(tasks)
-    expect(refs[0].current.src).toBe("new")
-    expect(refs[1].current).toBeNull()
-    expect(refs[2].current.src).toBe("t")
+    expect(ref.current.player.src).toBe("new")
+    expect(ref.current.short).toBeUndefined()
+    expect(ref.current.tall.src).toBe("t")
     unmount()
-    expect(refs.every((ref) => ref.current === null)).toBe(true)
+    expect(ref.current).toEqual({})
   } finally {
     vi.unstubAllGlobals()
   }

@@ -1,0 +1,84 @@
+.masuda-run {
+  --run-ink: #051831;
+  --run-accent: #caff16;
+}
+
+.run-scene {
+  background: var(--run-ink);
+  isolation: isolate;
+}
+
+.run-scene canvas {
+  position: relative;
+}
+
+.run-scene:has(.run-opening) canvas:focus-visible {
+  z-index: 1;
+}
+
+.run-overlay,
+.run-opening,
+.run-result {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.run-overlay {
+  container-type: inline-size;
+}
+
+.run-opening {
+  width: 100%;
+  height: 100%;
+}
+
+.run-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(105deg, #00112c99, #012047ae);
+  color: white;
+  gap: 1.25cqw;
+}
+
+.run-result strong {
+  font:
+    1000 9cqw/1 Arial,
+    sans-serif;
+  transform: skewX(-15deg);
+  letter-spacing: -0.035em;
+  word-spacing: 0.07em;
+}
+
+.run-result span {
+  font-weight: 700;
+  font-size: 3.6cqw;
+  font-variant-numeric: tabular-nums;
+  color: var(--run-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .run-opening {
+    animation: run-zoom 800ms ease-out;
+  }
+
+  .run-result strong {
+    animation: run-arrive 300ms ease-out;
+  }
+
+  @keyframes run-zoom {
+    from {
+      transform: scale(1.06);
+    }
+  }
+
+  @keyframes run-arrive {
+    from {
+      translate: -15% 0;
+      opacity: 0;
+    }
+  }
+}

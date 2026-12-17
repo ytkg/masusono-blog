@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import MasudaRunGame from "./MasudaRunGame"
 import { AppActivityProvider } from "../../shared/AppActivityContext"
 
-vi.mock("../assets/masuda_run.webp", () => ({ default: "/player.png" }))
+vi.mock("../assets/runner.png", () => ({ default: "/player.png" }))
 vi.mock("../assets/other1.webp", () => ({ default: "/short.png" }))
 vi.mock("../assets/other2.webp", () => ({ default: "/tall.png" }))
 
@@ -120,10 +120,11 @@ describe("MasudaRunGame", () => {
       <MasudaRunGame rankings={[{ rank: 1 }]} rankingsLoading={false} rankingsError={false} onScoreSubmit={vi.fn()} />,
     )
 
+    expect(screen.getByAltText("増田RUN 2")).toBeInTheDocument()
     expect(screen.getByText("スコア 00000")).toBeInTheDocument()
     expect(screen.getByText("ハイスコア 00042")).toBeInTheDocument()
     expect(screen.getByText("rankings:1")).toBeInTheDocument()
-    const canvas = screen.getByRole("img", { name: "増田RUNのゲーム画面" })
+    const canvas = screen.getByRole("img", { name: "増田RUN 2のゲーム画面" })
     expect(canvas).toHaveAttribute("tabindex", "0")
     expect(canvas).toHaveAccessibleDescription(/スペース\/↑でジャンプ/)
 
@@ -132,19 +133,22 @@ describe("MasudaRunGame", () => {
     })
 
     expect(screen.getByRole("button", { name: "ジャンプ" })).toBeInTheDocument()
+    expect(screen.queryByAltText("増田RUN 2")).not.toBeInTheDocument()
   })
 
   it("gameover になったラウンドでスコア送信する", async () => {
     useMasudaRunLoopMock.mockReset()
     const onScoreSubmit = vi.fn().mockResolvedValue(undefined)
-    useMasudaRunLoopMock.mockImplementation(({ state, setState, refs }) => {
+    useMasudaRunLoopMock.mockImplementation(({ state, setState, setScore, setHigh, refs }) => {
       const scoreRef = refs.scoreRef
       useEffect(() => {
         if (state === "playing") {
           scoreRef.current = 88
+          setScore(88)
+          setHigh(88)
           setState("gameover")
         }
-      }, [state, setState, scoreRef])
+      }, [state, setState, scoreRef, setHigh, setScore])
     })
 
     render(<MasudaRunGame rankings={[]} rankingsLoading={false} rankingsError={false} onScoreSubmit={onScoreSubmit} />)
@@ -156,6 +160,7 @@ describe("MasudaRunGame", () => {
     await waitFor(() => {
       expect(onScoreSubmit).toHaveBeenCalledWith(88)
     })
+    expect(screen.getByRole("status")).toHaveTextContent("自己ベスト更新！ 88 点")
     expect(screen.getByRole("button", { name: "リスタート" })).toBeInTheDocument()
   })
 

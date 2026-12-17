@@ -8,11 +8,11 @@ vi.mock("../lib", async () => {
   const noop = () => {}
   return {
     ...actual,
-    drawSky: noop,
-    drawGround: noop,
+    drawRunnerEffects: noop,
+    drawCoast: noop,
+    drawGulls: noop,
     drawObstacles: noop,
     drawPlayer: noop,
-    drawStateText: noop,
     resizeCanvas: noop,
   }
 })
@@ -51,11 +51,9 @@ it("30/60/120Hzで同じ時間後のジャンプ・障害物移動・スコア�
     )
     Object.assign(refs, {
       worldRef: { current: world },
-      canvasRef: { current: { getContext: () => ({ setTransform() {} }) } },
+      canvasRef: { current: { getContext: () => ({ setTransform() {}, clearRect() {} }) } },
       canvasWrapRef: { current: {} },
-      imgRef: {},
-      obsShortRef: {},
-      obsTallRef: {},
+      imagesRef: { current: {} },
       reqRef: {},
     })
     const { unmount } = renderHook(() =>
@@ -103,11 +101,9 @@ it("操作不可の間はRAFを停止し、再開時に待機時間を物理計�
   )
   Object.assign(refs, {
     worldRef: { current: world },
-    canvasRef: { current: { getContext: () => ({ setTransform() {} }) } },
+    canvasRef: { current: { getContext: () => ({ setTransform() {}, clearRect() {} }) } },
     canvasWrapRef: { current: document.createElement("div") },
-    imgRef: {},
-    obsShortRef: {},
-    obsTallRef: {},
+    imagesRef: { current: {} },
     reqRef: {},
   })
   const options = {
@@ -168,11 +164,9 @@ it.each([0, 200])("衝突で終了し、既存ベスト %i を超えた場合だ
     restartReadyAtRef: { current: 0 },
     scaleRef: { current: 1 },
     worldRef: { current: world },
-    canvasRef: { current: { getContext: () => ({ setTransform() {} }) } },
+    canvasRef: { current: { getContext: () => ({ setTransform() {}, clearRect() {} }) } },
     canvasWrapRef: { current: document.createElement("div") },
-    imgRef: {},
-    obsShortRef: {},
-    obsTallRef: {},
+    imagesRef: { current: {} },
     reqRef: {},
   }
   const options = {

@@ -36,8 +36,8 @@ describe("MasudaRunRankings", () => {
 
     rerender(<MasudaRunRankings rankings={rankings} isLoading={false} hasError={false} error={null} />)
 
-    expect(screen.getByRole("table", { name: "増田RUNランキング" })).toBeInTheDocument()
-    expect(screen.getByRole("region", { name: "増田RUNランキング（スクロールできます）" })).toHaveAttribute(
+    expect(screen.getByRole("table", { name: "増田RUN 2ランキング" })).toBeInTheDocument()
+    expect(screen.getByRole("region", { name: "増田RUN 2ランキング（スクロールできます）" })).toHaveAttribute(
       "tabindex",
       "0",
     )
