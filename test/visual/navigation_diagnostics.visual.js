@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test"
-import { waitForClientReady } from "./helpers"
+import { mockExternalAssets, waitForClientReady } from "./helpers"
 
 const STORAGE_KEY = "footer-navigation-diagnostic-v1"
 test.use({ serviceWorkers: "block" })
 
 async function observeReports(page) {
+  await mockExternalAssets(page)
   const reports = []
   await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }))
   await page.route("**/api/app/navigation_failures", async (route) => {

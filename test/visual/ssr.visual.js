@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test"
-import { waitForClientReady } from "./helpers"
+import { mockExternalAssets, waitForClientReady } from "./helpers"
 
 // Service Worker fetches bypass page.route and would defeat the delayed layout checks.
 test.use({ serviceWorkers: "block" })
+
+async function newStaticPage(context) {
+  const page = await context.newPage()
+  await mockExternalAssets(page)
+  return page
+}
 
 const pages = [
   ["/articles/visual-article-1", "駅を出て、いつもと違う道を歩きました。"],
@@ -13,7 +19,7 @@ for (const [path, text] of pages) {
   test(`SSR初回HTML: ${path}`, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
     try {
-      const page = await context.newPage()
+      const page = await newStaticPage(context)
       const response = await page.goto(path)
       expect(response.status()).toBe(200)
       await expect(page.locator("#app[data-server-rendered]")).toBeVisible()
@@ -41,7 +47,7 @@ for (const [path, text] of pages) {
 test("トップページの初回HTMLに説明文と記事一覧を含める", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
   try {
-    const page = await context.newPage()
+    const page = await newStaticPage(context)
     const response = await page.goto("/")
     expect(response.status()).toBe(200)
     await expect(page.locator("#app[data-server-rendered]")).toBeVisible()
@@ -75,7 +81,7 @@ test("トップページの初回HTMLに説明文と記事一覧を含める", a
 test("未定義のURLでも初回HTMLで404ページを表示する", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
   try {
-    const page = await context.newPage()
+    const page = await newStaticPage(context)
     const response = await page.goto("/blog/retired-article")
     expect(response.status()).toBe(404)
     await expect(page.locator("#app[data-server-rendered]")).toBeVisible()
@@ -90,7 +96,7 @@ for (const path of ["/authors", "/authors/visual-author-1", "/about"]) {
   test(`SSR対象外の初回HTML: ${path}`, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
     try {
-      const page = await context.newPage()
+      const page = await newStaticPage(context)
       const response = await page.goto(path)
       expect(response.status()).toBe(200)
       await expect(page.locator("#app")).toBeAttached()
@@ -104,6 +110,7 @@ for (const path of ["/authors", "/authors/visual-author-1", "/about"]) {
 }
 
 test("SSRのhydrationとInertia遷移後も操作できる", async ({ page }) => {
+  await mockExternalAssets(page)
   const errors = []
   page.on("pageerror", (error) => errors.push(error.message))
   page.on("console", (message) => {
@@ -136,6 +143,7 @@ test("SSRのhydrationとInertia遷移後も操作できる", async ({ page }) =>
 })
 
 test("SSR stays unready until delayed layout JavaScript hydrates", async ({ page }) => {
+  await mockExternalAssets(page)
   let release
   let layoutRequested = false
   const layoutReady = new Promise((resolve) => {
@@ -159,6 +167,7 @@ test("SSR stays unready until delayed layout JavaScript hydrates", async ({ page
 })
 
 test("native article links initialize history before returning home", async ({ page }) => {
+  await mockExternalAssets(page)
   await page.goto("/articles/visual-article-2")
   await waitForClientReady(page)
   let release

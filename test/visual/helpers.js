@@ -47,17 +47,13 @@ export async function mockPageProps(page, path, transform) {
   )
 }
 
-export async function mockBlogmuraBanner(page) {
-  await page.route("https://b.blogmura.com/diary/88_31.gif", (route) =>
-    route.fulfill({ path: "test/visual/blogmura-banner.gif", contentType: "image/gif" }),
-  )
-}
-
 export async function mockExternalAssets(page) {
   await page.route("https://ads.masusono.com/ad.js", (route) =>
     route.fulfill({ contentType: "application/javascript", body: "" }),
   )
-  await mockBlogmuraBanner(page)
+  await page.route("https://b.blogmura.com/diary/88_31.gif", (route) =>
+    route.fulfill({ path: "test/visual/blogmura-banner.gif", contentType: "image/gif" }),
+  )
 }
 
 export async function openPage(page, path) {
