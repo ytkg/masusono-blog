@@ -3,7 +3,7 @@ import { openPage } from "./helpers"
 
 test.use({ reducedMotion: "no-preference" })
 
-test("RUN starts from the opening in one tap and shows the result before retrying", async ({ page }) => {
+async function startRun(page, random) {
   await page.route("**/api/app/masuda_run/rankings.json", (route) => route.fulfill({ json: [] }))
   await openPage(page, "/others")
   await page.getByRole("button", { name: "増田RUN 2を開く" }).click()
@@ -11,12 +11,17 @@ test("RUN starts from the opening in one tap and shows the result before retryin
   // Keep the animation frame at each jump independent of the delay between Playwright calls.
   await page.clock.install({ time: new Date("2026-12-01T00:00:00Z") })
   await page.clock.pauseAt(new Date("2026-12-01T00:00:01.500Z"))
-  await page.evaluate(() => {
-    Math.random = () => 0.5
-  })
+  await page.evaluate((value) => {
+    Math.random = () => value
+  }, random)
   const canvas = page.getByRole("img", { name: "増田RUN 2のゲーム画面" })
   await canvas.click()
   await expect(page.getByRole("button", { name: "ジャンプ", exact: true })).toBeVisible()
+  return canvas
+}
+
+test("RUN starts from the opening in one tap and shows the result before retrying", async ({ page }) => {
+  const canvas = await startRun(page, 0.5)
   await page.clock.runFor(1248)
   await expect(canvas).toHaveScreenshot("running.png")
   await page.clock.runFor(2000)
@@ -70,3 +75,19 @@ test("RUN keeps the course and controls in view when the phone rotates", async (
   await expect(jump).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole("heading", { name: "ランキング" })).toBeInViewport()
 })
+
+// The first tall obstacle reaches the raised knee around step 153. The old
+// rectangle caught the gap even when the lifted shoe cleared the head.
+for (const [jumpAt, hits] of [
+  [2480, false],
+  [2496, true],
+]) {
+  test(`RUN jumping at ${jumpAt}ms ${hits ? "hits the shoe" : "clears the gap under the knee"}`, async ({ page }) => {
+    await startRun(page, 0.1)
+    await page.clock.runFor(jumpAt)
+    await page.keyboard.press("ArrowUp")
+    await page.clock.runFor(400)
+    if (hits) await expect(page.getByText("GAME OVER")).toBeVisible()
+    else await expect(page.getByRole("button", { name: "ジャンプ", exact: true })).toBeVisible()
+  })
+}

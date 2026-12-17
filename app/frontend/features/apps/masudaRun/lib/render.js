@@ -70,7 +70,7 @@ export function drawGulls(ctx, time) {
   ctx.restore()
 }
 
-// Keep the full rotation visible near the ceiling. Collision checks still use player.y.
+// Keep the full rotation visible near the ceiling.
 function playerTop(player) {
   const top = player.y + player.h - CHAR_H
   return Math.round(top < 18 ? 18 * Math.exp((top - 18) / 18) : top)
@@ -113,20 +113,20 @@ export const drawRunnerEffects = (ctx, { player, groundY }, distance, reducedMot
   ctx.restore()
 }
 
+export function obstacleBounds(o, images) {
+  const image = o.kind === "tall" ? images.tall : images.short
+  if (!image) return o
+  const h = o.h * CFG.OBS_IMG_SCALE
+  const w = Math.max(o.w, h * (image.width / image.height))
+  return { image, x: o.x + (o.w - w) / 2, y: o.y - (h - o.h), w, h }
+}
+
 export const drawObstacles = (ctx, obstacles, imgs) => {
   ctx.fillStyle = "#000"
   for (const o of obstacles) {
-    const img = o.kind === "tall" ? imgs.tall : imgs.short
-    if (img) {
-      const ratio = img.width / img.height
-      const drawH = o.h * CFG.OBS_IMG_SCALE
-      const drawW = Math.max(o.w, drawH * ratio)
-      const drawX = o.x + (o.w - drawW) / 2
-      const drawY = o.y - (drawH - o.h)
-      ctx.drawImage(img, drawX, drawY, drawW, drawH)
-    } else {
-      ctx.fillRect(o.x, o.y, o.w, o.h)
-    }
+    const { image, x, y, w, h } = obstacleBounds(o, imgs)
+    if (image) ctx.drawImage(image, x, y, w, h)
+    else ctx.fillRect(x, y, w, h)
   }
 }
 

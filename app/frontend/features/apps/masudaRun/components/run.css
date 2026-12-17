@@ -29,9 +29,27 @@
   container-type: inline-size;
 }
 
-.run-opening {
+.run-opening img {
+  display: block;
   width: 100%;
   height: 100%;
+}
+
+/* Soften patchy colour on the original photo without changing facial features.
+   The mask follows the forehead, cheeks and chin in opening.jpg. */
+.run-opening::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/opening.jpg") center / 100% 100% no-repeat;
+  filter: blur(0.19cqw) saturate(80%) brightness(1.05);
+  opacity: 0.74;
+  mask-image:
+    radial-gradient(ellipse 2.5% 5.5% at 82.4% 11.2%, #000 38%, transparent),
+    radial-gradient(ellipse 1.95% 3.8% at 80.3% 22.3%, #000 35%, transparent),
+    radial-gradient(ellipse 1.12% 6.2% at 79.4% 27.1%, #000 35%, transparent),
+    radial-gradient(ellipse 0.86% 3.6% at 84.5% 23.8%, #000 25%, transparent),
+    radial-gradient(ellipse 1.62% 2.9% at 81.8% 34.2%, #000 33%, transparent);
 }
 
 .run-result {

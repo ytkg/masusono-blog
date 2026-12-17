@@ -1,4 +1,5 @@
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect, useMemo } from "react"
+import { createCollisionTest } from "../lib/collision"
 import {
   CFG,
   RESTART_DELAY_MS,
@@ -12,7 +13,6 @@ import {
   maybeSpawnCloud,
   maybeSpawnObstacle,
   persistHighScore,
-  rectsIntersect,
   resizeCanvas,
   updateClouds,
   updateObstacles,
@@ -44,8 +44,9 @@ export const useMasudaRunLoop = ({
     imagesRef,
     reqRef,
   } = refs
+  const collides = useMemo(() => createCollisionTest(), [])
   const update = useCallback(
-    (dt, W) => {
+    (dt, W, reducedMotion) => {
       const w = worldRef.current
       if (state !== "playing") return false
 
@@ -57,8 +58,9 @@ export const useMasudaRunLoop = ({
       updateClouds(w)
 
       const p = w.player
+      if (p.spin > 0) p.spin = Math.max(0, p.spin - dt)
       for (const o of w.obstacles) {
-        if (rectsIntersect(p.x, p.y, p.w, p.h, o.x, o.y, o.w, o.h)) {
+        if (collides(p, o, imagesRef.current, reducedMotion ? 0 : w.t)) {
           const newHigh = Math.max(high, Math.floor(scoreRef.current))
           if (newHigh !== high) {
             setHigh(newHigh)
@@ -75,7 +77,7 @@ export const useMasudaRunLoop = ({
       scoreRef.current += w.speed * dt * 0.01
       return true
     },
-    [state, high, setHigh, setState, setRestartReadyAt, restartReadyAtRef, scoreRef, worldRef],
+    [state, high, setHigh, setState, setRestartReadyAt, restartReadyAtRef, scoreRef, worldRef, imagesRef, collides],
   )
 
   const draw = useCallback(
@@ -139,13 +141,11 @@ export const useMasudaRunLoop = ({
       // Physics values are per 60 Hz step, regardless of the display refresh rate.
       while (accumulated + 1e-6 >= FRAME_MS) {
         accumulated -= FRAME_MS
-        if (!update(FRAME_MS, CFG.BASE_W)) {
+        if (!update(FRAME_MS, CFG.BASE_W, motion?.matches)) {
           accumulated = 0
           break
         }
       }
-      const p = worldRef.current.player
-      if (p.spin > 0) p.spin = Math.max(0, p.spin - dt)
       ctx.setTransform(scaleRef.current, 0, 0, scaleRef.current, 0, 0)
       draw(ctx, CFG.BASE_W, CFG.BASE_H, motion?.matches)
       reqRef.current = requestAnimationFrame(loop)
@@ -155,5 +155,5 @@ export const useMasudaRunLoop = ({
       if (reqRef.current) cancelAnimationFrame(reqRef.current)
       reqRef.current = null
     }
-  }, [active, canvasRef, draw, update, scaleRef, worldRef, reqRef])
+  }, [active, canvasRef, draw, update, scaleRef, reqRef])
 }
