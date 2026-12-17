@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useAppActive } from "../shared/AppActivityContext"
 import { BONUS, initialGame, isGameOver, startGame, stopGame, wager } from "./game"
-import { REELS, SIZE, SYMBOLS, wrap } from "./reels"
+import { REELS, SIZE, SYMBOLS, winningLines, wrap } from "./reels"
+import SlotMeter from "./SlotMeter"
 import SlotHelp from "./SlotHelp"
 import "./slot.css"
 
@@ -138,15 +139,15 @@ export default function MasudaSlotGame() {
   }, [game.bonus])
 
   const over = isGameOver(game)
+  const wins = game.spins && !game.spinning && !settling ? winningLines(game.stops) : []
   return (
     <section className="masuda-slot" aria-label="増田の野望 スロットゲーム">
-      <div className="slot-cabinet">
-        <div className="slot-crown" aria-hidden="true">
-          <span>❦</span>
-        </div>
+      <div
+        className="slot-console"
+        data-mode={game.bonus || (game.pending ? "pending" : game.ambition ? "ambition" : "normal")}
+      >
         <div className="slot-mode">
-          <span>MODE</span>
-          <strong>{game.bonus || (game.ambition ? "野望タイム" : "通常")}</strong>
+          <strong>{game.bonus ? game.bonus + " BONUS" : game.ambition ? "野望タイム" : "通常"}</strong>
           {game.ambition > 0 && <span>残り {game.ambition} G</span>}
           <span>
             {game.bonus
@@ -156,119 +157,118 @@ export default function MasudaSlotGame() {
                 : "3pt BET · 5 LINES"}
           </span>
         </div>
-        <div className="slot-reels" aria-label="リール 横3本・斜め2本が有効">
-          {REELS.map((strip, reel) => (
-            <div
-              className="slot-reel"
-              key={reel}
-              role="img"
-              aria-label={`${reelNames[reel]}リール ${game.stops[reel] === -1 ? "回転中" : [-1, 0, 1].map((row) => SYMBOLS[strip[wrap(game.stops[reel] + row)]]).join("・")}`}
-            >
+        <div className="slot-stage">
+          <div className={`slot-cabinet${active && game.spinning ? " is-spinning" : ""}`}>
+            <div className="slot-marquee" role="img" aria-label="増田の野望" />
+            <div className="slot-lines" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+            </div>
+            <div className="slot-reels" aria-label="リール 横3本・斜め2本が有効">
+              {REELS.map((strip, reel) => (
+                <div
+                  className="slot-reel"
+                  key={reel}
+                  role="img"
+                  aria-label={`${reelNames[reel]}リール ${game.stops[reel] === -1 ? "回転中" : [-1, 0, 1].map((row) => SYMBOLS[strip[wrap(game.stops[reel] + row)]]).join("・")}`}
+                >
+                  <div
+                    className="slot-strip"
+                    ref={(node) => {
+                      strips.current[reel] = node
+                    }}
+                  >
+                    {[...strip, ...strip, ...strip, ...strip].map((symbol, index) => (
+                      <div className="slot-symbol" key={index}>
+                        <span className={`slot-glyph symbol-${symbol}`}>{SYMBOLS[symbol]}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {[-1, 0, 1].map(
+                    (row) =>
+                      wins.some(({ line }) => line[reel] === row) && (
+                        <span
+                          key={row}
+                          className="slot-hit"
+                          style={{ top: `${((row + 1) * 100) / 3}%` }}
+                          aria-hidden="true"
+                        />
+                      ),
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="slot-status">
+              <SlotMeter label="CREDIT" value={game.balance} accessibleLabel={`残高 ${game.balance}ポイント`} />
               <div
-                className="slot-strip"
-                ref={(node) => {
-                  strips.current[reel] = node
+                className={`slot-lamp ${game.pending ? "lit" : ""}`}
+                role="status"
+                aria-label={game.pending ? "野望ランプ点灯 ボーナス当選" : "野望ランプ消灯"}
+              >
+                野望！
+              </div>
+              <SlotMeter label="PAYOUT" value={game.lastPayout} />
+            </div>
+            <button
+              className="slot-handle"
+              aria-label={`レバー ${wager(game)}pt`}
+              disabled={over || !active || game.spinning || settling || auto}
+              onClick={start}
+            >
+              <span aria-hidden="true" />
+              <small aria-hidden="true">▼</small>
+            </button>
+            <div className="slot-stops">
+              {reelNames.map((name, reel) => (
+                <button
+                  className="slot-stop"
+                  key={name}
+                  aria-label={`${name}リール停止`}
+                  disabled={!active || !game.spinning || game.stops[reel] !== -1}
+                  onClick={() => stop(reel)}
+                >
+                  <span />
+                </button>
+              ))}
+            </div>
+          </div>
+          {over ? (
+            <div className="slot-over" role="status">
+              <strong>GAME OVER</strong>
+              <span>野望は、何度でも。</span>
+              <button
+                onClick={() => {
+                  setGame(initialGame())
+                  setAuto(false)
                 }}
               >
-                {[...strip, ...strip, ...strip, ...strip].map((symbol, index) => (
-                  <div className="slot-symbol" key={index}>
-                    <span className={`slot-glyph symbol-${symbol}`}>{SYMBOLS[symbol]}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-          <div className="slot-payline" aria-hidden="true" />
-        </div>
-        <div className="slot-status">
-          <div
-            className={`slot-lamp ${game.pending ? "lit" : ""}`}
-            role="status"
-            aria-label={game.pending ? "野望ランプ点灯 ボーナス当選" : "野望ランプ消灯"}
-          >
-            野望！
-          </div>
-          <div>
-            <span>CREDIT</span>
-            <strong aria-label={`残高 ${game.balance}ポイント`}>
-              {game.balance.toLocaleString()}
-              <small> pt</small>
-            </strong>
-          </div>
-          <div>
-            <span>PAYOUT</span>
-            <strong>
-              {game.lastPayout}
-              <small> pt</small>
-            </strong>
-          </div>
-        </div>
-        <div className="slot-controls">
-          <button
-            className="slot-handle"
-            aria-label={`レバー ${wager(game)}pt`}
-            disabled={over || !active || game.spinning || settling || auto}
-            onClick={start}
-          >
-            <span aria-hidden="true" />
-            <small>レバー</small>
-          </button>
-          <div className="slot-stops">
-            {reelNames.map((name, reel) => (
-              <button
-                className="slot-stop"
-                key={name}
-                aria-label={`${name}リール停止`}
-                disabled={!active || !game.spinning || game.stops[reel] !== -1}
-                onClick={() => stop(reel)}
-              >
-                <span />
-                {name} STOP
+                1,000ptでやり直す
               </button>
-            ))}
-          </div>
-        </div>
-        <div className="slot-brand">
-          <strong>増田の野望</strong>
+            </div>
+          ) : null}
         </div>
         <p className="slot-message" role="status">
           {paused ? "一時停止中" : game.message}
         </p>
-        {over ? (
-          <div className="slot-over" role="status">
-            <strong>GAME OVER</strong>
-            <span>野望は、何度でも。</span>
-            <button
-              className="slot-lever"
-              onClick={() => {
-                setGame(initialGame())
-                setAuto(false)
-              }}
-            >
-              1,000ptでやり直す
-            </button>
-          </div>
-        ) : (
-          <div className="slot-play">
-            {game.bonus ? (
-              <button className="slot-auto" aria-pressed={auto} onClick={() => setAuto((value) => !value)}>
-                {auto ? "オートを解除" : "オート消化"}
-              </button>
-            ) : (
-              <span className="slot-bonus-guide">
-                BIG 7・7・7
-                <br />
-                REG 7・7・BAR
-              </span>
-            )}
-          </div>
-        )}
         <div className="slot-footer">
           <span>
             {game.spins} G · BONUS {game.bonusCount}
           </span>
+          {game.bonus ? (
+            <button className="slot-auto" aria-pressed={auto} onClick={() => setAuto((value) => !value)}>
+              {auto ? "オートを解除" : "オート消化"}
+            </button>
+          ) : (
+            <span className="slot-bonus-guide">
+              BIG 7・7・7
+              <br />
+              REG 7・7・BAR
+            </span>
+          )}
           <button onClick={() => setHelp(true)}>遊び方・配列表</button>
-          <span>ゲーム専用pt</span>
         </div>
       </div>
       <SlotHelp open={help} onClose={() => setHelp(false)} />

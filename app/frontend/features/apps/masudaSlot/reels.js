@@ -81,18 +81,25 @@ export const LINES = [
 export const wrap = (index) => ((index % SIZE) + SIZE) % SIZE
 export const symbolAt = (reel, center, row = 0) => REELS[reel][wrap(center + row)]
 
-export function outcomes(positions) {
-  const result = new Set()
-  if ([-1, 0, 1].some((row) => symbolAt(0, positions[0], row) === "cherry")) result.add("cherry")
+// The lamps and the payout must use the same lines, including a single left-reel cherry.
+export function winningLines(positions) {
+  const wins = []
+  for (const row of [-1, 0, 1]) {
+    if (symbolAt(0, positions[0], row) === "cherry") wins.push({ role: "cherry", line: [row] })
+  }
   for (const line of LINES) {
     const symbols = positions.map((position, reel) => symbolAt(reel, position, line[reel]))
-    if (symbols.every((symbol) => symbol === "seven")) result.add("BIG")
-    if (symbols[0] === "seven" && symbols[1] === "seven" && symbols[2] === "bar") result.add("REG")
+    if (symbols.every((symbol) => symbol === "seven")) wins.push({ role: "BIG", line })
+    if (symbols[0] === "seven" && symbols[1] === "seven" && symbols[2] === "bar") wins.push({ role: "REG", line })
     for (const role of ["bell", "melon", "replay"]) {
-      if (symbols.every((symbol) => symbol === role)) result.add(role)
+      if (symbols.every((symbol) => symbol === role)) wins.push({ role, line })
     }
   }
-  return [...result]
+  return wins
+}
+
+export function outcomes(positions) {
+  return [...new Set(winningLines(positions).map(({ role }) => role))]
 }
 
 const tables = new Map()
