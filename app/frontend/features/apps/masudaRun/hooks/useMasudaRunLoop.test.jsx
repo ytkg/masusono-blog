@@ -150,6 +150,7 @@ it.each([0, 200])("衝突で終了し、既存ベスト %i を超えた場合だ
     }),
   )
   vi.stubGlobal("cancelAnimationFrame", vi.fn())
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null)
   const saveScore = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {})
   const world = createInitialWorld()
   world.nextSpawn = Infinity

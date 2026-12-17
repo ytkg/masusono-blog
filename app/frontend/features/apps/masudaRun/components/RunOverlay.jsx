@@ -4,7 +4,11 @@ import "./run.css"
 export default function RunOverlay({ active, state, score, newBest }) {
   return (
     <div className="run-overlay" role="status">
-      {active && state === "ready" && <img className="run-opening" src={opening} alt="増田RUN 2" />}
+      {active && state === "ready" && (
+        <div className="run-opening">
+          <img src={opening} alt="増田RUN 2" />
+        </div>
+      )}
       {state === "gameover" && (
         <div className="run-result">
           <strong>GAME OVER</strong>
