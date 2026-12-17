@@ -1,9 +1,10 @@
 import { test, expect } from "@playwright/test"
-import { waitForClientReady } from "./helpers"
+import { mockExternalAssets, waitForClientReady } from "./helpers"
 
 const historyLogs = new WeakMap()
 
 test.beforeEach(async ({ page }) => {
+  await mockExternalAssets(page)
   const events = []
   historyLogs.set(page, events)
   await page.exposeFunction("recordNavigationHistory", (event) => {
