@@ -8,8 +8,9 @@ test("RUN starts from the opening in one tap and shows the result before retryin
   await openPage(page, "/others")
   await page.getByRole("button", { name: "増田RUN 2を開く" }).click()
   await expect(page.getByAltText("増田RUN 2")).toBeVisible()
-  await page.clock.install()
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
+  // Keep the animation frame at each jump independent of the delay between Playwright calls.
+  await page.clock.install({ time: new Date("2026-12-01T00:00:00Z") })
+  await page.clock.pauseAt(new Date("2026-12-01T00:00:01.500Z"))
   await page.evaluate(() => {
     Math.random = () => 0.5
   })
