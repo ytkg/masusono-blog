@@ -1,3 +1,4 @@
+import { landscape, wideLandscape } from "./layout"
 import GameScoreboard from "./GameScoreboard"
 import GamePrimaryAction from "./GamePrimaryAction"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
@@ -31,10 +32,31 @@ const containerSx = {
   width: "100%",
   height: "100%",
   minHeight: 0,
+  [landscape]: { position: "relative", overflowY: "auto", overscrollBehavior: "contain" },
+}
+
+const playAreaSx = {
+  display: "contents",
+  [landscape]: {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr) minmax(148px, 38%)",
+    gridTemplateRows: "minmax(0, 1fr) auto",
+    alignItems: "center",
+    gap: 1,
+    flexShrink: 0,
+    minHeight: 0,
+    maxHeight: "100%",
+    "& canvas, & button": { touchAction: "none" },
+  },
+  [wideLandscape]: {
+    gridTemplateColumns: "minmax(0, 1fr) clamp(160px, 23%, 240px)",
+  },
 }
 
 const canvasWrapSx = {
   width: "100%",
+  [landscape]: { gridArea: "1 / 1 / 2 / -1", maxHeight: "100%" },
+  [wideLandscape]: { gridArea: "1 / 1 / -1 / 2" },
   aspectRatio: `${CFG.BASE_W} / ${CFG.BASE_H}`,
   flex: "0 1 auto",
   minHeight: 0,
@@ -54,7 +76,16 @@ const canvasFrameSx = {
 
 const canvasStyle = { width: "100%", height: "auto", display: "block" }
 
-export default function MasudaRunGame({ rankings, rankingsLoading, rankingsError, rankingsFetchError, onScoreSubmit }) {
+export default function MasudaRunGame({
+  rankings,
+  rankingsLoading,
+  rankingsError,
+  rankingsFetchError,
+  onScoreSubmit,
+  containerRef,
+  detailsRef,
+  onScroll,
+}) {
   const registerLoadingTask = useAppLoading()
   const appActive = useAppActive()
   const pageVisible = usePageVisible()
@@ -100,6 +131,7 @@ export default function MasudaRunGame({ rankings, rankingsLoading, rankingsError
     if (!active) return
     const now = getNow()
     if (state === "gameover" && now < restartReadyAtRef.current) return
+    if (containerRef?.current) containerRef.current.scrollTop = 0
     world.current = createInitialWorld()
     scoreRef.current = 0
     scoreDisplayRef.current = 0
@@ -109,7 +141,7 @@ export default function MasudaRunGame({ rankings, rankingsLoading, rankingsError
     setRestartReadyAt(0)
     roundIdRef.current += 1
     setState("playing")
-  }, [state, active, high])
+  }, [state, active, high, containerRef])
 
   const doJump = useCallback(() => {
     if (!active || state !== "playing") return
@@ -172,25 +204,28 @@ export default function MasudaRunGame({ rankings, rankingsLoading, rankingsError
   }, [state, doJump, startOrRestart])
 
   return (
-    <Box className="masuda-run" sx={containerSx}>
-      <GameScoreboard score={score} high={high} />
-      <Box ref={canvasWrapRef} sx={canvasWrapSx}>
-        <Box className="run-scene" sx={canvasFrameSx}>
-          <canvas
-            ref={canvasRef}
-            width={CFG.BASE_W}
-            height={CFG.BASE_H}
-            role="img"
-            aria-label="増田RUN 2のゲーム画面"
-            aria-describedby={instructionsId}
-            tabIndex={0}
-            style={canvasStyle}
-          />
-          <RunOverlay active={appActive} state={state} score={score} newBest={score > roundBest} />
+    <Box ref={containerRef} onScroll={onScroll} className="masuda-run" sx={containerSx}>
+      <Box sx={playAreaSx}>
+        <GameScoreboard score={score} high={high} />
+        <Box ref={canvasWrapRef} sx={canvasWrapSx}>
+          <Box className="run-scene" sx={canvasFrameSx}>
+            <canvas
+              ref={canvasRef}
+              width={CFG.BASE_W}
+              height={CFG.BASE_H}
+              role="img"
+              aria-label="増田RUN 2のゲーム画面"
+              aria-describedby={instructionsId}
+              tabIndex={0}
+              style={canvasStyle}
+            />
+            <RunOverlay active={appActive} state={state} score={score} newBest={score > roundBest} />
+          </Box>
         </Box>
+        <GamePrimaryAction state={state} restartCooling={restartCooling} onAction={handlePrimaryAction} />
       </Box>
-      <GamePrimaryAction state={state} restartCooling={restartCooling} onAction={handlePrimaryAction} />
       <Typography
+        ref={detailsRef}
         id={instructionsId}
         variant="body2"
         color="text.secondary"
