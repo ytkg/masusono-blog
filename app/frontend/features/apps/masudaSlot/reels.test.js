@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { LINES, outcomes, REELS, SIZE, stopReel, stopTable, symbolAt, wrap } from "./reels"
+import { LINES, outcomes, REELS, SIZE, stopReel, stopTable, symbolAt, winningLines, wrap } from "./reels"
 
 it("keeps every role legal within four steps for every partial state, press position and stop order", () => {
   for (const role of ["none", "bell", "cherry", "melon", "replay", "BIG", "REG"]) {
@@ -45,9 +45,14 @@ it("evaluates all five lines, both bonuses, cherry in all three rows, and dedupl
         ),
       )
       expect(outcomes(positions)).toContain(role)
+      expect(winningLines(positions)).toContainEqual({ role, line })
     }
   }
-  for (const row of [-1, 0, 1]) expect(outcomes([wrap(REELS[0].indexOf("cherry") - row), 0, 0])).toContain("cherry")
+  for (const row of [-1, 0, 1]) {
+    const positions = [wrap(REELS[0].indexOf("cherry") - row), 0, 0]
+    expect(outcomes(positions)).toContain("cherry")
+    expect(winningLines(positions)).toContainEqual({ role: "cherry", line: [row] })
+  }
   expect(symbolAt(0, 0, -1)).toBe(REELS[0][SIZE - 1])
   for (let a = 0; a < SIZE; a++)
     for (let b = 0; b < SIZE; b++)
