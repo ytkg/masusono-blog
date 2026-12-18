@@ -1,3 +1,4 @@
+import { openingLogo } from "./openingLogo"
 import { lightOpening } from "./openingLight"
 import { background, drawBest, drawButton, gradient, ink, lime, text } from "./screenGraphics"
 
@@ -11,57 +12,20 @@ export function prepareOpening(image) {
   display.drawImage(image, 0, 0)
   lightOpening(display)
 
-  function piece(x, y, w, h, fade) {
-    const canvas = document.createElement("canvas")
-    canvas.width = w
-    canvas.height = h
-    const ctx = canvas.getContext("2d")
-    ctx.drawImage(full, x, y, w, h, 0, 0, w, h)
-    ctx.globalCompositeOperation = "destination-in"
-    for (const [dx, dy, stops] of fade) {
-      ctx.fillStyle = gradient(ctx, 0, 0, dx, dy, stops)
-      ctx.fillRect(0, 0, w, h)
-    }
-    return canvas
-  }
-  return {
-    photo: piece(810, 0, 444, 415, [
-      [
-        444,
-        0,
-        [
-          [0, "transparent"],
-          [0.12, "black"],
-          [0.9, "black"],
-          [1, "transparent"],
-        ],
-      ],
-    ]),
-    logo: piece(0, 98, 814, 217, [
-      [
-        814,
-        0,
-        [
-          [0, "transparent"],
-          [0.04, "black"],
-          [0.987, "black"],
-          [1, "transparent"],
-        ],
-      ],
-      [
-        0,
-        217,
-        [
-          [0, "transparent"],
-          [0.15, "black"],
-          [0.85, "black"],
-          [1, "transparent"],
-        ],
-      ],
-    ]),
-    full,
-    source: image,
-  }
+  const photo = document.createElement("canvas")
+  photo.width = 444
+  photo.height = 415
+  const ctx = photo.getContext("2d")
+  ctx.drawImage(full, 810, 0, 444, 415, 0, 0, 444, 415)
+  ctx.globalCompositeOperation = "destination-in"
+  ctx.fillStyle = gradient(ctx, 0, 0, 444, 0, [
+    [0, "transparent"],
+    [0.16, "black"],
+    [0.83, "black"],
+    [1, "transparent"],
+  ])
+  ctx.fillRect(0, 0, 444, 415)
+  return { photo, drawLogo: openingLogo(), full, source: image }
 }
 
 export function introOffset(elapsed) {
@@ -107,18 +71,19 @@ function drawArt(ctx, layout, art, offset) {
     ctx.fillRect(0, photoHeight - 1, w, h - photoHeight + 1)
     streak(ctx, -slide, center - 110 * scale, w * 0.56, -w * 0.17, 4)
     streak(ctx, w * 0.48 + slide, center + 209 * scale, w * 0.6, -w * 0.18, 5)
-    ctx.drawImage(art.logo, (w - 836 * scale) / 2 + slide, center - 108 * scale, 814 * scale, 217 * scale)
+    art.drawLogo(ctx, (w - 836 * scale) / 2 + slide, center - 206 * scale, scale)
   } else {
     const scale = Math.min(w / 1254, (h * 0.88) / 415)
     const x = (w - scale * 1254) / 2
     const bottom = 415 * scale
+    const blend = Math.max(0, 1 - offset / 0.016)
     if (offset > 0) {
       ctx.drawImage(art.photo, x + 810 * scale - slide, 0, 444 * scale, bottom)
-      ctx.drawImage(art.logo, x + slide, 98 * scale, 814 * scale, 217 * scale)
+      art.drawLogo(ctx, x + slide * (1 - blend), 0, scale)
     }
-    if (offset < 0.016) {
+    if (blend > 0) {
       ctx.save()
-      ctx.globalAlpha = 1 - offset / 0.016
+      ctx.globalAlpha = blend
       ctx.drawImage(art.full, x, 0, 1254 * scale, bottom)
       ctx.restore()
     }

@@ -1,0 +1,37 @@
+import { lime } from "./screenGraphics"
+
+// Trace the lettering of opening.jpg in its original coordinates. Only the
+// glyphs cast a shadow, so the sky stays visible even through the counters.
+const title = [
+  // 増
+  "M95 142H119L108 168H115L105 193H97L86 227L98 224L87 252L32 275L46 239L58 235L74 193H64L74 168H85Z",
+  "M124 152H139L137 141H160L161 152H179L189 141H213L201 152H216L196 206H104Z M141 166H153L150 174H138Z M176 166H188L185 174H173Z M134 185H146L143 193H131Z M169 185H181L178 193H166Z",
+  "M107 211L193 210L170 277L84 278Z M128 227H159L157 234H125Z M120 249H151L149 257H117Z",
+  // 田
+  "M227 148H345L300 276L181 277Z M246 169H263L254 196H237Z M289 169H307L297 196H279Z M229 218H246L236 249H218Z M272 218H290L280 249H262Z",
+  // RUN
+  "M356 148L424 147Q447 147 440 169L429 202Q424 220 397 224L418 275H382L364 229H360L346 276H312Z M377 175H408L400 199L368 202Z",
+  "M456 147H488L457 239Q456 243 460 243L485 242Q490 242 492 237L521 147H554L519 251Q512 275 488 275H441Q416 275 424 247Z",
+  "M565 147H597L612 216L635 147H670L626 273L593 274L575 208L557 274H522Z",
+].join(" ")
+const two =
+  "M677 176L687 151Q694 131 716 131H782Q811 131 802 159L795 180Q791 193 780 199L700 240L779 237L763 279L641 282L660 228L755 176L761 160H726Q722 160 721 165L717 176Z"
+
+export function openingLogo() {
+  const letters = new Path2D(title)
+  const number = new Path2D(two)
+  return (ctx, x, y, scale) => {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(scale, scale)
+    const unit = ctx.getTransform().a
+    ctx.shadowColor = "#001131b8"
+    ctx.shadowBlur = 14 * unit
+    ctx.shadowOffsetY = 6 * unit
+    ctx.fillStyle = "white"
+    ctx.fill(letters, "evenodd")
+    ctx.fillStyle = lime
+    ctx.fill(number)
+    ctx.restore()
+  }
+}

@@ -44,10 +44,16 @@ test("RUN slides the photo from the left and the logo from the right", async ({ 
   await page.addInitScript(() => {
     const drawImage = CanvasRenderingContext2D.prototype.drawImage
     window.entrance = { photo: [], logo: [] }
+    const fill = CanvasRenderingContext2D.prototype.fill
+    CanvasRenderingContext2D.prototype.fill = function (path, ...args) {
+      if (this.canvas.closest(".masuda-run") && path instanceof Path2D && args[0] === "evenodd") {
+        window.entrance.logo.push(this.getTransform().e / devicePixelRatio)
+      }
+      return fill.apply(this, arguments)
+    }
     CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
       if (this.canvas.closest(".masuda-run") && image instanceof HTMLCanvasElement) {
         if (image.width === 444) window.entrance.photo.push(args[0])
-        if (image.width === 814) window.entrance.logo.push(args[0])
       }
       return drawImage.call(this, image, ...args)
     }
