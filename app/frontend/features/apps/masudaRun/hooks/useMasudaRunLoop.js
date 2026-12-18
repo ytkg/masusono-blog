@@ -43,6 +43,7 @@ export const useMasudaRunLoop = ({
     scaleRef,
     imagesRef,
     reqRef,
+    presentRef,
   } = refs
   const collides = useMemo(() => createCollisionTest(), [])
   const update = useCallback(
@@ -107,6 +108,7 @@ export const useMasudaRunLoop = ({
   )
 
   useEffect(() => {
+    if (state === "ready") return
     const resize = () => {
       const wrap = canvasWrapRef.current
       const canvas = canvasRef.current
@@ -123,10 +125,10 @@ export const useMasudaRunLoop = ({
       window.removeEventListener("resize", resize)
       window.removeEventListener("orientationchange", resize)
     }
-  }, [canvasRef, canvasWrapRef, scaleRef])
+  }, [canvasRef, canvasWrapRef, scaleRef, state])
 
   useEffect(() => {
-    if (!active) return
+    if (!active || state === "ready") return
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext("2d")
@@ -148,6 +150,7 @@ export const useMasudaRunLoop = ({
       }
       ctx.setTransform(scaleRef.current, 0, 0, scaleRef.current, 0, 0)
       draw(ctx, CFG.BASE_W, CFG.BASE_H, motion?.matches)
+      presentRef?.current?.(scoreDisplayRef.current)
       reqRef.current = requestAnimationFrame(loop)
     }
     reqRef.current = requestAnimationFrame(loop)
@@ -155,5 +158,5 @@ export const useMasudaRunLoop = ({
       if (reqRef.current) cancelAnimationFrame(reqRef.current)
       reqRef.current = null
     }
-  }, [active, canvasRef, draw, update, scaleRef, reqRef])
+  }, [active, state, canvasRef, draw, update, scaleRef, reqRef, presentRef, scoreDisplayRef])
 }

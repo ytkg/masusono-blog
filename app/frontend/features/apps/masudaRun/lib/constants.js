@@ -37,3 +37,9 @@ export const CHAR_H = Math.round(CFG.BASE_H * CFG.CHAR_SCALE)
 export const CHAR_W = Math.round(CHAR_H * CFG.IMG_RATIO)
 export const HIT_W = Math.round(CHAR_W * CFG.HIT_W_RATIO)
 export const HIT_H = Math.round(CHAR_H * CFG.HIT_H_RATIO)
+
+export const BUTTON_LABELS = {
+  ready: "スタート",
+  playing: "ジャンプ",
+  gameover: "リスタート",
+}

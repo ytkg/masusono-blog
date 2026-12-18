@@ -32,7 +32,7 @@ vi.mock("../hooks/useMasudaRunLoop", () => ({
 }))
 
 vi.mock("./MasudaRunRankings", () => ({
-  default: ({ rankings }) => <div>{`rankings:${rankings?.length ?? 0}`}</div>,
+  default: ({ model }) => <div>{`rankings:${model.rows.length}`}</div>,
 }))
 
 vi.mock("../lib", async () => {
@@ -114,18 +114,19 @@ describe("MasudaRunGame", () => {
     expect(useMasudaRunLoopMock.mock.calls.at(-1)[0].refs.worldRef.current.player).toBe(player)
   })
 
-  it("初期表示でスコアとランキングを描画し、スタートできる", async () => {
+  it("タイトルではランキングをボタンから開き、開始後はコース下に表示する", async () => {
     useMasudaRunLoopMock.mockReset()
     render(
       <MasudaRunGame rankings={[{ rank: 1 }]} rankingsLoading={false} rankingsError={false} onScoreSubmit={vi.fn()} />,
     )
 
-    expect(screen.getByAltText("増田RUN 2")).toBeInTheDocument()
-    expect(screen.getByText("スコア 00000")).toBeInTheDocument()
-    expect(screen.getByText("ハイスコア 00042")).toBeInTheDocument()
-    expect(screen.getByText("rankings:1")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "ランキング" })).toBeInTheDocument()
+    expect(screen.getByText("スコア")).toHaveTextContent("スコア 00000")
+    expect(screen.getByText("ハイスコア")).toHaveTextContent("ハイスコア 00042")
+    expect(screen.queryByText("rankings:1")).not.toBeInTheDocument()
     const canvas = screen.getByRole("img", { name: "増田RUN 2のゲーム画面" })
     expect(canvas).toHaveAttribute("tabindex", "0")
+    expect(screen.getByText(/スペース\/↑でジャンプ/)).not.toBeVisible()
     expect(canvas).toHaveAccessibleDescription(/スペース\/↑でジャンプ/)
 
     act(() => {
@@ -133,7 +134,7 @@ describe("MasudaRunGame", () => {
     })
 
     expect(screen.getByRole("button", { name: "ジャンプ" })).toBeInTheDocument()
-    expect(screen.queryByAltText("増田RUN 2")).not.toBeInTheDocument()
+    expect(screen.getByText("rankings:1")).toBeInTheDocument()
   })
 
   it("gameover になったラウンドでスコア送信する", async () => {
