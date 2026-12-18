@@ -772,7 +772,7 @@ for (const state of ["empty", "error"]) {
     const message = state === "error" ? page.getByRole("alert") : page.getByText("まだランキングがありません。")
     await expect(message).toHaveCSS("font-size", "14px")
     await expect(message).toHaveCSS("line-height", "21px")
-    await expect(message).toHaveCSS("color", state === "error" ? "rgb(0, 0, 0)" : "rgb(102, 102, 102)")
+    await expect(message).toHaveCSS("color", state === "error" ? "rgb(0, 0, 0)" : "rgb(192, 207, 225)")
     await screenshot(page, `rankings-${state}`)
   })
 }

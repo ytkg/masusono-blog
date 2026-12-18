@@ -19,25 +19,61 @@ const containerSx = {
   display: "flex",
   flexDirection: "column",
   flex: "1 1 0",
-  minHeight: 120,
+  // Preserve the course height on short desktop windows while making room for a complete row.
+  minHeight: 134,
+  "& > p, & [role=status] p": { color: "#c0cfe1" },
   overflow: "hidden",
 }
-const titleSx = { mb: 1, fontWeight: 700, fontSize: 17 }
-const tableContainerSx = { flexGrow: 1, minHeight: 0, overflow: "auto" }
+const titleSx = {
+  mb: 1.5,
+  display: "flex",
+  alignItems: "center",
+  gap: 1,
+  fontSize: 18,
+  fontWeight: 700,
+  lineHeight: 1.4,
+  "&::before": {
+    content: '""',
+    width: 4,
+    height: 18,
+    mx: 0.75,
+    transform: "skewX(-18deg)",
+    bgcolor: "var(--run-accent)",
+    boxShadow: "6px 0 #caff1677",
+  },
+  "& em": { ml: "auto", color: "var(--run-accent)", font: "italic 800 13px Arial, sans-serif" },
+}
+const tableContainerSx = {
+  flexGrow: 1,
+  minHeight: 0,
+  overflow: "auto",
+  "&:focus-visible": { outline: "2px solid var(--run-accent)", outlineOffset: -2 },
+}
 const tableSx = {
-  "& .MuiTableCell-root": { px: { xs: 1, sm: 2 } },
+  "& .MuiTableCell-root": {
+    color: "white",
+    borderColor: "#d6eaff1a",
+    px: { xs: 0.75, sm: 2 },
+  },
   "& .MuiTableCell-head": {
     whiteSpace: "nowrap",
-    color: "text.secondary",
-    bgcolor: "action.hover",
+    color: "#bfd1e6",
+    bgcolor: "#10294b",
     fontSize: 12,
-    fontWeight: 700,
+    lineHeight: "20px",
   },
-  "& tbody th, & tbody td:nth-of-type(2)": { fontWeight: 700, fontVariantNumeric: "tabular-nums" },
-  "& tbody td:last-of-type": { color: "text.secondary", fontSize: 12 },
-  "& tbody td, & tbody th": { py: 1.25 },
+  "& tr > :first-child": { width: { xs: 44, sm: "12%" } },
+  "& tbody th, & tbody td": { height: 48, py: 1 },
+  "& tbody td:first-of-type": { overflowWrap: "anywhere" },
+  "& tbody td:last-of-type": {
+    color: "#a5b8d2",
+    fontSize: 12,
+    whiteSpace: "nowrap",
+    fontVariantNumeric: "tabular-nums",
+  },
+  "& tbody tr:hover": { bgcolor: "#ffffff0d" },
 }
-const monoSx = { fontVariantNumeric: "tabular-nums" }
+const scoreSx = { font: "italic 700 18px Arial, sans-serif", fontVariantNumeric: "tabular-nums" }
 const ERROR_MESSAGES_BY_CODE = Object.freeze({
   upstream_timeout: "ランキング取得がタイムアウトしました。少し待ってから再度お試しください。",
   upstream_rate_limited: "ランキングへのアクセスが集中しています。少し待ってから再度お試しください。",
@@ -46,14 +82,15 @@ const ERROR_MESSAGES_BY_CODE = Object.freeze({
 
 const formatScore = (score) => Math.floor(score).toLocaleString("ja-JP")
 
-export default function MasudaRunRankings({ rankings, isLoading, hasError, error }) {
+export default function MasudaRunRankings({ rankingsRef, rankings, isLoading, hasError, error }) {
   const topRankings = rankings?.slice(0, TOP_RANKINGS_LIMIT) ?? []
   const errorMessage = getApiErrorDisplayMessage(error, "ランキングの取得に失敗しました。", ERROR_MESSAGES_BY_CODE)
 
   return (
-    <Box sx={containerSx}>
+    <Box ref={rankingsRef} sx={containerSx}>
       <Typography variant="subtitle1" sx={titleSx}>
         ランキング
+        <em aria-hidden="true">TOP {TOP_RANKINGS_LIMIT}</em>
       </Typography>
       {isLoading && topRankings.length === 0 ? <LoadingStatus>読み込み中...</LoadingStatus> : null}
       {hasError ? <StatusAlert>{errorMessage}</StatusAlert> : null}
@@ -67,7 +104,7 @@ export default function MasudaRunRankings({ rankings, isLoading, hasError, error
           aria-label="増田RUN 2ランキング（スクロールできます）"
           sx={tableContainerSx}
         >
-          <Table sx={tableSx} size="small" aria-label="増田RUN 2ランキング">
+          <Table stickyHeader sx={tableSx} size="small" aria-label="増田RUN 2ランキング">
             <TableHead>
               <TableRow>
                 <TableCell scope="col" align="center">
@@ -86,15 +123,15 @@ export default function MasudaRunRankings({ rankings, isLoading, hasError, error
               {topRankings.map((ranking) => (
                 <TableRow key={`${ranking.rank}-${ranking.userId}-${ranking.score}`} hover>
                   <TableCell component="th" scope="row" align="center">
-                    {ranking.rank}
+                    <span className="run-rank" data-rank={ranking.rank}>
+                      {ranking.rank}
+                    </span>
                   </TableCell>
                   <TableCell>{ranking.name}</TableCell>
-                  <TableCell align="right" sx={monoSx}>
+                  <TableCell align="right" sx={scoreSx}>
                     {formatScore(ranking.score)}
                   </TableCell>
-                  <TableCell align="right" sx={monoSx}>
-                    {ranking.rankedAt}
-                  </TableCell>
+                  <TableCell align="right">{ranking.rankedAt}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

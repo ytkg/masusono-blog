@@ -3,7 +3,6 @@ import GameScoreboard from "./GameScoreboard"
 import GamePrimaryAction from "./GamePrimaryAction"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import Box from "@mui/material/Box"
-import Typography from "@mui/material/Typography"
 import coast from "../assets/coast.jpg"
 import opening from "../assets/opening.jpg"
 import player from "../assets/runner.png"
@@ -28,11 +27,22 @@ const sources = { coast, opening, player, jump, tuck, short: obsShortSrc, tall: 
 const containerSx = {
   display: "flex",
   flexDirection: "column",
-  gap: 1,
+  gap: 1.5,
+  boxSizing: "border-box",
+  pt: 2,
+  pl: "max(16px, env(safe-area-inset-left))",
+  pr: "max(16px, env(safe-area-inset-right))",
+  pb: "max(16px, env(safe-area-inset-bottom))",
   width: "100%",
   height: "100%",
   minHeight: 0,
-  [landscape]: { position: "relative", overflowY: "auto", overscrollBehavior: "contain" },
+  [landscape]: {
+    pt: 1,
+    pb: "max(8px, env(safe-area-inset-bottom))",
+    gap: 1,
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+  },
 }
 
 const playAreaSx = {
@@ -83,7 +93,7 @@ export default function MasudaRunGame({
   rankingsFetchError,
   onScoreSubmit,
   containerRef,
-  detailsRef,
+  rankingsRef,
   onScroll,
 }) {
   const registerLoadingTask = useAppLoading()
@@ -224,18 +234,11 @@ export default function MasudaRunGame({
         </Box>
         <GamePrimaryAction state={state} restartCooling={restartCooling} onAction={handlePrimaryAction} />
       </Box>
-      <Typography
-        ref={detailsRef}
-        id={instructionsId}
-        variant="body2"
-        color="text.secondary"
-        sx={{ flexShrink: 0, textAlign: "center", fontSize: 13 }}
-      >
-        タップまたはスペース/↑でジャンプ。
-        <wbr />
-        空中でもう一度押すと二段ジャンプ。
-      </Typography>
+      <span hidden id={instructionsId}>
+        タップまたはスペース/↑でジャンプ。空中でもう一度押すと二段ジャンプ。
+      </span>
       <MasudaRunRankings
+        rankingsRef={rankingsRef}
         rankings={rankings}
         isLoading={rankingsLoading}
         hasError={rankingsError}

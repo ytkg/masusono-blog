@@ -1,6 +1,66 @@
 .masuda-run {
   --run-ink: #051831;
   --run-accent: #caff16;
+  color: white;
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(164deg, transparent 27%, #2988d324 27.2%, transparent 37%),
+    linear-gradient(163deg, transparent 38%, #78b7ff13 38.1%, transparent 46%),
+    radial-gradient(ellipse 125% 65% at 104% -6%, #0e427b, transparent 78%),
+    linear-gradient(165deg, #061d3e 4%, #04142d 52%, #030f21);
+}
+
+.masuda-run::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(125deg, #7bb5ff14 0 1px, transparent 1px 8px);
+  mask-image: linear-gradient(215deg, black, transparent 37%);
+}
+
+.run-action::before,
+.run-action::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -19px;
+  width: min(68px, 25%);
+  transform: skewX(-28deg);
+  background: linear-gradient(
+    90deg,
+    #90c10066 48%,
+    transparent 48% 58%,
+    #90c10045 58% 76%,
+    transparent 76% 86%,
+    #90c10030 86%
+  );
+}
+.run-action::after {
+  left: auto;
+  right: -19px;
+  transform: skewX(-28deg) scaleX(-1);
+}
+.run-rank {
+  display: inline-block;
+  min-width: 23px;
+  color: #d9e4f4;
+  font:
+    italic 800 15px/22px Arial,
+    sans-serif;
+}
+.run-rank:is([data-rank="1"], [data-rank="2"], [data-rank="3"]) {
+  color: #26334a;
+  transform: skewX(-10deg);
+  border-radius: 4px;
+  background: linear-gradient(140deg, #fff0aa, #ffc24e);
+}
+.run-rank[data-rank="2"] {
+  background: linear-gradient(140deg, #f0f6ff, #9aabc4);
+}
+.run-rank[data-rank="3"] {
+  background: linear-gradient(140deg, #ffcea8, #dc8855);
 }
 
 .run-scene {

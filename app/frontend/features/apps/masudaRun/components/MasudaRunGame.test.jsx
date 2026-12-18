@@ -121,11 +121,12 @@ describe("MasudaRunGame", () => {
     )
 
     expect(screen.getByAltText("増田RUN 2")).toBeInTheDocument()
-    expect(screen.getByText("スコア 00000")).toBeInTheDocument()
-    expect(screen.getByText("ハイスコア 00042")).toBeInTheDocument()
+    expect(screen.getByText("スコア")).toHaveTextContent("スコア 00000")
+    expect(screen.getByText("ハイスコア")).toHaveTextContent("ハイスコア 00042")
     expect(screen.getByText("rankings:1")).toBeInTheDocument()
     const canvas = screen.getByRole("img", { name: "増田RUN 2のゲーム画面" })
     expect(canvas).toHaveAttribute("tabindex", "0")
+    expect(screen.getByText(/スペース\/↑でジャンプ/)).not.toBeVisible()
     expect(canvas).toHaveAccessibleDescription(/スペース\/↑でジャンプ/)
 
     act(() => {

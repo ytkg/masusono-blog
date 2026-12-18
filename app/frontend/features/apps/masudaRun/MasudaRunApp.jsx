@@ -11,7 +11,7 @@ import { getUserIdFromCookie } from "@/shared/lib/userId"
 
 export default function MasudaRunApp() {
   const containerRef = useRef(null)
-  const detailsRef = useRef(null)
+  const rankingsRef = useRef(null)
   const [scrolled, setScrolled] = useState(false)
   const [enabled, setEnabled] = useState(false)
   const { rankings, rankingsLoading, error, rankingsError, refreshRankings, submitRanking } = useRankings(enabled)
@@ -40,6 +40,7 @@ export default function MasudaRunApp() {
 
   return (
     <AppsDialogLauncher
+      edgeToEdge
       title="増田RUN 2"
       buttonAriaLabel="増田RUN 2を開く"
       buttonIcon={<DirectionsRunIcon />}
@@ -49,25 +50,19 @@ export default function MasudaRunApp() {
           sx={{ display: "none", [landscape]: { display: "inline-flex", minHeight: 44 } }}
           startIcon={scrolled ? <ArrowUpwardRounded /> : <LeaderboardRounded />}
           onClick={() => {
-            containerRef.current.scrollTop = scrolled ? 0 : detailsRef.current.offsetTop
+            containerRef.current.scrollTop = scrolled ? 0 : rankingsRef.current.offsetTop
           }}
         >
           {scrolled ? "ゲームに戻る" : "ランキング"}
         </Button>
       }
       titleSx={{ [landscape]: { fontSize: 18 } }}
-      layoutSx={{
-        [landscape]: {
-          pt: "env(safe-area-inset-top)",
-          pb: "max(8px, env(safe-area-inset-bottom))",
-          gap: 1,
-        },
-      }}
+      layoutSx={{ [landscape]: { pt: "env(safe-area-inset-top)" } }}
       contentSx={{ display: "flex", minHeight: 0, overflow: "hidden", [landscape]: { flexBasis: 0 } }}
     >
       <MasudaRunGame
         containerRef={containerRef}
-        detailsRef={detailsRef}
+        rankingsRef={rankingsRef}
         onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
         rankings={rankings}
         rankingsLoading={rankingsLoading}

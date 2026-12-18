@@ -39,6 +39,39 @@ test("RUN starts from the opening in one tap and shows the result before retryin
   await expect(canvas).toHaveScreenshot("double-jump.png")
 })
 
+test("RUN fills the area below the shared header without resizing the course", async ({ page, isMobile }) => {
+  await openPage(page, "/others")
+  await page.getByRole("button", { name: "増田RUN 2を開く" }).click()
+  await expect(page.getByAltText("増田RUN 2")).toBeVisible()
+  const canvas = page.getByRole("img", { name: "増田RUN 2のゲーム画面" })
+  const layouts = isMobile
+    ? [
+        [390, 844, 357, 119],
+        [852, 393, 810, 270],
+        [844, 260, 573, 191],
+      ]
+    : [
+        [1280, 800, 1248, 416],
+        [1366, 768, 1254, 418],
+      ]
+  for (const [width, height, courseWidth, courseHeight] of layouts) {
+    await page.setViewportSize({ width, height })
+    const headerHeight = height <= 700 ? 53 : 69
+    // The shared dialog animates its width and height when the viewport changes.
+    await expect
+      .poll(() => page.locator(".masuda-run").boundingBox())
+      .toEqual({
+        x: 0,
+        y: headerHeight,
+        width,
+        height: height - headerHeight,
+      })
+    await expect.poll(() => canvas.boundingBox()).toMatchObject({ width: courseWidth, height: courseHeight })
+    await expect(page.getByRole("button", { name: "閉じる", exact: true })).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole("button", { name: "スタート", exact: true })).toBeInViewport({ ratio: 1 })
+  }
+})
+
 test("RUN keeps the course and controls in view when the phone rotates", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Phone rotation")
   await openPage(page, "/others")

@@ -1,6 +1,7 @@
 import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded"
 import ArrowUpwardRounded from "@mui/icons-material/ArrowUpwardRounded"
 import ReplayRounded from "@mui/icons-material/ReplayRounded"
+import { landscape } from "./layout"
 import Box from "@mui/material/Box"
 import Button from "@mui/material/Button"
 
@@ -15,6 +16,7 @@ export default function GamePrimaryAction({ state, restartCooling, onAction }) {
   return (
     <Box sx={{ width: "100%", flexShrink: 0 }}>
       <Button
+        className="run-action"
         fullWidth
         variant="contained"
         color="primary"
@@ -22,11 +24,16 @@ export default function GamePrimaryAction({ state, restartCooling, onAction }) {
         endIcon={<Icon />}
         disableElevation
         sx={{
-          minHeight: 46,
+          minHeight: 50,
+          [landscape]: { minHeight: 46 },
+          fontSize: 16,
+          overflow: "hidden",
           borderRadius: 2.5,
           bgcolor: "var(--run-accent)",
           color: "var(--run-ink)",
           fontWeight: 700,
+          "&.Mui-disabled": { color: "#b9cde2", bgcolor: "#294663" },
+          "&:focus-visible": { outline: "2px solid white", outlineOffset: 2 },
           "&:hover": { bgcolor: "var(--run-accent)", filter: "brightness(.94)" },
         }}
         disableRipple
