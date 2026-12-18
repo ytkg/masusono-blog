@@ -47,7 +47,7 @@ function drawArt(ctx, layout, art, offset) {
   if (portrait) {
     const scale = Math.min(w / 840, (h * 0.135) / 156)
     const center = Math.min(h * 0.55, best.y - 209 * scale - 22)
-    const photoHeight = Math.min(h * 0.61, w * 1.28)
+    const photoHeight = Math.min(h * 0.65, w * 1.36)
     const photoWidth = (photoHeight * 444) / 415
     const x = (w - photoWidth) * 0.62
     ctx.drawImage(art.photo, x - slide, 0, photoWidth, photoHeight)
@@ -58,9 +58,9 @@ function drawArt(ctx, layout, art, offset) {
       ctx.drawImage(art.full, 810, 0, 444, 415, x - slide, 0, photoWidth, photoHeight)
       ctx.restore()
     }
-    ctx.fillStyle = gradient(ctx, 0, photoHeight * 0.38, 0, photoHeight, [
+    ctx.fillStyle = gradient(ctx, 0, photoHeight * 0.4, 0, photoHeight, [
       [0, "#05193600"],
-      [0.62, "#03163ca8"],
+      [0.63, "#03163c9c"],
       [1, ink],
     ])
     ctx.fillRect(0, 0, w, photoHeight)
