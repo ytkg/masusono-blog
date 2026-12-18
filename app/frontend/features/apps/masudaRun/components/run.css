@@ -1,162 +1,88 @@
 .masuda-run {
-  --run-ink: #051831;
-  --run-accent: #caff16;
-  color: white;
   position: relative;
-  isolation: isolate;
-  background:
-    linear-gradient(164deg, transparent 27%, #2988d324 27.2%, transparent 37%),
-    linear-gradient(163deg, transparent 38%, #78b7ff13 38.1%, transparent 46%),
-    radial-gradient(ellipse 125% 65% at 104% -6%, #0e427b, transparent 78%),
-    linear-gradient(165deg, #061d3e 4%, #04142d 52%, #030f21);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #041531;
+  box-sizing: border-box;
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-
-.masuda-run::before {
-  content: "";
+.masuda-run canvas {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: repeating-linear-gradient(125deg, #7bb5ff14 0 1px, transparent 1px 8px);
-  mask-image: linear-gradient(215deg, black, transparent 37%);
-}
-
-.run-action::before,
-.run-action::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 -19px;
-  width: min(68px, 25%);
-  transform: skewX(-28deg);
-  background: linear-gradient(
-    90deg,
-    #90c10066 48%,
-    transparent 48% 58%,
-    #90c10045 58% 76%,
-    transparent 76% 86%,
-    #90c10030 86%
-  );
-}
-.run-action::after {
-  left: auto;
-  right: -19px;
-  transform: skewX(-28deg) scaleX(-1);
-}
-.run-rank {
-  display: inline-block;
-  min-width: 23px;
-  color: #d9e4f4;
-  font:
-    italic 800 15px/22px Arial,
-    sans-serif;
-}
-.run-rank:is([data-rank="1"], [data-rank="2"], [data-rank="3"]) {
-  color: #26334a;
-  transform: skewX(-10deg);
-  border-radius: 4px;
-  background: linear-gradient(140deg, #fff0aa, #ffc24e);
-}
-.run-rank[data-rank="2"] {
-  background: linear-gradient(140deg, #f0f6ff, #9aabc4);
-}
-.run-rank[data-rank="3"] {
-  background: linear-gradient(140deg, #ffcea8, #dc8855);
-}
-
-.run-scene {
-  background: var(--run-ink);
-  isolation: isolate;
-}
-
-.run-scene canvas {
-  position: relative;
-}
-
-.run-scene:has(.run-opening) canvas:focus-visible {
-  z-index: 1;
-}
-
-.run-overlay,
-.run-opening,
-.run-result {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  user-select: none;
-}
-
-.run-overlay {
-  container-type: inline-size;
-}
-
-.run-opening img {
   display: block;
   width: 100%;
   height: 100%;
 }
-
-/* Soften patchy colour on the original photo without changing facial features.
-   The mask follows the forehead, cheeks and chin in opening.jpg. */
-.run-opening::after {
-  content: "";
+.run-course,
+.run-control,
+.run-board {
+  position: absolute;
+}
+.run-course,
+.run-control {
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.run-control {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: transparent;
+  user-select: none;
+  border-radius: 11px;
+}
+.run-control:active {
+  background: #0002;
+}
+.run-control:disabled {
+  cursor: default;
+}
+.run-control:focus-visible,
+.run-scroll:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+.run-course:focus-visible {
+  border-radius: 12px;
+  outline: 2px solid black;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px white;
+}
+.run-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  margin: 0;
+  clip-path: inset(50%);
+}
+.run-board h3 {
+  margin: 0;
+  height: 24px;
+  color: transparent;
+}
+.run-scroll {
   position: absolute;
   inset: 0;
-  background: url("../assets/opening.jpg") center / 100% 100% no-repeat;
-  filter: blur(0.19cqw) saturate(80%) brightness(1.05);
-  opacity: 0.74;
-  mask-image:
-    radial-gradient(ellipse 2.5% 5.5% at 82.4% 11.2%, #000 38%, transparent),
-    radial-gradient(ellipse 1.95% 3.8% at 80.3% 22.3%, #000 35%, transparent),
-    radial-gradient(ellipse 1.12% 6.2% at 79.4% 27.1%, #000 35%, transparent),
-    radial-gradient(ellipse 0.86% 3.6% at 84.5% 23.8%, #000 25%, transparent),
-    radial-gradient(ellipse 1.62% 2.9% at 81.8% 34.2%, #000 33%, transparent);
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
 }
-
-.run-result {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(105deg, #00112c99, #012047ae);
-  color: white;
-  gap: 1.25cqw;
+.run-scroll table {
+  table-layout: fixed;
+  width: 100%;
+  opacity: 0;
+  border-collapse: collapse;
+  white-space: nowrap;
 }
-
-.run-result strong {
-  font:
-    1000 9cqw/1 Arial,
-    sans-serif;
-  transform: skewX(-15deg);
-  letter-spacing: -0.035em;
-  word-spacing: 0.07em;
+.run-scroll thead {
+  height: 32px;
 }
-
-.run-result span {
-  font-weight: 700;
-  font-size: 3.6cqw;
-  font-variant-numeric: tabular-nums;
-  color: var(--run-accent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .run-opening {
-    animation: run-zoom 800ms ease-out;
-  }
-
-  .run-result strong {
-    animation: run-arrive 300ms ease-out;
-  }
-
-  @keyframes run-zoom {
-    from {
-      transform: scale(1.06);
-    }
-  }
-
-  @keyframes run-arrive {
-    from {
-      translate: -15% 0;
-      opacity: 0;
-    }
-  }
+.run-scroll :is(td, th) {
+  overflow: hidden;
+  padding: 0;
 }

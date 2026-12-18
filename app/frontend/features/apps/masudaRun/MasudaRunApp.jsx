@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useState } from "react"
 import Button from "@mui/material/Button"
 import LeaderboardRounded from "@mui/icons-material/LeaderboardRounded"
 import ArrowUpwardRounded from "@mui/icons-material/ArrowUpwardRounded"
@@ -10,14 +10,14 @@ import useRankings from "./hooks/useRankings"
 import { getUserIdFromCookie } from "@/shared/lib/userId"
 
 export default function MasudaRunApp() {
-  const containerRef = useRef(null)
-  const rankingsRef = useRef(null)
-  const [scrolled, setScrolled] = useState(false)
+  const [started, setStarted] = useState(false)
+  const [rankingsOpen, setRankingsOpen] = useState(false)
   const [enabled, setEnabled] = useState(false)
   const { rankings, rankingsLoading, error, rankingsError, refreshRankings, submitRanking } = useRankings(enabled)
 
   const loadRankings = async () => {
-    setScrolled(false)
+    setStarted(false)
+    setRankingsOpen(false)
     if (!enabled) {
       setEnabled(true)
       return
@@ -46,24 +46,24 @@ export default function MasudaRunApp() {
       buttonIcon={<DirectionsRunIcon />}
       onOpen={loadRankings}
       titleAccessory={
-        <Button
-          sx={{ display: "none", [landscape]: { display: "inline-flex", minHeight: 44 } }}
-          startIcon={scrolled ? <ArrowUpwardRounded /> : <LeaderboardRounded />}
-          onClick={() => {
-            containerRef.current.scrollTop = scrolled ? 0 : rankingsRef.current.offsetTop
-          }}
-        >
-          {scrolled ? "ゲームに戻る" : "ランキング"}
-        </Button>
+        started && (
+          <Button
+            sx={{ display: "none", [landscape]: { display: "inline-flex", minHeight: 44 } }}
+            startIcon={rankingsOpen ? <ArrowUpwardRounded /> : <LeaderboardRounded />}
+            onClick={() => setRankingsOpen((open) => !open)}
+          >
+            {rankingsOpen ? "ゲームに戻る" : "ランキング"}
+          </Button>
+        )
       }
       titleSx={{ [landscape]: { fontSize: 18 } }}
       layoutSx={{ [landscape]: { pt: "env(safe-area-inset-top)" } }}
       contentSx={{ display: "flex", minHeight: 0, overflow: "hidden", [landscape]: { flexBasis: 0 } }}
     >
       <MasudaRunGame
-        containerRef={containerRef}
-        rankingsRef={rankingsRef}
-        onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
+        onStart={() => setStarted(true)}
+        rankingsOpen={rankingsOpen}
+        onRankingsChange={setRankingsOpen}
         rankings={rankings}
         rankingsLoading={rankingsLoading}
         rankingsFetchError={error}

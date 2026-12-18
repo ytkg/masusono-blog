@@ -1,14 +1,15 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import MasudaRunRankings from "./MasudaRunRankings"
+import { leaderboard } from "../lib/leaderboard"
 
 describe("MasudaRunRankings", () => {
   it("読み込み中と空状態を切り替える", () => {
-    const { rerender } = render(<MasudaRunRankings rankings={[]} isLoading hasError={false} error={null} />)
+    const { rerender } = render(<MasudaRunRankings area={{ height: 500 }} model={leaderboard([], true, false, null)} />)
 
     expect(screen.getByText("読み込み中...")).toBeInTheDocument()
 
-    rerender(<MasudaRunRankings rankings={[]} isLoading={false} hasError={false} error={null} />)
+    rerender(<MasudaRunRankings area={{ height: 500 }} model={leaderboard([], false, false, null)} />)
 
     expect(screen.getByText("まだランキングがありません。")).toBeInTheDocument()
   })
@@ -24,17 +25,18 @@ describe("MasudaRunRankings", () => {
 
     const { rerender } = render(
       <MasudaRunRankings
-        rankings={[]}
-        isLoading={false}
-        hasError
-        error={{ code: "upstream_rate_limited", message: "Upstream service is temporarily rate limited." }}
+        area={{ height: 500 }}
+        model={leaderboard([], false, true, {
+          code: "upstream_rate_limited",
+          message: "Upstream service is temporarily rate limited.",
+        })}
       />,
     )
     expect(
       screen.getByText("ランキングへのアクセスが集中しています。少し待ってから再度お試しください。"),
     ).toBeInTheDocument()
 
-    rerender(<MasudaRunRankings rankings={rankings} isLoading={false} hasError={false} error={null} />)
+    rerender(<MasudaRunRankings area={{ height: 500 }} model={leaderboard(rankings, false, false, null)} />)
 
     expect(screen.getByRole("table", { name: "増田RUN 2ランキング" })).toBeInTheDocument()
     expect(screen.getByRole("region", { name: "増田RUN 2ランキング（スクロールできます）" })).toHaveAttribute(

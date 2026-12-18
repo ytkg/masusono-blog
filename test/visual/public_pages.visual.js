@@ -408,9 +408,13 @@ for (const [name, button] of [
       }
     }
     if (name === "masuda-run") {
+      await expect(page.getByRole("button", { name: "スタート", exact: true })).toBeVisible()
+      await page.getByRole("button", { name: "ランキング", exact: true }).click()
       const rankings = page.getByRole("table", { name: "増田RUN 2ランキング" })
       await expect(rankings).toBeVisible()
       await expect(rankings.getByRole("row", { name: /増田愛美/ })).toBeVisible()
+      await screenshot(page, "run-rankings")
+      await page.getByRole("button", { name: "タイトルに戻る" }).click()
     }
     if (name === "tanaka-diary") {
       await expect(page.getByRole("dialog", { name: "田中の日記帳" }).getByText("乞うご期待！")).toBeVisible()
@@ -766,13 +770,13 @@ for (const state of ["empty", "error"]) {
     await openPage(page, "/others")
     await page.getByRole("button", { name: "増田RUN 2を開く" }).click()
     await expect(page.getByTestId("app-content")).toHaveAttribute("aria-hidden", "false")
+    await page.getByRole("button", { name: "ランキング", exact: true }).click()
     await expect(
       page.getByText(state === "error" ? "ランキングの取得に失敗しました。" : "まだランキングがありません。"),
     ).toBeVisible()
     const message = state === "error" ? page.getByRole("alert") : page.getByText("まだランキングがありません。")
-    await expect(message).toHaveCSS("font-size", "14px")
-    await expect(message).toHaveCSS("line-height", "21px")
-    await expect(message).toHaveCSS("color", state === "error" ? "rgb(0, 0, 0)" : "rgb(192, 207, 225)")
+    await expect(message).toBeAttached()
+    await expect(page.locator(".masuda-run canvas")).toBeVisible()
     await screenshot(page, `rankings-${state}`)
   })
 }

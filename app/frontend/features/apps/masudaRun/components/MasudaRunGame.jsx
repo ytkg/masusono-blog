@@ -1,8 +1,10 @@
-import { landscape, wideLandscape } from "./layout"
+import { useRunDisplay } from "../hooks/useRunDisplay"
+import { leaderboard } from "../lib/leaderboard"
+import { screenLayout } from "../lib/screenLayout"
+import "./run.css"
 import GameScoreboard from "./GameScoreboard"
 import GamePrimaryAction from "./GamePrimaryAction"
-import { useCallback, useEffect, useId, useRef, useState } from "react"
-import Box from "@mui/material/Box"
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import coast from "../assets/coast.jpg"
 import opening from "../assets/opening.jpg"
 import player from "../assets/runner.png"
@@ -20,71 +22,8 @@ import { CFG, createInitialWorld, getNow, getStoredHighScore } from "../lib"
 import { useAppLoading } from "../../shared/AppsLoadingContext"
 import usePageVisible from "@/shared/hooks/usePageVisible"
 import { useAppActive } from "../../shared/AppActivityContext"
-import { focusVisibleInsetSx } from "@/shared/styles/focusStyles"
 
 const sources = { coast, opening, player, jump, tuck, short: obsShortSrc, tall: obsTallSrc }
-
-const containerSx = {
-  display: "flex",
-  flexDirection: "column",
-  gap: 1.5,
-  boxSizing: "border-box",
-  pt: 2,
-  pl: "max(16px, env(safe-area-inset-left))",
-  pr: "max(16px, env(safe-area-inset-right))",
-  pb: "max(16px, env(safe-area-inset-bottom))",
-  width: "100%",
-  height: "100%",
-  minHeight: 0,
-  [landscape]: {
-    pt: 1,
-    pb: "max(8px, env(safe-area-inset-bottom))",
-    gap: 1,
-    overflowY: "auto",
-    overscrollBehavior: "contain",
-  },
-}
-
-const playAreaSx = {
-  display: "contents",
-  [landscape]: {
-    display: "grid",
-    gridTemplateColumns: "minmax(0, 1fr) minmax(148px, 38%)",
-    gridTemplateRows: "minmax(0, 1fr) auto",
-    alignItems: "center",
-    gap: 1,
-    flexShrink: 0,
-    minHeight: 0,
-    maxHeight: "100%",
-    "& canvas, & button": { touchAction: "none" },
-  },
-  [wideLandscape]: {
-    gridTemplateColumns: "minmax(0, 1fr) clamp(160px, 23%, 240px)",
-  },
-}
-
-const canvasWrapSx = {
-  width: "100%",
-  [landscape]: { gridArea: "1 / 1 / 2 / -1", maxHeight: "100%" },
-  [wideLandscape]: { gridArea: "1 / 1 / -1 / 2" },
-  aspectRatio: `${CFG.BASE_W} / ${CFG.BASE_H}`,
-  flex: "0 1 auto",
-  minHeight: 0,
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-}
-
-const canvasFrameSx = {
-  position: "relative",
-  width: "fit-content",
-  maxWidth: "100%",
-  borderRadius: 3,
-  overflow: "hidden",
-  "& canvas": focusVisibleInsetSx,
-}
-
-const canvasStyle = { width: "100%", height: "auto", display: "block" }
 
 export default function MasudaRunGame({
   rankings,
@@ -92,14 +31,15 @@ export default function MasudaRunGame({
   rankingsError,
   rankingsFetchError,
   onScoreSubmit,
-  containerRef,
-  rankingsRef,
-  onScroll,
+  rankingsOpen = false,
+  onRankingsChange,
+  onStart,
 }) {
   const registerLoadingTask = useAppLoading()
   const appActive = useAppActive()
   const pageVisible = usePageVisible()
-  const active = appActive && pageVisible
+  const visible = appActive && pageVisible
+  const active = visible && !rankingsOpen
   const instructionsId = useId()
   const canvasRef = useRef(null)
   const canvasWrapRef = useRef(null)
@@ -141,7 +81,7 @@ export default function MasudaRunGame({
     if (!active) return
     const now = getNow()
     if (state === "gameover" && now < restartReadyAtRef.current) return
-    if (containerRef?.current) containerRef.current.scrollTop = 0
+    onStart?.()
     world.current = createInitialWorld()
     scoreRef.current = 0
     scoreDisplayRef.current = 0
@@ -151,7 +91,7 @@ export default function MasudaRunGame({
     setRestartReadyAt(0)
     roundIdRef.current += 1
     setState("playing")
-  }, [state, active, high, containerRef])
+  }, [state, active, high, onStart])
 
   const doJump = useCallback(() => {
     if (!active || state !== "playing") return
@@ -180,7 +120,27 @@ export default function MasudaRunGame({
 
   useMasudaRunRestartCooldown(state, restartReadyAt, restartReadyAtRef, setRestartReadyAt)
 
-  useMasudaRunInput({ active, state, canvasRef, startOrRestart, doJump })
+  const restartCooling = state === "gameover" && restartReadyAt > 0
+  const board = useMemo(
+    () => leaderboard(rankings, rankingsLoading, rankingsError, rankingsFetchError),
+    [rankings, rankingsLoading, rankingsError, rankingsFetchError],
+  )
+  const { displayRef, layout, presentRef, setScroll } = useRunDisplay({
+    active: visible,
+    state,
+    imagesRef,
+    canvasRef,
+    high,
+    score,
+    scoreDisplayRef,
+    newBest: score > roundBest,
+    cooling: restartCooling,
+    board,
+    showBoard: rankingsOpen,
+  })
+  const screen = layout ?? screenLayout(390, 775)
+  const ready = state === "ready"
+  useMasudaRunInput({ active, state, canvasRef: canvasWrapRef, startOrRestart, doJump })
   const loopRefs = {
     scoreRef,
     scoreDisplayRef,
@@ -191,6 +151,7 @@ export default function MasudaRunGame({
     scaleRef,
     imagesRef,
     reqRef,
+    presentRef,
   }
 
   useMasudaRunLoop({
@@ -204,7 +165,6 @@ export default function MasudaRunGame({
     refs: loopRefs,
   })
 
-  const restartCooling = state === "gameover" && restartReadyAt > 0
   const handlePrimaryAction = useCallback(() => {
     if (state === "playing") {
       doJump()
@@ -214,36 +174,51 @@ export default function MasudaRunGame({
   }, [state, doJump, startOrRestart])
 
   return (
-    <Box ref={containerRef} onScroll={onScroll} className="masuda-run" sx={containerSx}>
-      <Box sx={playAreaSx}>
-        <GameScoreboard score={score} high={high} />
-        <Box ref={canvasWrapRef} sx={canvasWrapSx}>
-          <Box className="run-scene" sx={canvasFrameSx}>
-            <canvas
-              ref={canvasRef}
-              width={CFG.BASE_W}
-              height={CFG.BASE_H}
-              role="img"
-              aria-label="増田RUN 2のゲーム画面"
-              aria-describedby={instructionsId}
-              tabIndex={0}
-              style={canvasStyle}
-            />
-            <RunOverlay active={appActive} state={state} score={score} newBest={score > roundBest} />
-          </Box>
-        </Box>
-        <GamePrimaryAction state={state} restartCooling={restartCooling} onAction={handlePrimaryAction} />
-      </Box>
+    <div className="masuda-run">
+      <canvas ref={displayRef} aria-hidden="true" />
+      {/* Native controls and the scrollable table share coordinates with their canvas drawings. */}
+      <div
+        ref={canvasWrapRef}
+        className="run-course"
+        role="img"
+        aria-label="増田RUN 2のゲーム画面"
+        aria-describedby={instructionsId}
+        tabIndex={0}
+        hidden={rankingsOpen}
+        style={ready ? { inset: 0 } : screen.course}
+      />
       <span hidden id={instructionsId}>
         タップまたはスペース/↑でジャンプ。空中でもう一度押すと二段ジャンプ。
       </span>
-      <MasudaRunRankings
-        rankingsRef={rankingsRef}
-        rankings={rankings}
-        isLoading={rankingsLoading}
-        hasError={rankingsError}
-        error={rankingsFetchError}
-      />
-    </Box>
+      {!rankingsOpen && (
+        <>
+          <GameScoreboard score={score} high={high} />
+          <RunOverlay state={state} score={score} newBest={score > roundBest} />
+          <GamePrimaryAction
+            state={state}
+            area={ready ? screen.start : screen.action}
+            restartCooling={restartCooling}
+            onAction={handlePrimaryAction}
+          />
+          {ready && (
+            <button type="button" className="run-control" style={screen.link} onClick={() => onRankingsChange(true)}>
+              ランキング
+            </button>
+          )}
+        </>
+      )}
+      {(rankingsOpen || (!ready && !screen.landscape)) && (
+        <MasudaRunRankings
+          area={rankingsOpen ? screen.board : screen.inline}
+          model={board}
+          onScroll={(event) => setScroll(event.currentTarget.scrollTop)}
+        />
+      )}
+      {rankingsOpen && (ready || !screen.landscape) && (
+        <button type="button" className="run-control" style={screen.back} onClick={() => onRankingsChange(false)}>
+          {ready ? "タイトルに戻る" : "ゲームに戻る"}
+        </button>
+      )}
+    </div>
   )
 }
