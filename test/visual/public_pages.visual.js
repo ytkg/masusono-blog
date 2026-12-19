@@ -1097,14 +1097,19 @@ test("numbers distribution", async ({ page }) => {
   const chartBounds = await chart.boundingBox()
   const regionBounds = await region.boundingBox()
   expect(regionBounds.x + regionBounds.width).toBeCloseTo(chartBounds.x + chartBounds.width)
-  const visibleBars = await chart.locator("rect").evaluateAll((bars) => {
-    const region = bars[0].closest('[role="region"]').getBoundingClientRect()
-    return bars.filter((bar) => {
-      const bounds = bar.getBoundingClientRect()
-      return bounds.left >= region.left && bounds.right <= region.right
-    }).length
+  const visibleBuckets = await region.locator('g[role="img"]').evaluateAll((buckets) => {
+    const region = buckets[0].closest('[role="region"]').getBoundingClientRect()
+    return buckets
+      .filter((bucket) =>
+        [...bucket.querySelectorAll("text")].every((label) => {
+          const bounds = label.getBoundingClientRect()
+          return bounds.width > 0 && bounds.left >= region.left && bounds.right <= region.right
+        }),
+      )
+      .map((bucket) => bucket.getAttribute("aria-label"))
   })
-  expect(visibleBars).toBeGreaterThanOrEqual(page.viewportSize().width === 390 ? 9 : 11)
+  expect(visibleBuckets.length).toBeGreaterThanOrEqual(page.viewportSize().width === 390 ? 9 : 11)
+  expect(visibleBuckets).toEqual(expect.arrayContaining([expect.stringMatching(/：0本$/)]))
   const labelsOverlap = await chart.locator('g[role="img"]').evaluateAll((buckets) => {
     const labels = buckets.map((bucket) => bucket.querySelector("text:last-child").getBoundingClientRect())
     return labels.some((label, index) => index > 0 && labels[index - 1].right > label.left)
