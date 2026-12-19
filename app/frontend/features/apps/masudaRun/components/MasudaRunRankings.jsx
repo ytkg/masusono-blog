@@ -1,7 +1,7 @@
 import { tableTop } from "../lib/leaderboard"
 import { rowHeight } from "../lib/screenLayout"
 
-export default function MasudaRunRankings({ area, model, onScroll }) {
+export default function MasudaRunRankings({ area, model, onScroll, scrollRef }) {
   return (
     <section className="run-board" style={area}>
       <h3>ランキング</h3>
@@ -12,6 +12,7 @@ export default function MasudaRunRankings({ area, model, onScroll }) {
       )}
       {model.rows.length > 0 && (
         <div
+          ref={scrollRef}
           className="run-scroll"
           style={{ top: tableTop(model) }}
           onScroll={onScroll}

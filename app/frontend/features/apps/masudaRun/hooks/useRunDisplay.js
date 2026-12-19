@@ -77,8 +77,10 @@ export function useRunDisplay({
   const presentRef = useRef(null)
   const introStart = useRef(null)
   const art = useRef(null)
+  const scrollRef = useRef(null)
   const [scroll, setScroll] = useState(0)
   useLayoutEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0
     setScroll(0)
   }, [showBoard, layout?.landscape])
   const result =
@@ -145,5 +147,5 @@ export function useRunDisplay({
     }
   }, [active, layout, showBoard, state, board, scroll, imagesRef, canvasRef, high, result, cooling, scoreDisplayRef])
 
-  return { displayRef, layout, presentRef, setScroll }
+  return { displayRef, layout, presentRef, scrollRef, setScroll }
 }
