@@ -7,6 +7,9 @@ export default function GamePrimaryAction({ state, area, restartCooling, onActio
       className="run-control"
       style={area}
       disabled={restartCooling}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && e.repeat) e.preventDefault()
+      }}
       onPointerDown={(e) => {
         if (e.button > 0) return
         e.preventDefault()
