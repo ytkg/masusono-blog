@@ -125,7 +125,7 @@ export default function MasudaRunGame({
     () => leaderboard(rankings, rankingsLoading, rankingsError, rankingsFetchError),
     [rankings, rankingsLoading, rankingsError, rankingsFetchError],
   )
-  const { displayRef, layout, presentRef, setScroll } = useRunDisplay({
+  const { displayRef, layout, presentRef, scrollRef, setScroll } = useRunDisplay({
     active: visible,
     state,
     imagesRef,
@@ -211,6 +211,7 @@ export default function MasudaRunGame({
         <MasudaRunRankings
           area={rankingsOpen ? screen.board : screen.inline}
           model={board}
+          scrollRef={scrollRef}
           onScroll={(event) => setScroll(event.currentTarget.scrollTop)}
         />
       )}
