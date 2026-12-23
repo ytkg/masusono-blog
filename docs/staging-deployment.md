@@ -93,4 +93,4 @@ gh pr view "$PR_NUMBER" --repo "$REPO" --comments
 - [デプロイ判定](../.github/scripts/deploy-policy.cjs)
 - [デプロイスクリプト](../deploy.sh)
 - [ステージング削除 workflow](../.github/workflows/cleanup-pr-cloud-run.yml)
-- [デプロイの全体像](../README.md#cloud-run-へのデプロイ)
+- [デプロイの全体像](deployment.md)

@@ -13,4 +13,4 @@ Rails / Inertia + React。起動方法は [README](README.md)、詳細は [目�
 - 変更範囲に応じて検証し、未実施の項目は理由を報告する。Ruby とフロント両方の変更・リリース前は `bin/ci` を優先し、テストを変更するときは [テスト規約](docs/testing.md) を参照する。
 - 画面変更は [Visual Regression](test/visual/README.md) の全画面比較を成功させる。絞り込みや基準画像の更新だけで検証を済ませない。
 - 秘密情報を表示・コミットしない。Cloud Run、microCMS、BigQuery、GCP の外部状態を変更する操作は、ユーザーの明示依頼と対象・影響範囲の確認を必要とする。
-- ステージングは [PR デプロイ手順](docs/staging-deployment.md)、記事タグ更新は [記事バックアップ](README.md#記事バックアップ) を参照し、追加・削除と最終タグを提案して承認後に適用する。
+- ステージングは [PR デプロイ手順](docs/staging-deployment.md)、記事タグ更新は [記事バックアップ](docs/article-backup.md) を参照し、追加・削除と最終タグを提案して承認後に適用する。
