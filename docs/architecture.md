@@ -8,7 +8,6 @@ Controller・Usecase・Service・Model・Concern、API を変更するときに�
 - Concern は独立した小さい補助メソッドに留め、アクションの処理手順を隠さない。層をまたぐ共通 Concern は `app/services/concerns/` に置く。
 - API 変更時は [レスポンス契約](api-response-contract.md) と request spec を更新する。共通エラー・no-store・request ID と upstream 障害の扱いを維持する。
 
-
 Serializer は現在導入しない。レスポンス契約の変更点は Usecase と request spec の差分として追跡する。
 
 ## API 変更手順
@@ -16,3 +15,11 @@ Serializer は現在導入しない。レスポンス契約の変更点は Useca
 1. [レスポンス契約](api-response-contract.md) を更新する。
 2. Usecase の整形ロジックを実装・更新する。
 3. request spec でキー・型・件数・代表値を固定する。
+
+## microCMS の取得上限
+
+[FetchContentsService](../app/services/microcms/fetch_contents_service.rb) の全件取得（`execute`）では、`MICROCMS_MAX_PAGES`（既定100ページ）と `MICROCMS_MAX_TOTAL_COUNT`（既定10,000件）で取得量を制限する。未設定・空文字・正の整数以外は既定値を使う。
+
+上限による打ち切りや不正なページ情報（`limit <= 0` など）を検出した場合、通常は警告を記録して取得済みの範囲を返す。`require_complete: true` ではページごとに件数や取得位置も検証し、不完全な結果は `FetchError`（502）とする。
+
+[記事一覧](api-response-contract.md#get-apiapparticlesoffset0) は `page` で指定の1ページだけを取得する。応答の `limit`・`offset` が要求と一致しない場合も `FetchError`（502）とする。

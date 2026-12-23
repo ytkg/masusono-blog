@@ -1,64 +1,43 @@
 # ドキュメント目次
 
-`docs/` 配下の運用・設計メモの入口です。迷ったらこのページから辿ります。
+作業に必要な項目だけを参照してください。コマンドはリポジトリルートで実行します。
 
-## 作業に応じて読む
-
-必要な行のリンクだけを開き、目次の全リンクを先読みしない。コマンドはリポジトリルートで実行する。
+## 開発と検証
 
 | 作業 | 参照先 |
 | --- | --- |
-| 起動・開発コマンド | [README](../README.md#ローカル開発) |
-| 変更作業の開始・push・片付け | [worktree Skill](../.codex/skills/masusono-worktree/SKILL.md) |
-| バックエンドの責務・API 変更 | [設計ルール](architecture.md)、[API 契約](api-response-contract.md) |
-| テストの変更・実行 | [テスト規約](testing.md)、[全画面比較](../test/visual/README.md)、[カバレッジ](coverage.md) |
-| 記事バックアップ・タグ更新 | [手順](article-backup.md) |
-| 通知の設定・送信 | [Web Push](web-push.md) |
-| デプロイ・CI のデプロイ判定 | [Cloud Run](deployment.md)、[PR ステージング](staging-deployment.md) |
-| SSR・ページング | [描画構成と検証](ssr.md) |
-| 限定ロゴ・表示設定 | [表示設定](display-settings.md) |
-| 改善候補の選定・更新 | [改善バックログ](improvement-backlog.md) |
+| ローカル環境を準備する | [起動手順](../README.md#ローカル開発)、[変更作業のルール](../AGENTS.md)、[worktree の作成と片付け](../.codex/skills/masusono-worktree/SKILL.md) |
+| バックエンド・API を変更する | [責務・変更手順・microCMS の取得上限](architecture.md)、[レスポンス契約](api-response-contract.md) |
+| 画面を追加・変更する | [フロントエンドの構成](../app/frontend/README.md)、[公開ページの確認項目](testing.md#公開ページを追加移動するとき)、[SSR と記事一覧のページング](ssr.md) |
+| テストを書く・実行する | [検証コマンドとテスト規約](testing.md)、[全画面比較](../test/visual/README.md)、[カバレッジ](coverage.md) |
+| テストの不足を調べる | [監査記録](testing-audit.md)、[監査時点のファイル一覧](testing-audit-inventory.md) |
+| 改善候補を選ぶ | [改善バックログ](improvement-backlog.md) |
 
-## 開発・設計
+## 記事と機能
 
-- [テスト規約](./testing.md)
-  - RSpec の書き方、外部 HTTP のモック、検証実行時の注意
+| 作業 | 参照先 |
+| --- | --- |
+| 記事や画像を管理する | [管理ミニアプリと必要な権限](management.md)、[記事バックアップとタグ更新](article-backup.md) |
+| 記事の共有画像を確認する | [OGP 画像の生成とプレビュー](article-ogp.md) |
+| 著者情報を更新する | [著者プロフィール更新手順](zukan-profile-update.md) |
+| 限定ロゴを切り替える | [表示設定](display-settings.md) |
+| 本棚の書誌・表紙を確認する | [本棚の設定と削除窓口](bookshelf.md) |
+| ゲームの仕様を調べる | [増田スロット「増田の野望」](games/masuda-slot.md)、[Greed](games/greed.md) |
+| 通知を設定・送信する | [Web Push](web-push.md) |
 
-- [記事のOGP画像](./article-ogp.md)
-  - 自動生成、公開状態・キャッシュの扱いと画像プレビュー
+## デプロイと運用
 
-- [Inertia SSR](ssr.md)
-  - トップページ・記事詳細の描画構成とページング
-- [本棚](bookshelf.md)
-  - 取得・公開前の設定と削除窓口
-- [GA4](ga4.md)
-  - アクセス解析の設定
-- [増田スロット「増田の野望」](games/masuda-slot.md)
-  - 抽選・停止制御・収支試算
-- [Greed](games/greed.md)
-  - ゲームの仕様
-- [著者プロフィール更新手順](./zukan-profile-update.md)
-  - 記事が増えたときに、人物像プロフィールを同じ判断軸で更新する手順
-
-## 運用
-
-- [PR のステージングデプロイ手順](./staging-deployment.md)
-  - ラベル付与、対象コミットの実行状況、URL と反映内容の確認
-
-- [Cloud Run ウォーム維持戦略](./cloud-run-warmup-strategy.md)
-  - キャッシュではなくウォーム維持で運用する前提と監視方針
-- [本番 HTTPS と Host Authorization](./production-https-host-authorization.md)
-  - HTTPS の扱い、許可ホストとヘルスチェックの設定
-- [画面遷移エラーの診断](./navigation-error-diagnostics.md)
-  - 遷移失敗の復旧 UI と Cloud Logging での調査
-- [Service Worker 更新手順](./service-worker-versioning.md)
-  - PWA キャッシュを切り替えるときの更新ルール
+| 作業 | 参照先 |
+| --- | --- |
+| デプロイ先と実行条件を確認する | [Cloud Run と CI の判定](deployment.md)、[PR ステージング](staging-deployment.md) |
+| 本番環境の設定を調べる | [HTTPS と Host Authorization](production-https-host-authorization.md)、[ウォーム維持の方針](cloud-run-warmup-strategy.md) |
+| 画面遷移の失敗を調べる | [復旧 UI と Cloud Logging](navigation-error-diagnostics.md) |
+| PWA のキャッシュを更新する | [Service Worker 更新手順](service-worker-versioning.md) |
+| アクセス解析を設定する | [GA4](ga4.md) |
 
 ## 更新ルール
 
-- API の契約変更時は `api-response-contract.md` と request spec を同時に更新する
-- 優先度や未完了項目が変わったら `improvement-backlog.md` を更新する
-- 大きな設計判断を足したら、この目次にも 1 行追加する
-
-- 共通ルールは `AGENTS.md`、詳細は該当する文書に置く。README は起動・概要・参照先を中心にし、同じ仕様を複数箇所に記載しない。
-- 新しい手順はこの目次に対象作業を添えて追加する。既存文書の移動時は参照リンクも更新する。
+- 共通ルールは [AGENTS.md](../AGENTS.md)、概要と起動方法は [README](../README.md)、個別の仕様・手順は各文書に置く。
+- 新しい手順や設計判断は目的に合う行へ追加し、文書を移動したら参照元のリンクも更新する。
+- API の契約変更時は [レスポンス契約](api-response-contract.md) と request spec を同時に更新する。
+- 優先度や未完了項目が変わったら [改善バックログ](improvement-backlog.md) を更新する。

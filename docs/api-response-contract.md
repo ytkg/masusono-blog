@@ -1,23 +1,21 @@
 # API Response Contract
 
-この文書は現行 backend API のレスポンス契約の正本です。
+公開 API・管理 API の JSON、サイトマップ・RSS と一部の Inertia props の契約を記載する。
+変更時は [Rails ルート](../config/routes.rb) と照合し、[API 変更手順](architecture.md#api-変更手順) に従って request spec も更新する。
 
-- 対象: 公開記事一覧 API、本棚 API、Navigation failure API、Users API、管理ミニアプリ API、増田RUN Rankings API、Web Push API、`GET /sitemap.xml`、`GET /feed.xml`
-- 目的: 内部実装変更時でも外部契約（キー/型/意味）を維持する
-
-Usecase は各 Controller アクション専用の入口としてレスポンスデータを整形する。HTTP ステータス、認証・CSRF・セッション、render は Controller が担う。内部の Usecase 戻り値に HTTP ステータスを含めず、この文書の公開レスポンス・ステータスは維持する。
+JSON キーは識別子、表示名、時系列情報、その他の属性の順を目安に記載する。キーの順序自体は契約に含めない。
 
 ## GET /api/app/articles?offset=0
 
-トップページの追加読み込み用。認証不要。`offset` は0以上の整数（省略時0）で、公開日時の降順に1回10記事まで取得する。不正なoffset（配列・オブジェクト等も含む）は取得前に400と共通エラー形式（`invalid_request`）で拒否する。microCMSから取得するのもこの1ページだけで、全件取得はしない。
+記事一覧（`/articles`）の追加読み込み用。認証不要。`offset` は0以上の整数（省略時0）で、公開日時の降順に1回10記事まで取得する。不正なoffset（配列・オブジェクト等も含む）は取得前に400と共通エラー形式（`invalid_request`）で拒否する。microCMSから取得するのもこの1ページだけで、全件取得はしない。
 
 Response: `{ "articles": Array<Article>, "pagination": { "nextOffset": Integer | null } }`
 
-`articles` はトップページと同じ記事形式（本文・著者・文字数・読了時間を含む）。`nextOffset` は次回取得位置で、末尾では `null`。初回の `GET /` も同じデータをInertia propsとして返す。すべて `Cache-Control: no-store` を返し、upstreamエラーには共通のエラー形式を使う。microCMSのコンテンツ取得がHTTP成功でも、本文が不正JSON・オブジェクトでない・`contents` が配列でない・要素がオブジェクトでない場合は、正常0件に変換せず502 (`upstream_server_error`) を返す。この検証は全件取得とRUNの件数限定取得にも共通。`contents: []` は正常0件。全件取得とRUN限定取得はmetadataなしの旧形式も受け付けるが、ページ指定取得には要求と一致するmetadataが必要。
+`articles` はトップページと同じ記事形式（本文・著者・文字数・読了時間を含む）。`nextOffset` は次回取得位置で、末尾では `null`。初回の `GET /articles` は offset 0 の結果を Inertia props として返す。[トップページ](ssr.md) の新着は最大3件で、ページング情報を含まない。追加読み込み API は `Cache-Control: no-store` を返し、upstreamエラーには共通のエラー形式を使う。microCMSのコンテンツ取得がHTTP成功でも、本文が不正JSON・オブジェクトでない・`contents` が配列でない・要素がオブジェクトでない場合は、正常0件に変換せず502 (`upstream_server_error`) を返す。この検証は全件取得とRUNの件数限定取得にも共通。`contents: []` は正常0件。全件取得とRUN限定取得はmetadataなしの旧形式も受け付けるが、ページ指定取得には要求と一致するmetadataが必要。
 
 `characterCount` と `readingTimeMinutes` は、空白・不可視文字のみの書記素、script/style/template/noscript/iframeの本文、`hidden` 属性のある部分木を除いて計算する。`aria-hidden` だけでは視覚的な本文を除外しない。CSSによる表示判定は行わず、`content` のHTML自体は維持する。
 
-検索、RSS、サイトマップは全記事、著者別ページはその著者の記事全件を対象とする（全件取得の上限は README の microCMS ページング保護を参照）。
+検索、RSS、サイトマップは全記事、著者別ページはその著者の記事全件を対象とする（全件取得の上限は [microCMS の取得上限](architecture.md#microcms-の取得上限)を参照）。
 
 ## GET /api/app/sentence_articles
 
@@ -82,7 +80,7 @@ Response: `{ "groups": Array<{ "monthDay": String, "articles": Array<Article> }>
 
 ## 管理ミニアプリ API
 
-Rails セッションを使い、認証トークンはレスポンスに含めない。すべて `Cache-Control: no-store` を返し、エラーは下記の共通形式とする。
+[管理ミニアプリ](management.md) は Rails セッションを使い、認証トークンはレスポンスに含めない。すべて `Cache-Control: no-store` を返し、エラーは[共通形式](#error-contract)とする。
 
 - `GET /api/app/management/session`: `{ "authenticated": Boolean, "csrf_token": String }`。未ログインでも取得できる。
 - `POST /api/app/management/session`: `{ "username": String, "password": String }` と `X-CSRF-Token` を送る。成功時は GET と同じ形式を返す。
@@ -132,49 +130,9 @@ Rails セッションを使い、認証トークンはレスポンスに含め�
 - Response: RSS 2.0 feed
 - 対象: ブログ記事全件。同じ記事IDが重複した場合は最初の項目を採用する。
 
-## Error contract
-
-エラー時は次の JSON 形式を維持する。
-
-```json
-{
-  "error": {
-    "code": "upstream_timeout",
-    "message": "Upstream service request timed out.",
-    "request_id": "7c4f8b7e-6d38-4a17-b6a1-1db1f31c2a6e"
-  }
-}
-```
-
-| key | type | nullable | note |
-| --- | --- | --- | --- |
-| `error.code` | `String` | No | エラー種別 |
-| `error.message` | `String` | No | 表示/記録用メッセージ |
-| `error.request_id` | `String` | No | Rails の request id。ログ相関に使う |
-
-## Cache contract
-
-`ApiController` 配下のレスポンスは `Cache-Control: no-store` を返す。
-
-- エラー時も `Cache-Control: no-store`
-
-## README との整合性チェック
-
-APIパスは次の2ファイルで一致させる。
-
-- `README.md`
-- `docs/api-response-contract.md`
-
-確認コマンド（リポジトリルートで実行）:
-
-```bash
-git grep -nE "(/api/app/users/:user_id\\.json|/api/app/masuda_run/rankings\\.json)" -- README.md docs/api-response-contract.md
-git grep -nE '(^|`)/app/(users|masuda_run/rankings)\.json' -- README.md docs/api-response-contract.md || true
-```
-
 ## POST /api/app/navigation_failures
 
-公開ページの画面遷移の異常を記録する診断用 API。認証・セッションを使わない。成功は `204 No Content`、不正な種別・必須オブジェクト欠落は `400` と共通エラー形式 (`invalid_request`)、2048 bytes 超は `413`、同一 IP の1分間20件超は `429` と共通エラー形式 (`rate_limited`)。すべて `Cache-Control: no-store`。レート制限はプロセス内で、Cloud Run インスタンス間では共有しない。
+[公開ページの画面遷移の異常](navigation-error-diagnostics.md)を記録する診断用 API。認証・セッションを使わない。成功は `204 No Content`、不正な種別・必須オブジェクト欠落は `400` と共通エラー形式 (`invalid_request`)、2048 bytes 超は `413`、同一 IP の1分間20件超は `429` と共通エラー形式 (`rate_limited`)。すべて `Cache-Control: no-store`。レート制限はプロセス内で、Cloud Run インスタンス間では共有しない。
 
 Request: `{ "failure": { ... } }`
 
@@ -227,3 +185,38 @@ Inertia props の `metrics.distribution` は固定順の11区間。各要素は
 0〜199字から200字刻みで、最後は2,000字以上（`maxChars: null`）。
 0本の区間も返し、合計は全体の記事数と一致する。文字数定義・対象記事・1時間キャッシュは既存集計と共有。
 正常0件は全区間0本、取得失敗は既存のエラー応答を維持し、0本へ変換しない。
+
+## Error contract
+
+エラー時は次の JSON 形式を維持する。
+
+```json
+{
+  "error": {
+    "code": "upstream_timeout",
+    "message": "Upstream service request timed out.",
+    "request_id": "7c4f8b7e-6d38-4a17-b6a1-1db1f31c2a6e"
+  }
+}
+```
+
+| key | type | nullable | note |
+| --- | --- | --- | --- |
+| `error.code` | `String` | No | エラー種別 |
+| `error.message` | `String` | No | 表示/記録用メッセージ |
+| `error.request_id` | `String` | No | Rails の request id。ログ相関に使う |
+
+[ApiController](../app/controllers/api_controller.rb) が捕捉する依存先のエラーは次のように変換する。
+
+| 例外・条件 | HTTP | `error.code` |
+| --- | --- | --- |
+| microCMS の `FetchError`（408）、`Faraday::TimeoutError` | 504 | `upstream_timeout` |
+| `FetchError`（429） | 503 | `upstream_rate_limited` |
+| `FetchError`（その他の 4xx） | 424 | `upstream_client_error` |
+| `FetchError`（5xx） | 502 | `upstream_server_error` |
+| `Faraday::ConnectionFailed` | 502 | `upstream_connection_error` |
+| その他の `FetchError` または `Faraday::Error` | 502 | `upstream_error` |
+
+## Cache contract
+
+`ApiController` 配下ではエラー時も含めて `Cache-Control: no-store` を返す。

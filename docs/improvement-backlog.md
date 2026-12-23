@@ -1,16 +1,15 @@
 # 改善バックログ（2026-10-05 実装照合）
 
-- 最終更新: 2026-10-05
+- 棚卸し基準日: 2026-10-05
 - 目的: アプリケーションの改善候補を実装事実ベースで管理し、着手順を明確にする
 - 調査範囲: `README.md`, `AGENTS.md`, `docs/*.md`, `.github/*`, `config/*`, `app/**/*`, `spec/**/*`
 
-本書は改善候補の一覧です。未完了項目の優先度・担当・期限は別途判断が必要です。
+完了項目は対応当時の記録です。未完了項目の優先度・担当・期限は別途判断が必要です。
 削除済みの移行計画や旧 URL に関する項目は過去の対応履歴として記載しています。
 
 ## 0. 監査サマリー（実装で確認した事項）
 
-- [x] 現行 API パスを `README.md` / `docs/api-response-contract.md` で `/api/app/...` に統一済み（移行計画は撤去済み）
-- [x] 上記2ファイルの相互整合性チェック手順を追加済み
+- [x] API パスを `/api/app/...` に統一済み。現在は [レスポンス契約](api-response-contract.md) に集約
 - [x] Dependabot に npm エコシステム更新を追加済み（`.github/dependabot.yml`）
 - [x] フロント単体テスト基盤（Vitest + React Testing Library）は導入済み
 - [x] `SeoHead` の canonical は絶対URL出力へ統一済み
@@ -44,7 +43,7 @@
 ## 3. P2（品質・設計）
 
 - [x] フロント単体テスト基盤（Vitest）を導入し、hooks / shared lib から優先してテスト追加
-- [x] 主要導線のブラウザE2Eは撤去済み。主要確認は request spec / frontend test に集約
+- [x] 主要導線の検証を整理。現在のブラウザ確認は [画面遷移のスモークテスト](testing.md#公開ページを追加移動するとき) と [全画面比較](../test/visual/README.md) を参照
 - [x] `fetchJson` の `ApiError` に `status`, `code`, `message`, `requestId` を接続済み（`app/frontend/shared/lib/fetchJson.js`）
 - [x] 共通の `useApiSWR` を導入済み。現行の利用箇所は増田RUNランキング（公開ページは Inertia props、管理一覧は `useAdminList` を使用）
 - [x] `SeoHead` の canonical を絶対URL出力へ統一する
@@ -56,7 +55,7 @@
 - [x] `assume_ssl` / `force_ssl` と `ProductionSecurity::ALLOWED_HOSTS` を設定済み（`docs/production-https-host-authorization.md`）
 - [ ] CORS 許可 origin を環境変数で管理できる形へ変更する（`config/initializers/cors.rb`）
 - [x] `deploy.sh` は環境変数の直渡しを削除し、Secret Manager の `rails-master-key:latest` を使用
-- [x] `bundler-audit` は ignore なしで CI / `bin/ci` に導入済み。失敗条件は README に記載
+- [x] `bundler-audit` は ignore なしで CI / `bin/ci` に導入済み。失敗条件は [テスト規約](testing.md#ホストでの一括検証) に記載
 - [ ] `npm audit` の失敗条件を決め、CI に組み込む（未導入）
 - [x] SAST は Brakeman を CI / `bin/ci` に導入済み（警告・解析エラーで失敗）
 - [ ] Secret scan（Gitleaks 等）や追加の CodeQL 導入可否を決定する
@@ -77,7 +76,7 @@
 - [x] `README.md` に `bin/ci` の位置づけと実行例を追記する
 - [x] `bin/dev`（ホスト実行時）の Vite 同時起動方針を明記する
 - [ ] CI で RSpec 結果（JUnit等）をアーティファクト化する
-- [x] Ruby / frontend の個別 CI workflow に path filter を導入済み。全画面 Visual Regression は全 PR で実行する
+- [x] Ruby / frontend の個別 CI workflow に path filter を導入済み。Visual Regression は [文書のみの変更判定](../scripts/visual-docs-only.sh) に該当すると画像比較を省略する
 - [x] Service Worker のバージョン更新手順をドキュメント化する
 
 ## 7. バックログ運用ルール

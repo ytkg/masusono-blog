@@ -1,15 +1,56 @@
 # テスト規約
 
-実行コマンドは [バックエンド](../README.md#バックエンドのlintテスト)、[フロントエンド](../README.md#フロントエンドのlintformatテスト)、[Visual Regression](../test/visual/README.md) を参照する。管理対象 worktree では [Compose ラッパー](../.codex/skills/masusono-worktree/SKILL.md#docker-compose) を使う。
+## 検証コマンド
 
-- Ruby は `.ruby-version` に合わせる。Docker Compose を優先し、ホストでは `rbenv exec` を使う。
-- RSpec で DB 準備が必要なら、先に `RAILS_ENV=test bin/rails db:prepare` を実行する。
+リポジトリルートで実行します。管理対象 worktree では `docker compose` を [Compose ラッパー](../.codex/skills/masusono-worktree/SKILL.md#docker-compose) に置き換えてください。起動前の新規環境では、先に `docker compose run --rm vite npm ci --no-audit --no-fund` で共有ボリュームに依存関係を入れます。
+
+### ホストでの一括検証
+
+[ホストのセットアップ](../README.md#docker-を使わない場合)後に実行します。
+
+```bash
+rbenv exec bin/ci
+```
+
+[config/ci.rb](../config/ci.rb) はセットアップ、RuboCop、bundler-audit、Brakeman、テストDB準備、
+RSpec（カバレッジ付き）、ESLint、Prettier、カバレッジバッジのテスト、Vitest（カバレッジ付き）、本番 SSR バンドルのテストを順に実行します。
+bundler-audit は既知の脆弱性を検出すると失敗し、現行設定に ignore はありません。
+Brakeman は警告または解析エラーで失敗します。`npm audit` はこのチェックに含みません。
+
+### バックエンドのLint/テスト
+
+```bash
+docker compose run --rm backend bundle exec rubocop
+docker compose run --rm -e RAILS_ENV=test backend bin/rails db:prepare
+docker compose run --rm -e RAILS_ENV=test backend bundle exec rspec
+```
+
+### フロントエンドのLint/Format/テスト
+
+```bash
+docker compose run --rm vite npm run lint
+docker compose run --rm vite npm run format:check
+docker compose run --rm vite npm test
+docker compose run --rm vite npm run test:ssr
+```
+
+自動整形でファイルを書き換える場合は `docker compose run --rm vite npm run format` を使います。
+
+Vitest の同時実行数はローカルで最大2、`CI` 環境で最大4です。Docker 上で
+Rails・ブラウザとリソースを共有するため、CPU数だけで並列数を増やさず、同時に生成する jsdom 環境を抑えます。
+フロントエンド全テストと Visual Regression は順番に実行してください。
+他の worktree でも重い検証を同時に実行している場合は、終了を待つか、
+`npm test -- --maxWorkers=1` でさらに並列数を減らせます。
+
+[全画面比較](../test/visual/README.md) は `bin/ci` に含まれません。
+
+## テストの書き方
+
 - 外部 HTTP は既存の `Microcms::*` Service を再利用し、テストでは WebMock でネットワークを無効化する。実ネットワークに依存するテストを追加しない。
 - Usecase spec は原則 `subject(:result) { described_class.call }` を使う。
 - 共通 mock / stub は外側の `before` に置き、`context` では差分だけを `let` 等で上書きする。
 - 戻り値・例外の検証と同じ振る舞いに対する冗長な interaction expectation を追加しない。
 - `before` 内だけで使う値はローカル変数にし、上書きするテストデータだけを `let` にする。
-- フロントエンド全テストと Visual Regression は CPU・メモリ競合を避けるため順番に実行する。
 
 ## 公開ページを追加・移動するとき
 
