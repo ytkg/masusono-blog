@@ -54,6 +54,23 @@ RSpec.describe EditorialSchedule do
       end
     end
 
+    {
+      "スラッシュ区切りの週開始日" => { week_start: "2026/12/28" },
+      "ゼロ埋めされていない掲載開始日" => { published_on: "2027-1-01" },
+      "文字列ではない週開始日" => { week_start: Date.new(2026, 12, 28) },
+      "日時を含む掲載開始日" => { published_on: "2026-12-28T00:00:00+09:00" }
+    }.each do |description, changes|
+      it "#{description}を拒否する" do
+        expect { described_class.call(editions: [ edition.merge(changes) ]) }
+          .to raise_error(ArgumentError, "Editorial dates must use YYYY-MM-DD")
+      end
+    end
+
+    it "形式だけ正しくても存在しない日付を拒否する" do
+      expect { described_class.call(editions: [ edition.merge(published_on: "2027-02-30") ]) }
+        .to raise_error(Date::Error)
+    end
+
     it "掲載開始日が異なっていても期間の重なる枠を拒否する" do
       expect do
         described_class.call(editions: [ edition.merge(published_on: "2027-01-01"), edition ])
