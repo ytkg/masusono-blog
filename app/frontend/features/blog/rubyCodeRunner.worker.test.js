@@ -90,6 +90,75 @@ describe("Ruby worker", () => {
     expect(worker.postMessage).toHaveBeenLastCalledWith({ stdout: "", stderr: "" })
   })
 
+  it.each([65535, 65536, 65537])("ASCII出力 %i バイトを64KiBまで保持する", async (size) => {
+    evaluate.mockImplementation(() => output.stdout("a".repeat(size)))
+    await execute({ code: "print" })
+    const result = worker.postMessage.mock.calls[0][0]
+    expect(result.stdout).toBe("a".repeat(Math.min(size, 65536)))
+    expect(result.stderr).toBe("")
+    expect(Boolean(result.outputTruncated)).toBe(size > 65536)
+  })
+
+  it.each(["あ", "😀"])("%s をUTF-8の途中で切らず、超過後の出力を捨てる", async (character) => {
+    const prefix = "a".repeat(65534)
+    evaluate.mockImplementation(() => {
+      output.stdout(prefix)
+      output.stderr(`${character}z`)
+      output.stdout("b")
+    })
+    await execute({ code: "print" })
+    expect(worker.postMessage).toHaveBeenCalledWith({ stdout: prefix, stderr: "", outputTruncated: true })
+  })
+
+  it("複数の標準出力・標準エラーを同じ上限で数え、入る多バイト文字まで保持する", async () => {
+    evaluate.mockImplementation(() => {
+      output.stderr("a".repeat(65530))
+      output.stdout("あ😀")
+      output.stderr("ignored")
+    })
+    await execute({ code: "print" })
+    const result = worker.postMessage.mock.calls[0][0]
+    expect(result).toEqual({ stdout: "あ", stderr: "a".repeat(65530), outputTruncated: true })
+    expect(new TextEncoder().encode(result.stdout + result.stderr).byteLength).toBeLessThanOrEqual(65536)
+  })
+
+  it("上限ぴったりの多バイト出力は省略扱いにせず、次の非空出力で省略を記録する", async () => {
+    evaluate.mockImplementation(() => {
+      output.stdout("😀".repeat(16384))
+      output.stderr("")
+    })
+    await execute({ code: "print" })
+    expect(worker.postMessage.mock.calls[0][0].outputTruncated).toBeUndefined()
+    evaluate.mockImplementation(() => {
+      output.stdout("😀".repeat(16384))
+      output.stderr("x")
+    })
+    await execute({ code: "print" })
+    expect(worker.postMessage).toHaveBeenLastCalledWith({
+      stdout: "😀".repeat(16384),
+      stderr: "",
+      outputTruncated: true,
+    })
+  })
+
+  it("超過後のエラーでも省略を通知し、次の実行には容量と省略状態を引き継がない", async () => {
+    evaluate
+      .mockImplementationOnce(() => {
+        output.stderr("e".repeat(65537))
+        throw new Error("failed")
+      })
+      .mockImplementationOnce(() => output.stdout("next"))
+    await execute({ code: "raise" })
+    expect(worker.postMessage).toHaveBeenLastCalledWith({
+      error: "failed",
+      stdout: "",
+      stderr: "e".repeat(65536),
+      outputTruncated: true,
+    })
+    await execute({ code: "puts :next" })
+    expect(worker.postMessage).toHaveBeenLastCalledWith({ stdout: "next", stderr: "" })
+  })
+
   it.each([
     [undefined, ""],
     [{ code: null }, ""],
