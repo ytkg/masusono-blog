@@ -2,8 +2,8 @@ import { useLayoutEffect, useMemo, useRef } from "react"
 import useImmediateRemember from "@/shared/hooks/useImmediateRemember"
 import { prepareSentenceArticles, createInitialSentenceState, mergeSentenceArticleSources } from "./sentenceFeedData"
 
-// Discard histories whose initial candidates were limited to recent article pages.
-const SENTENCE_STATE_KEY = "home-beginnings-v3"
+// Discard histories containing excerpts from the previous sentence boundary rules.
+const SENTENCE_STATE_KEY = "home-beginnings-v4"
 
 export default function useSentenceFeedState(articles, hasMore) {
   const sourceRef = useRef([])
