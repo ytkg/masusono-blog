@@ -44,10 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-          working-directory: .
+      - uses: ./.github/actions/setup-ruby-410
 
       - uses: actions/setup-node@v7
         with:

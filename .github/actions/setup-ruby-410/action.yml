@@ -1,0 +1,42 @@
+name: Setup Ruby 4.1.0 temporarily
+description: Install the verified official release until ruby/setup-ruby ships the final build
+runs:
+  using: composite
+  steps:
+    - name: Build official Ruby source in runner tool cache
+      shell: bash
+      run: |
+        set -euo pipefail
+        test "$(cat .ruby-version)" = 4.1.0
+        case "$(uname -m)" in
+          x86_64) arch=x64 ;;
+          aarch64) arch=arm64 ;;
+          *) exit 1 ;;
+        esac
+        prefix="/opt/hostedtoolcache/Ruby/4.1.0/$arch"
+        if [[ -f "$prefix.complete" ]] && "$prefix/bin/ruby" -e 'abort unless RUBY_VERSION == "4.1.0" && RUBY_PATCHLEVEL >= 0'; then
+          exit 0
+        fi
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends build-essential autoconf libffi-dev libgdbm-dev libgdbm-compat-dev libgmp-dev libncurses-dev libreadline-dev libssl-dev libyaml-dev zlib1g-dev libzstd-dev
+        work="$(mktemp -d)"
+        trap 'rm -rf "$work"' EXIT
+        curl --fail --location --retry 3 'https://cache.ruby-lang.org/pub/ruby/4.1/ruby-4.1.0.tar.gz?source=4.1.0' -o "$work/ruby.tar.gz"
+        echo "26d71377347b7d8c608b562684ebdcd052737586da1b0891c4766ec65a6be2d3  $work/ruby.tar.gz" | sha256sum --check --strict
+        mkdir "$work/src"
+        tar -xzf "$work/ruby.tar.gz" -C "$work/src" --strip-components=1
+        sudo mkdir -p "$(dirname "$prefix")"
+        sudo chown "$(id -u):$(id -g)" "$(dirname "$prefix")"
+        cd "$work/src"
+        ./configure --prefix="$prefix" --disable-install-doc --enable-shared --enable-yjit --enable-zjit
+        make -j "$(nproc)"
+        make install
+        "$prefix/bin/ruby" -e 'abort unless RUBY_VERSION == "4.1.0" && RUBY_PATCHLEVEL >= 0; require "openssl"; require "psych"'
+        touch "$prefix.complete"
+    - name: Set up Ruby and Bundler cache
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '4.1.0'
+        self-hosted: true
+        bundler-cache: true
+        working-directory: .

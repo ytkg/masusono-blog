@@ -16,6 +16,7 @@ on:
       - .ruby-version
       - config.ru
       - bin/brakeman
+      - .github/actions/setup-ruby-410/**
       - .github/workflows/backend-brakeman.yml
   pull_request:
     paths:
@@ -30,6 +31,7 @@ on:
       - .ruby-version
       - config.ru
       - bin/brakeman
+      - .github/actions/setup-ruby-410/**
       - .github/workflows/backend-brakeman.yml
 
 jobs:
@@ -43,10 +45,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-          working-directory: .
+        uses: ./.github/actions/setup-ruby-410
 
       - name: Run Brakeman
         run: bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error

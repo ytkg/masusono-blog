@@ -8,7 +8,7 @@
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
-ARG RUBY_VERSION=4.0.10
+ARG RUBY_VERSION=4.1.0
 FROM node:22-bookworm-slim AS frontend
 WORKDIR /rails
 COPY package.json package-lock.json ./
@@ -18,7 +18,24 @@ COPY config/vite.json config/vite.json
 COPY app/frontend app/frontend
 RUN npm run build
 
-FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
+# Temporary 4.1.0 source image; replace with ruby:4.1.0-slim once published.
+FROM rust:1.91.1-slim-trixie AS ruby-build
+COPY scripts/build-ruby-410.sh /tmp/build-ruby-410.sh
+RUN sh /tmp/build-ruby-410.sh
+
+FROM debian:trixie-slim AS ruby-runtime
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y ca-certificates libcrypt1 libdb5.3t64 libffi8 libgcc-s1 libgmp10 libssl3t64 libstdc++6 libyaml-0-2 libzstd1 zlib1g libgdbm6t64 libgdbm-compat4t64 libncursesw6 libtinfo6 && \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=ruby-build /ruby-install/usr/local/ /usr/local/
+ENV LANG=C.UTF-8 GEM_HOME=/usr/local/bundle BUNDLE_APP_CONFIG=/usr/local/bundle BUNDLE_SILENCE_ROOT_WARNING=1
+ENV PATH=/usr/local/bundle/bin:$PATH
+RUN mkdir -p "$GEM_HOME" /usr/local/etc && chmod 1777 "$GEM_HOME" && \
+    echo 'gem: --no-document' > /usr/local/etc/gemrc && ldconfig && \
+    ruby -e 'abort RUBY_VERSION unless RUBY_VERSION == "4.1.0"; require "openssl"; require "psych"; require "zlib"; require "fiddle"; puts RUBY_DESCRIPTION' && \
+    ruby --yjit -e 'abort unless RubyVM::YJIT.enabled?' && gem --version && bundle --version
+
+FROM ruby-runtime AS base
 
 # Rails app lives here
 WORKDIR /rails

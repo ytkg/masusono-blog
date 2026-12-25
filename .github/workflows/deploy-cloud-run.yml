@@ -20,6 +20,7 @@ on:
       - test/**
       - tmp/**
       - vendor/**
+      - .github/actions/setup-ruby-410/**
       - .github/workflows/deploy-cloud-run.yml
       - .github/scripts/deploy-policy.cjs
 
@@ -61,10 +62,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-          working-directory: .
+        uses: ./.github/actions/setup-ruby-410
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
