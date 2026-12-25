@@ -109,6 +109,9 @@ export default function RubyExecutableCodeBlock({ code, html }) {
       {result ? (
         <Box sx={{ display: "grid", gap: 0.75 }}>
           {result.error ? <StatusAlert>{result.error}</StatusAlert> : null}
+          {result.outputTruncated ? (
+            <StatusAlert severity="warning">出力が64KiBを超えたため、続きは省略しました。</StatusAlert>
+          ) : null}
           {!result.error ? (
             <Box
               component="pre"

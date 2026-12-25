@@ -67,6 +67,28 @@ describe("RubyExecutableCodeBlock", () => {
     expect(screen.getByText("boom")).toBeInTheDocument()
   })
 
+  it("省略された出力と案内を表示し、再実行で前の案内を消す", async () => {
+    runRubyCode
+      .mockResolvedValueOnce({ stdout: "retained", stderr: "warning", outputTruncated: true })
+      .mockResolvedValueOnce({ stdout: "next", stderr: "" })
+    render(<RubyExecutableCodeBlock code="puts :a" html={'<pre><code class="language-ruby">puts :a</code></pre>'} />)
+    fireEvent.click(screen.getByRole("button", { name: "▶ 実行" }))
+    expect(await screen.findByTestId("ruby-code-runner-output")).toHaveTextContent("retainedwarning")
+    expect(screen.getByRole("alert")).toHaveTextContent("出力が64KiBを超えたため、続きは省略しました。")
+    fireEvent.click(screen.getByRole("button", { name: "▶ 実行" }))
+    expect(await screen.findByTestId("ruby-code-runner-output")).toHaveTextContent("next")
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+
+  it("実行エラーと出力の省略を両方表示する", async () => {
+    runRubyCode.mockResolvedValueOnce({ error: "failed", stdout: "", stderr: "trace", outputTruncated: true })
+    render(<RubyExecutableCodeBlock code="raise" html={'<pre><code class="language-ruby">raise</code></pre>'} />)
+    fireEvent.click(screen.getByRole("button", { name: "▶ 実行" }))
+    expect(await screen.findByText("failed")).toBeInTheDocument()
+    expect(screen.getByText("出力が64KiBを超えたため、続きは省略しました。")).toBeInTheDocument()
+    expect(screen.queryByTestId("ruby-code-runner-output")).not.toBeInTheDocument()
+  })
+
   it("表示を閉じたら実行を中止する", () => {
     vi.mocked(runRubyCode).mockReturnValue(new Promise(() => {}))
     const { unmount } = render(

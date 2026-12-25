@@ -3,6 +3,7 @@ import rubyWasmUrl from "@ruby/4.0-wasm-wasi/dist/ruby+stdlib.wasm?url"
 import { RubyVM, consolePrinter } from "@ruby/wasm-wasi"
 
 let rubyModulePromise
+const OUTPUT_LIMIT_BYTES = 64 * 1024
 
 function rubyModule() {
   rubyModulePromise ??= fetch(rubyWasmUrl)
@@ -34,16 +35,22 @@ function formatError(error) {
 }
 
 async function executeRuby(code) {
-  let stdout = ""
-  let stderr = ""
+  const output = { stdout: "", stderr: "" }
+  const encoder = new TextEncoder()
+  const buffer = new Uint8Array(OUTPUT_LIMIT_BYTES)
+  let outputBytes = 0
+  const appendOutput = (stream, text) => {
+    if (output.outputTruncated) return
+    // encodeInto keeps whole UTF-8 characters without allocating a copy of oversized output.
+    const { read, written } = encoder.encodeInto(text, buffer.subarray(outputBytes))
+    output[stream] += text.slice(0, read)
+    outputBytes += written
+    if (read < text.length) output.outputTruncated = true
+  }
   const wasi = createWasi()
   const printer = consolePrinter({
-    stdout: (text) => {
-      stdout += text
-    },
-    stderr: (text) => {
-      stderr += text
-    },
+    stdout: (text) => appendOutput("stdout", text),
+    stderr: (text) => appendOutput("stderr", text),
   })
 
   try {
@@ -60,9 +67,9 @@ async function executeRuby(code) {
 
     vm.eval(code)
 
-    return { stderr, stdout }
+    return output
   } catch (error) {
-    return { error: formatError(error), stderr, stdout }
+    return { error: formatError(error), ...output }
   }
 }
 
