@@ -18,9 +18,21 @@ export function firstSentenceFromHtml(html = "") {
 }
 
 function firstSentenceBoundary(text) {
+  const quotedRanges = [...text.matchAll(/「[^」\n]*」|『[^』\n]*』|（[^）\n]*）|\([^\n)]*\)/g)]
   for (const candidate of text.matchAll(SENTENCE_END_PATTERN)) {
     const end = candidate[0]
-    const nextCharacter = text[candidate.index + end.length] || ""
+    const endIndex = candidate.index + end.length
+    const nextText = text.slice(endIndex)
+    const nextCharacter = nextText[0] || ""
+    if (quotedRanges.some((quote) => quote.index < candidate.index && endIndex < quote.index + quote[0].length))
+      continue
+    if (
+      /[！!]$/.test(end) &&
+      text.slice(0, endIndex).endsWith("増田とその他！") &&
+      /^[はがのをにでともへ]/.test(nextText)
+    )
+      continue
+    if (/[？?]$/.test(end) && /^(って|[くぐ]らい)/.test(nextText)) continue
     const hasClosingMark = SENTENCE_CLOSING_MARK_PATTERN.test(end)
 
     if (end === "\n" || !hasClosingMark || !SENTENCE_CONTINUATION_PATTERN.test(nextCharacter)) {
