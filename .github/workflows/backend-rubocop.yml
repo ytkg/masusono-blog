@@ -13,6 +13,7 @@ on:
       - Rakefile
       - config.ru
       - bin/rubocop
+      - .github/actions/setup-ruby-410/**
       - .github/workflows/backend-rubocop.yml
   pull_request:
     paths:
@@ -24,6 +25,7 @@ on:
       - Rakefile
       - config.ru
       - bin/rubocop
+      - .github/actions/setup-ruby-410/**
       - .github/workflows/backend-rubocop.yml
 
 jobs:
@@ -37,10 +39,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-          working-directory: .
+        uses: ./.github/actions/setup-ruby-410
 
       - name: Run RuboCop
         run: bin/rubocop
