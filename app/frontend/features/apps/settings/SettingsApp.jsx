@@ -98,9 +98,18 @@ function NameSection({
   )
 }
 
-function NotificationsSection({ state, isSaving, errorMessage, onSubscribe, onUnsubscribe }) {
+function NotificationsSection({
+  state,
+  isSaving,
+  isLoading,
+  canRetry,
+  errorMessage,
+  onRetry,
+  onSubscribe,
+  onUnsubscribe,
+}) {
   const denied = state.permission === "denied"
-  const disabled = !state.supported || denied || isSaving
+  const disabled = !state.supported || denied || isSaving || canRetry
   const description = !state.supported
     ? "このブラウザは通知に対応していません。"
     : denied
@@ -124,7 +133,17 @@ function NotificationsSection({ state, isSaving, errorMessage, onSubscribe, onUn
           onChange={state.subscribed ? onUnsubscribe : onSubscribe}
         />
       </Box>
+      {isLoading ? (
+        <Typography role="status" variant="body2" sx={supportingTextSx}>
+          通知設定を確認中...
+        </Typography>
+      ) : null}
       <SettingsSectionError message={errorMessage} />
+      {canRetry ? (
+        <Button size="small" onClick={onRetry} sx={{ alignSelf: "flex-start" }}>
+          通知設定を再試行
+        </Button>
+      ) : null}
     </SettingsSection>
   )
 }
@@ -172,7 +191,7 @@ export function SettingsContent({ loadOnMount = false }) {
   const registerLoadingTask = useAppLoading()
   const { name, draftName, isEditing, isSaving, inputError, errorMessage, startEditing, saveName, setDraftName } =
     useDisplayName({ loadOnMount, registerLoadingTask })
-  const notifications = useWebPushSettings({ loadOnMount, registerLoadingTask })
+  const notifications = useWebPushSettings({ loadOnMount })
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
@@ -190,6 +209,9 @@ export function SettingsContent({ loadOnMount = false }) {
       <NotificationsSection
         state={notifications.state}
         isSaving={notifications.isSaving}
+        isLoading={notifications.isLoading}
+        canRetry={notifications.canRetry}
+        onRetry={notifications.retry}
         errorMessage={notifications.errorMessage}
         onSubscribe={notifications.subscribe}
         onUnsubscribe={notifications.unsubscribe}

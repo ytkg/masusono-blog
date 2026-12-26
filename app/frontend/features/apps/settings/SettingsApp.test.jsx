@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { StrictMode } from "react"
 import { SettingsContent } from "./SettingsApp"
+import { AppsLoadingProvider } from "../shared/AppsLoadingContext"
 import { getWebPushState, subscribeToWebPush, unsubscribeFromWebPush } from "./webPush"
 
 vi.mock("./webPush", () => ({
@@ -145,7 +146,12 @@ describe("SettingsContent", () => {
 
     expect(await screen.findByText("通知設定の取得に失敗しました")).toBeInTheDocument()
     expect(screen.queryByText("このブラウザは通知に対応していません。")).not.toBeInTheDocument()
+    expect(screen.getByRole("switch", { name: "新着記事の通知" })).toBeDisabled()
+    getWebPushState.mockResolvedValue({ supported: true, subscribed: true, permission: "granted" })
+    fireEvent.click(screen.getByRole("button", { name: "通知設定を再試行" }))
     await waitFor(() => expect(screen.getByRole("switch", { name: "新着記事の通知" })).toBeEnabled())
+    expect(screen.getByRole("switch", { name: "新着記事の通知" })).toBeChecked()
+    expect(screen.queryByRole("button", { name: "通知設定を再試行" })).not.toBeInTheDocument()
   })
 
   it("通知拒否済みではスイッチを無効化して案内する", async () => {
@@ -157,6 +163,25 @@ describe("SettingsContent", () => {
     expect(await screen.findByText("ブラウザのサイト設定から通知を許可してください。")).toBeInTheDocument()
     expect(screen.getByRole("switch", { name: "新着記事の通知" })).toBeDisabled()
   })
+  it("通知の未解決確認を全体の読み込みに登録せず、他の設定を操作できる", async () => {
+    getWebPushState.mockReturnValue(new Promise(() => {}))
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ name: "現在名" }) }))
+    const registerLoadingTask = vi.fn()
+    render(
+      <AppsLoadingProvider value={registerLoadingTask}>
+        <SettingsContent loadOnMount />
+      </AppsLoadingProvider>,
+    )
+    await screen.findByText("現在名")
+    expect(registerLoadingTask).toHaveBeenCalledOnce()
+    expect(screen.getByRole("status")).toHaveTextContent("通知設定を確認中...")
+    expect(screen.getByRole("switch", { name: "新着記事の通知" })).toBeDisabled()
+    fireEvent.click(screen.getByRole("switch", { name: "期間限定ロゴ" }))
+    expect(screen.getByRole("switch", { name: "期間限定ロゴ" })).toBeChecked()
+    fireEvent.click(screen.getByRole("button", { name: "変更" }))
+    expect(screen.getByRole("textbox", { name: "表示名" })).toBeEnabled()
+  })
+
   it("現在のCookieのIDをユーザーIDとして表示する", () => {
     render(<SettingsContent />)
     expect(screen.getByText("ユーザーID：cookie-user")).toBeInTheDocument()
