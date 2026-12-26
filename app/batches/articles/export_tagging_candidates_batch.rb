@@ -138,6 +138,7 @@ module Articles
           normalized_tag = tag.strip
           normalized_tag if normalized_tag.present?
         end
+        .uniq
     end
 
     def parse_limit(raw_limit)
