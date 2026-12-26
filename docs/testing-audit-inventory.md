@@ -76,7 +76,7 @@
 | `app/frontend/components/mainNavigationLinks.jsx` | 未照合 | app/frontend/components/mainNavigationLinks.test.jsx | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/components/navigationStyles.js` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/entrypoints/inertia.js` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/frontend/entrypoints/inertia.jsx` | 未照合 | app/frontend/entrypoints/inertia.test.jsx | 契約と既存テストの照合・追加不要理由は未記録。 |
+| `app/frontend/entrypoints/inertia.jsx` | 未照合 | app/frontend/test/inertiaEntrypoint.test.jsx | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/apps/admin/AdminApp.jsx` | 未照合 | app/frontend/features/apps/admin/AdminApp.test.jsx | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/apps/admin/AdminArticles.jsx` | 未照合 | app/frontend/features/apps/admin/AdminArticles.test.jsx | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/apps/admin/AdminListFeedback.jsx` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
