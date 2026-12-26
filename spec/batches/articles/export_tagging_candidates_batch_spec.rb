@@ -128,6 +128,21 @@ RSpec.describe Articles::ExportTaggingCandidatesBatch do
       end
     end
 
+    context "同一記事のタグが重複する場合" do
+      let(:rows) do
+        [
+          { "id" => "repeated", "tags" => "本, 本,生活,本" },
+          { "id" => "other", "tags" => "生活" }
+        ]
+      end
+
+      it "記事ごとに一度だけ数え、元のタグ文字列と初出順を保つ" do
+        expect(result.existing_tags).to eq([ { tag: "生活", count: 2 }, { tag: "本", count: 1 } ])
+        expect(result.tagged_articles.first).to include(tags: "本, 本,生活,本", tag_list: [ "本", "生活" ])
+        expect(result.candidate_articles).to be_empty
+      end
+    end
+
     context "BigQueryの行がシンボルキーの場合" do
       let(:rows) { [ { id: "symbol", title: "記事", tags: nil, author_name: "著者", published_at: Time.utc(2026, 1, 1), content: "本文" } ] }
 

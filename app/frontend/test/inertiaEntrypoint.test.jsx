@@ -42,7 +42,7 @@ afterEach(() => {
 })
 
 async function boot(serverRendered = false) {
-  await import("./inertia.js")
+  await import("../entrypoints/inertia.js")
   const options = createInertiaApp.mock.calls[0][0]
   const el = document.createElement("div")
   if (serverRendered) el.dataset.serverRendered = "true"
