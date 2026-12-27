@@ -19,7 +19,7 @@ module Articles
       project_id: ENV["BIGQUERY_PROJECT_ID"],
       dataset_id: ENV["BIGQUERY_DATASET_ID"],
       bigquery: nil,
-      article_fetcher: Microcms::FetchArticlesService,
+      article_fetcher: Microcms::Articles::FetchService,
       clock: -> { Time.current }
     )
       @project_id = project_id

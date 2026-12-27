@@ -1,13 +1,13 @@
 require "rails_helper"
 
 RSpec.describe "Opening quiz", type: :request do
-  let(:endpoint) { Microcms::FetchArticlesService::ENDPOINT }
+  let(:endpoint) { Microcms::Articles::FetchService::ENDPOINT }
   let(:query) { { limit: "100", offset: "0", orders: "-publishedAt" } }
   let(:author) { { id: "author-1", name: "増田", bio: "プロフィール" } }
 
   before do
     stub_microcms_get(
-      endpoint: Microcms::FetchAuthorsService::ENDPOINT,
+      endpoint: Microcms::Authors::FetchService::ENDPOINT,
       query: query.merge(orders: "publishedAt"),
       contents: [ author ]
     )

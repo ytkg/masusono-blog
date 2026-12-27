@@ -14,7 +14,7 @@ module Api
 
         def call(subscription:)
           endpoint, p256dh, auth = SubscriptionInput.call(subscription:)
-          created = ::Microcms::WebPushSubscriptionsService.upsert(endpoint:, p256dh:, auth:)
+          created = ::Microcms::WebPush::SubscriptionsService.upsert(endpoint:, p256dh:, auth:)
 
           { json: { id: created.fetch(:id) } }
         end

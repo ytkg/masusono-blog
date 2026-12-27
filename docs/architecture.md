@@ -4,6 +4,7 @@ Controller・Usecase・Service・Model・Concern、API を変更するときに�
 
 - アプリの Controller は1アクションにつき専用 Usecase を1つ呼ぶ。URL の別名は同じ入口を使い、薄い Usecase も許す。Rails のヘルスチェックとルートのリダイレクトは対象外。
 - Usecase は対応する Controller と同じ名前空間に置き、Controller 名（Controller を除く）＋アクション名＋Usecase にする。例：`Api::App::OpeningQuizController#show` → `Api::App::OpeningQuizShowUsecase`（`app/usecases/api/app/opening_quiz_show_usecase.rb`）。Usecase spec も同じ階層・ファイル名に揃える。
+- microCMS のリソース別 Service は `Microcms::Articles`・`Microcms::Authors`・`Microcms::Media`・`Microcms::WebPush` などに分け、名前空間が表すリソース名をクラス名で繰り返さない（例：`Microcms::Articles::FetchService`）。複数リソースに共通の接続・取得・作成処理は `Microcms` 直下に置き、Service spec も同じ階層に揃える。
 - Usecase は Controller からのみ呼び、Usecase 同士・Job・Batch からは呼ばない。共通処理は Service / Model に置く。
 - Controller は HTTP 入出力・認証・CSRF・セッション・HTTP ステータス・render / redirect、Usecase は処理手順と最終 props / JSON 等のデータ整形を担う。
 - Service は利用する画面ではなく、共通する処理の責務・対象ドメインで名前空間を分ける（例：`Articles::CharacterCounter` は記事表示と集計で共用、`Rss::XmlBuilder` は RSS 生成）。API 専用の Service は対応する API 名前空間、外部サービス連携は連携先の名前空間に置く。複数ドメインで共通する小さな検証処理まで無理に分けない。Service spec も同じ階層・ファイル名に揃える。

@@ -8,7 +8,7 @@ RSpec.describe Articles::BackupToBigqueryBatch do
   let(:table) { instance_double("Google::Cloud::Bigquery::Table") }
   let(:job) { instance_double("Google::Cloud::Bigquery::LoadJob", wait_until_done!: true, failed?: false, job_id: "fixture-job") }
   let(:error_class) { Microcms::FetchContentsService::FetchError }
-  let(:endpoint) { Microcms::FetchArticlesService::ENDPOINT }
+  let(:endpoint) { Microcms::Articles::FetchService::ENDPOINT }
   let(:contents) { [ { id: "first" } ] }
   let(:body) { { contents:, totalCount: 2, limit: 1, offset: 0 }.to_json }
   let(:second_body) { { contents: [ { id: "second" } ], totalCount: 2, limit: 1, offset: 1 }.to_json }

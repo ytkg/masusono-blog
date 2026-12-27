@@ -1,19 +1,18 @@
 require "rails_helper"
 
-RSpec.describe Microcms::FetchArticlesService do
+RSpec.describe Microcms::Authors::FetchService do
   describe ".execute" do
     subject(:result) { described_class.execute }
 
     let(:endpoint) { described_class::ENDPOINT }
-    let(:query) { { "limit" => "100", "offset" => "0", "orders" => "-publishedAt" } }
+    let(:query) { { "limit" => "100", "offset" => "0", "orders" => "publishedAt" } }
     let(:contents) do
       [
         {
-          id: "first",
-          publishedAt: "2025-10-05T00:00:00.000Z",
-          title: "first title",
-          content: "<p>first body</p>",
-          author: { name: "増田太郎" }
+          id: "9wgrey2lh3",
+          name: "増田",
+          title: "友達と行事に全力で参加する人",
+          bio: "プロフィール本文"
         }
       ]
     end

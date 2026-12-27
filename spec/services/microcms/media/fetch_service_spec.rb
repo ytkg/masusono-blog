@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Microcms::FetchMediaService do
+RSpec.describe Microcms::Media::FetchService do
   subject(:result) { described_class.call(query: "cat", page: 2, api_key: "test-key", connection:) }
 
   let(:connection) { instance_double(Faraday::Connection) }

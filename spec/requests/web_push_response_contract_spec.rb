@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Web Push upstream IDs", type: :request do
-  let(:cms_endpoint) { Microcms::WebPushSubscriptionsService::ENDPOINT }
+  let(:cms_endpoint) { Microcms::WebPush::SubscriptionsService::ENDPOINT }
   let(:push_endpoint) { "https://fcm.googleapis.com/id" }
   let(:subscription) { { endpoint: push_endpoint, keys: { p256dh: "key", auth: "auth" } } }
 
