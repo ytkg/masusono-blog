@@ -32,7 +32,7 @@ RSpec.describe FeedsShowUsecase do
       allow(Article).to receive(:all).and_return(articles)
     end
 
-    it do
+    it "RSSのチャンネル情報とエスケープした記事を返す" do
       xml = result[:body]
       expect(result[:content_type]).to eq("application/rss+xml; charset=utf-8")
       expect(xml).to include('<rss version="2.0"')

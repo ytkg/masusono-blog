@@ -12,14 +12,14 @@ RSpec.describe Author do
         .and_return([ { id: author_id, name: "著者" } ])
     end
 
-    it do
+    it "指定IDの著者情報を返す" do
       expect(result).to eq({ id: author_id, name: "著者" })
     end
 
     context "IDが空の場合" do
       let(:author_id) { "" }
 
-      it do
+      it "著者を取得せずnilを返す" do
         expect(result).to be_nil
       end
     end

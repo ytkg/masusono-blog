@@ -31,7 +31,7 @@ RSpec.describe SearchIndexUsecase do
       allow(Article).to receive(:all).and_return(articles)
     end
 
-    it do
+    it "検索対象の記事をページpropsとして整形して返す" do
       expect(result[:props]).to eq(
         {
           articles: [

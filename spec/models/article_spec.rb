@@ -74,14 +74,14 @@ RSpec.describe Article do
         .and_return([ { id: article_id, content: "<p>本文</p>" } ])
     end
 
-    it do
+    it "指定IDの記事を返す" do
       expect(result).to eq({ id: article_id, content: "<p>本文</p>" })
     end
 
     context "IDが空の場合" do
       let(:article_id) { "" }
 
-      it do
+      it "記事を取得せずnilを返す" do
         expect(result).to be_nil
       end
     end
@@ -98,14 +98,14 @@ RSpec.describe Article do
         .and_return([ { id: "article-1", content: "<p>本文</p>" } ])
     end
 
-    it do
+    it "指定著者の記事一覧を返す" do
       expect(result).to eq([ { id: "article-1", content: "<p>本文</p>" } ])
     end
 
     context "著者IDが空の場合" do
       let(:author_id) { "" }
 
-      it do
+      it "空の記事一覧を返す" do
         expect(result).to eq([])
       end
     end

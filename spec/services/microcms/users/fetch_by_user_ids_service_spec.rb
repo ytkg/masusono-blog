@@ -10,6 +10,8 @@ RSpec.describe Microcms::Users::FetchByUserIdsService do
       stub_const("Microcms::TestUsersFetchByUserIdsService", klass)
     end
     let(:endpoint) { service_class::ENDPOINT }
+    let(:user_ids) { [ "carol", "bob" ] }
+    let(:query) { { "limit" => "100", "filters" => "user_id[equals]carol[or]user_id[equals]bob" } }
 
     before do
       stub_microcms_api_key
@@ -17,7 +19,6 @@ RSpec.describe Microcms::Users::FetchByUserIdsService do
 
     context "取得対象がある場合" do
       let(:user_ids) { [ "carol", "bob", "carol", "", nil ] }
-      let(:query) { { "limit" => "100", "filters" => "user_id[equals]carol[or]user_id[equals]bob" } }
 
       before do
         stub_request(:get, endpoint)
@@ -64,9 +65,6 @@ RSpec.describe Microcms::Users::FetchByUserIdsService do
     end
 
     context "同じuser_idのレコードが複数返る場合" do
-      let(:user_ids) { [ "carol", "bob" ] }
-      let(:query) { { "limit" => "100", "filters" => "user_id[equals]carol[or]user_id[equals]bob" } }
-
       before do
         stub_request(:get, endpoint)
           .with(query: query, headers: microcms_request_headers)
@@ -125,17 +123,14 @@ RSpec.describe Microcms::Users::FetchByUserIdsService do
       end
     end
 
-    context "取得失敗時" do
-      let(:user_ids) { [ "carol", "bob" ] }
-      let(:query) { { "limit" => "100", "filters" => "user_id[equals]carol[or]user_id[equals]bob" } }
-
+    context "取得に失敗した場合" do
       before do
         stub_request(:get, endpoint)
           .with(query: query, headers: microcms_request_headers)
           .to_return(status: 503, body: "upstream unavailable", headers: json_response_headers)
       end
 
-      it do
+      it "上流の取得失敗をエラーとして返す" do
         expect { result }.to raise_error(
           Microcms::FetchContentsService::FetchError,
           "microCMS request failed: status=503"
@@ -144,10 +139,6 @@ RSpec.describe Microcms::Users::FetchByUserIdsService do
     end
 
     context "一括取得で一部ユーザーが返らない場合" do
-      let(:user_ids) { [ "carol", "bob" ] }
-      let(:query) { { "limit" => "100", "filters" => "user_id[equals]carol[or]user_id[equals]bob" } }
-      let(:single_query) { { "limit" => "1", "filters" => "user_id[equals]bob" } }
-
       before do
         stub_request(:get, endpoint)
           .with(query: query, headers: microcms_request_headers)
@@ -168,6 +159,7 @@ RSpec.describe Microcms::Users::FetchByUserIdsService do
             headers: json_response_headers
           )
 
+        single_query = { "limit" => "1", "filters" => "user_id[equals]bob" }
         stub_request(:get, endpoint)
           .with(query: single_query, headers: microcms_request_headers)
           .to_return(

@@ -41,7 +41,7 @@ RSpec.describe Numbers::MetricsTrendBuilder do
     context "対象記事がない場合" do
       let(:articles) { [] }
 
-      it do
+      it "記事がなくても総数0の系列と日付ごとの値を返す" do
         expect(result).to include(
           series: [
             { key: :totalArticles, label: "総記事数", unit: "本", finalValue: "0 本" },
@@ -74,7 +74,7 @@ RSpec.describe Numbers::MetricsTrendBuilder do
         ]
       end
 
-      it do
+      it "終了日より後の記事を推移に含めない" do
         expect(result.fetch(:points)).to eq([
           { date: "2025-10-05", label: "2025/10/05", totalArticles: 1, totalChars: 3, actualValues: { totalArticles: 1, totalChars: 3 } },
           { date: "2025-10-06", label: "2025/10/06", totalArticles: 1, totalChars: 3, actualValues: { totalArticles: 1, totalChars: 3 } },

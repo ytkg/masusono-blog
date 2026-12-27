@@ -18,7 +18,7 @@ RSpec.describe Microcms::Articles::FetchService do
       expect(result).to eq(contents:, total_count:)
     end
 
-    context "upstreamのページ情報が不正" do
+    context "上流のページ情報が不正な場合" do
       let(:response_limit) { 0 }
 
       it "成功として扱わず取得エラーにする" do

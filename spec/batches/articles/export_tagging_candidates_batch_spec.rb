@@ -62,7 +62,7 @@ RSpec.describe Articles::ExportTaggingCandidatesBatch do
       allow(bigquery).to receive(:query).and_return(rows)
     end
 
-    it do
+    it "既存タグの頻度とタグ付け候補を返す" do
       expect(result.existing_tags).to eq([
         { tag: "本", count: 2 },
         { tag: "生活", count: 2 },
@@ -156,7 +156,7 @@ RSpec.describe Articles::ExportTaggingCandidatesBatch do
     context "limit が 0 の場合" do
       let(:limit) { "0" }
 
-      it do
+      it "件数制限をせず候補を返す" do
         expect(result.candidate_articles.map { |article| article[:id] }).to eq([ "article-2", "article-3", "article-4" ])
       end
     end
@@ -170,7 +170,7 @@ RSpec.describe Articles::ExportTaggingCandidatesBatch do
         )
       end
 
-      it do
+      it "不正なプロジェクトIDを設定エラーとして拒否する" do
         expect { result }.to raise_error(described_class::ConfigurationError, "BIGQUERY_PROJECT_ID contains invalid characters")
       end
     end
@@ -190,7 +190,7 @@ RSpec.describe Articles::ExportTaggingCandidatesBatch do
         allow(File).to receive(:exist?).with(%r{/\.config/gcloud/application_default_credentials\.json\z}).and_return(false)
       end
 
-      it do
+      it "認証情報の設定手順を含む設定エラーを返す" do
         expect { result }.to raise_error(
           described_class::ConfigurationError,
           /gcloud auth application-default login/
@@ -204,7 +204,7 @@ RSpec.describe Articles::ExportTaggingCandidatesBatch do
     [ "project", "blog;DROP", "BIGQUERY_DATASET_ID contains invalid characters" ]
   ].each do |project_id, dataset_id, message|
     it "#{message}ならクエリを送らない" do
-      client = double(query: [])
+      client = instance_double("Google::Cloud::Bigquery::Project", query: [])
       expect { described_class.call(project_id:, dataset_id:, bigquery: client) }
         .to raise_error(described_class::ConfigurationError, message)
       expect(client).not_to have_received(:query)
@@ -214,7 +214,7 @@ RSpec.describe Articles::ExportTaggingCandidatesBatch do
   [ nil, "", "invalid", "-1" ].each do |limit|
     it "limit #{limit.inspect}は既定の10件へ戻す" do
       rows = 12.times.map { |index| { "id" => index.to_s, "tags" => nil } }
-      client = double(query: rows)
+      client = instance_double("Google::Cloud::Bigquery::Project", query: rows)
       result = described_class.call(project_id: "project", dataset_id: "blog", bigquery: client, limit:)
       expect(result.candidate_articles.pluck(:id)).to eq((0...10).map(&:to_s))
     end

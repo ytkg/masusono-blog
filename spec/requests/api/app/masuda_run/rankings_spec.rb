@@ -24,7 +24,7 @@ RSpec.describe "Api::App::MasudaRun::Rankings", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq("application/json")
       expect(response.headers["Cache-Control"]).to eq("no-store")
-      payload = JSON.parse(response.body)
+      payload = response.parsed_body
       expect(payload).to eq(
         [
           {
@@ -61,7 +61,7 @@ RSpec.describe "Api::App::MasudaRun::Rankings", type: :request do
       expect(response).to have_http_status(:created)
       expect(response.media_type).to eq("application/json")
       expect(response.headers["Cache-Control"]).to eq("no-store")
-      expect(JSON.parse(response.body)).to eq(
+      expect(response.parsed_body).to eq(
         {
           "id" => "new-ranking-id",
           "userId" => "cookie-user",
@@ -79,7 +79,7 @@ RSpec.describe "Api::App::MasudaRun::Rankings", type: :request do
 
       expect(response).to have_http_status(:created)
       expect(response.headers["Cache-Control"]).to eq("no-store")
-      expect(JSON.parse(response.body)).to eq("id" => "new-ranking-id", "userId" => "cookie-user", "score" => 1234)
+      expect(response.parsed_body).to eq("id" => "new-ranking-id", "userId" => "cookie-user", "score" => 1234)
       expect(a_request(:post, Ads::PointsGrantService::ENDPOINT)
         .with(body: { userId: "cookie-user", amount: 1234 }.to_json)).to have_been_made.once
     end
@@ -137,7 +137,7 @@ RSpec.describe "Api::App::MasudaRun::Rankings", type: :request do
       expect(response.headers["ETag"]).to be_nil
       request_id = response.headers["X-Request-Id"]
       expect(request_id).to be_present
-      expect(JSON.parse(response.body)).to eq(
+      expect(response.parsed_body).to eq(
         {
           "error" => {
             "code" => "invalid_request",

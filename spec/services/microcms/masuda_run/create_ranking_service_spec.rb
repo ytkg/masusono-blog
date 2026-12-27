@@ -17,7 +17,7 @@ RSpec.describe Microcms::MasudaRun::CreateRankingService do
       stub_microcms_api_key
     end
 
-    context "登録成功時" do
+    context "登録に成功した場合" do
       before do
         stub_request(:post, endpoint)
           .with(
@@ -31,18 +31,18 @@ RSpec.describe Microcms::MasudaRun::CreateRankingService do
           )
       end
 
-      it do
+      it "登録したランキングIDを返す" do
         expect(result).to eq({ id: "new-ranking-id" })
       end
     end
 
-    context "登録失敗時" do
+    context "登録に失敗した場合" do
       before do
         stub_request(:post, endpoint)
           .to_return(status: 503, body: "upstream unavailable", headers: json_response_headers)
       end
 
-      it do
+      it "上流の登録失敗を取得エラーとして返す" do
         expect { result }.to raise_error(
           Microcms::FetchContentsService::FetchError,
           "microCMS request failed: status=503"

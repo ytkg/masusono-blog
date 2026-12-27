@@ -31,7 +31,7 @@ RSpec.describe Microcms::Media::UploadService do
   end
 
   it "画像をmultipart/form-dataでメディアAPIへ送信する" do
-    connection = Connection.new(double(success?: true, body: { id: "new-image", url: "https://example.com/photo.png" }.to_json))
+    connection = Connection.new(instance_double(Faraday::Response, success?: true, body: { id: "new-image", url: "https://example.com/photo.png" }.to_json))
 
     result = described_class.call(file: uploaded_image, api_key: "test-key", connection:)
 
@@ -60,13 +60,13 @@ RSpec.describe Microcms::Media::UploadService do
   end
 
   it "microCMSのエラーをUploadErrorとして扱う" do
-    connection = Connection.new(double(success?: false, body: ""))
+    connection = Connection.new(instance_double(Faraday::Response, success?: false, body: ""))
 
     expect { described_class.call(file: uploaded_image, api_key: "test-key", connection:) }
       .to raise_error(Microcms::Media::UploadService::UploadError)
   end
   it "不正なJSON応答を原因を保持したUploadErrorに変換する" do
-    connection = Connection.new(double(success?: true, body: "invalid json"))
+    connection = Connection.new(instance_double(Faraday::Response, success?: true, body: "invalid json"))
 
     expect { described_class.call(file: uploaded_image, api_key: "test-key", connection:) }
       .to raise_error(described_class::UploadError, "microCMS media upload failed") { |error|
@@ -95,7 +95,7 @@ RSpec.describe Microcms::Media::UploadService do
   it "ファイル名の改行・引用符・バックスラッシュでmultipartヘッダーを追加させない" do
     file = uploaded_image
     allow(file).to receive(:original_filename).and_return("photo\"\r\nX-Forged: yes\\.png")
-    connection = Connection.new(double(success?: true, body: '{}'))
+    connection = Connection.new(instance_double(Faraday::Response, success?: true, body: '{}'))
 
     described_class.call(file:, api_key: "test-key", connection:)
 

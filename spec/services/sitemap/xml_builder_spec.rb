@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Sitemap::XmlBuilder do
   describe ".call" do
-    subject(:xml) { described_class.call(entries) }
+    subject(:result) { described_class.call(entries) }
 
     let(:entries) do
       [
@@ -22,11 +22,11 @@ RSpec.describe Sitemap::XmlBuilder do
     end
 
     it "XMLを生成し、妥当な日付のみlastmodを含める" do
-      expect(xml).to include('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
-      expect(xml).to include("<loc>https://masusono.com/articles/hello-world</loc>")
-      expect(xml).to include("<lastmod>2025-10-05T03:34:56Z</lastmod>")
+      expect(result).to include('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+      expect(result).to include("<loc>https://masusono.com/articles/hello-world</loc>")
+      expect(result).to include("<lastmod>2025-10-05T03:34:56Z</lastmod>")
 
-      broken_date_block = xml[/<loc>https:\/\/masusono.com\/articles\/broken-date<\/loc>.*?<\/url>/m]
+      broken_date_block = result[/<loc>https:\/\/masusono.com\/articles\/broken-date<\/loc>.*?<\/url>/m]
       expect(broken_date_block).not_to be_nil
       expect(broken_date_block).not_to include("<lastmod>")
     end

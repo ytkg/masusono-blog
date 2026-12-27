@@ -5,7 +5,7 @@ RSpec.describe Admin::AuthClient do
   subject(:client) { described_class.new(connection:) }
 
   it "ログインで返されたトークンだけを取り出す" do
-    allow(connection).to receive(:post).and_return(double(status: 200, body: '{"accessToken":"access","refreshToken":"refresh","expiresIn":900}'))
+    allow(connection).to receive(:post).and_return(instance_double(Faraday::Response, status: 200, body: '{"accessToken":"access","refreshToken":"refresh","expiresIn":900}'))
 
     expect(client.login(username: "owner", password: "correct")).to eq(
       "access_token" => "access", "refresh_token" => "refresh"
@@ -13,12 +13,12 @@ RSpec.describe Admin::AuthClient do
   end
 
   it "無効な認証情報を拒否する" do
-    allow(connection).to receive(:post).and_return(double(status: 401))
+    allow(connection).to receive(:post).and_return(instance_double(Faraday::Response, status: 401))
 
     expect(client.login(username: "owner", password: "wrong")).to be_nil
   end
 
-  context "HTTPで認証サービスに接続するとき" do
+  context "HTTPで認証サービスに接続する場合" do
     subject(:client) { described_class.new }
 
     describe "トークンの更新" do
@@ -91,7 +91,7 @@ RSpec.describe Admin::AuthClient do
 
       [ "null", "[]", "true", "123", '"token"' ].each do |body|
         context "HTTP200の本文が#{body}の場合" do
-          before { allow(connection).to receive(:post).and_return(double(status: 200, body:)) }
+          before { allow(connection).to receive(:post).and_return(instance_double(Faraday::Response, status: 200, body:)) }
 
           it "JSONオブジェクト以外を不正な認証応答として拒否する" do
             expect { result }.to raise_error(described_class::Error, "Invalid authentication response")

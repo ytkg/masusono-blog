@@ -43,7 +43,7 @@ RSpec.describe AuthorsShowUsecase do
       let(:author_id) { "missing" }
       let(:author) { nil }
 
-      it do
+      it "存在しない著者に空の著者ページpropsを返す" do
         expect(result).to eq(
           {
             props: {

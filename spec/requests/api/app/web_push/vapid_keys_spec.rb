@@ -11,7 +11,7 @@ RSpec.describe "Api::App::WebPush::VapidKeys", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.headers["Cache-Control"]).to eq("no-store")
-      expect(JSON.parse(response.body)).to eq({ "publicKey" => "public-vapid-key" })
+      expect(response.parsed_body).to eq({ "publicKey" => "public-vapid-key" })
     end
   end
 end

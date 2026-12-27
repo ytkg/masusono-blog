@@ -17,7 +17,7 @@ RSpec.describe Microcms::Articles::UpdateTagsService do
       stub_microcms_api_key
     end
 
-    context "更新成功時" do
+    context "更新に成功した場合" do
       before do
         stub_request(:patch, endpoint)
           .with(
@@ -27,18 +27,18 @@ RSpec.describe Microcms::Articles::UpdateTagsService do
           .to_return(status: 200, body: { id: article_id }.to_json, headers: json_response_headers)
       end
 
-      it do
+      it "更新した記事IDとタグを返す" do
         expect(result).to eq({ id: article_id, tags: tags })
       end
     end
 
-    context "更新失敗時" do
+    context "更新に失敗した場合" do
       before do
         stub_request(:patch, endpoint)
           .to_return(status: 503, body: "upstream unavailable", headers: json_response_headers)
       end
 
-      it do
+      it "上流の更新失敗を取得エラーとして返す" do
         expect { result }.to raise_error(
           Microcms::FetchContentsService::FetchError,
           "microCMS request failed: status=503"

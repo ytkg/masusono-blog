@@ -48,10 +48,12 @@ Rails・ブラウザとリソースを共有するため、CPU数だけで並列
 
 - Request spec は対応する Controller と同じ名前空間・リソース名に置く（例：`Api::App::OpeningQuizController` → `spec/requests/api/app/opening_quiz_spec.rb`）。リソース内の特定の契約はファイル名に補足を付けてよい。複数 Controller を横断する共通契約は `spec/requests/contracts/`、認証から保護された操作までを検証する管理機能の横断シナリオは `spec/requests/admin/management_spec.rb` にまとめる。
 - 外部 HTTP は既存の `Microcms::*` Service を再利用し、テストでは WebMock でネットワークを無効化する。実ネットワークに依存するテストを追加しない。
-- Usecase spec は原則 `subject(:result) { described_class.call }` を使う。
-- 共通 mock / stub は外側の `before` に置き、`context` では差分だけを `let` 等で上書きする。
-- 戻り値・例外の検証と同じ振る舞いに対する冗長な interaction expectation を追加しない。
-- `before` 内だけで使う値はローカル変数にし、上書きするテストデータだけを `let` にする。
+- `it` は日本語で、期待する振る舞いを具体的に書く（例：「存在しない記事に404を返す」）。匿名の `it` は使わず、`context` は「〜の場合」で条件を表す。
+- Unit / Service / Usecase spec は対象メソッドを `describe ".call"`（インスタンスメソッドは `"#method"`）で表し、1つの処理の結果を検証するときは原則 `subject(:result) { described_class.call(...) }` を使う。複数メソッドを持つオブジェクトや複数回の呼び出しの検証では、意味のある subject 名や明示した呼び出しを使う。
+- Request spec では、原則 example 内で `get` / `post` 等を実行する。ログインなど複数ステップの共通処理はヘルパーにしてよい。Rails のレスポンスは `response.parsed_body` と `have_http_status` を使う（生の Rack レスポンスなどにはその型の API を使う）。
+- 共通 mock / stub は外側の `before` に置き、`context` では差分だけを `let` 等で上書きする。複数 example / context で共有・上書きする値は `let`、1つの example や `before` 内だけで使う値はローカル変数にする。
+- 型が分かっているダブルは `instance_double` / `class_double` を用いる。戻り値・例外や観測できる結果を優先し、外部保存・通知など仕様上意味のある副作用は `have_received` 等で検証する。同じ振る舞いに対する冗長な interaction expectation を追加せず、`ordered` は処理順序自体が契約の場合に限る。
+- 1 example では1つの振る舞いを検証する。関連する複数の `expect` はまとめてよい。数値だけを上げるための無意味なカバレッジ用テストは追加しない。
 
 ## 公開ページを追加・移動するとき
 

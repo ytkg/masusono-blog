@@ -15,7 +15,7 @@ RSpec.describe "Api::App::WebPush::Subscriptions", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.headers["Cache-Control"]).to eq("no-store")
-      expect(JSON.parse(response.body)).to eq("subscribed" => true)
+      expect(response.parsed_body).to eq("subscribed" => true)
     end
 
     context "配信対象に登録されていない場合" do
@@ -25,7 +25,7 @@ RSpec.describe "Api::App::WebPush::Subscriptions", type: :request do
         get "/api/app/web_push/subscription.json", params: { endpoint: }
 
         expect(response).to have_http_status(:ok)
-        expect(JSON.parse(response.body)).to eq("subscribed" => false)
+        expect(response.parsed_body).to eq("subscribed" => false)
       end
     end
 
@@ -33,7 +33,7 @@ RSpec.describe "Api::App::WebPush::Subscriptions", type: :request do
       get "/api/app/web_push/subscription.json"
 
       expect(response).to have_http_status(:bad_request)
-      expect(JSON.parse(response.body).dig("error", "code")).to eq("invalid_request")
+      expect(response.parsed_body.dig("error", "code")).to eq("invalid_request")
     end
 
     it "upstreamの失敗を未購読として扱わない" do
@@ -44,7 +44,7 @@ RSpec.describe "Api::App::WebPush::Subscriptions", type: :request do
 
       expect(response).to have_http_status(:bad_gateway)
       expect(response.headers["Cache-Control"]).to eq("no-store")
-      expect(JSON.parse(response.body).dig("error", "code")).to eq("upstream_server_error")
+      expect(response.parsed_body.dig("error", "code")).to eq("upstream_server_error")
     end
   end
 
@@ -65,7 +65,7 @@ RSpec.describe "Api::App::WebPush::Subscriptions", type: :request do
       expect(Api::App::WebPush::SubscriptionsCreateUsecase).to have_received(:call).with(subscription: kind_of(ActionController::Parameters))
       expect(response).to have_http_status(:created)
       expect(response.headers["Cache-Control"]).to eq("no-store")
-      expect(JSON.parse(response.body)).to eq({ "id" => "subscription-id" })
+      expect(response.parsed_body).to eq({ "id" => "subscription-id" })
     end
   end
 

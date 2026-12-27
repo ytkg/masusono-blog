@@ -19,7 +19,7 @@ RSpec.describe Articles::PayloadBuilder do
       }
     end
 
-    it do
+    it "公開記事の本文と著者情報と読了目安を整形して返す" do
       expect(result).to eq(
         {
           id: "article-1",
@@ -47,7 +47,7 @@ RSpec.describe Articles::PayloadBuilder do
     context "本文と著者情報がない場合" do
       let(:article) { { id: "article-2", title: "下書き", content: nil, author: nil } }
 
-      it do
+      it "本文と著者情報がない記事の文字数と読了目安を0にする" do
         expect(result).to include(
           characterCount: 0,
           readingTimeMinutes: 0,

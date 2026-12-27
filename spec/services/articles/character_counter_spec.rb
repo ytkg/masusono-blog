@@ -14,7 +14,7 @@ RSpec.describe Articles::CharacterCounter do
       HTML
     end
 
-    it do
+    it "HTMLを除去し可視本文の文字数を返す" do
       expect(result).to eq(7)
     end
 
@@ -40,7 +40,7 @@ RSpec.describe Articles::CharacterCounter do
     context "空白と不可視文字だけの場合" do
       let(:html) { "<p> \t\n&nbsp;\u200b\u200c\u200d\ufeff</p>" }
 
-      it do
+      it "可視文字数0を返す" do
         expect(result).to eq(0)
       end
     end
@@ -48,7 +48,7 @@ RSpec.describe Articles::CharacterCounter do
     context "文字の間に不可視文字がある場合" do
       let(:html) { "<p>a\u200db\u200cc\u200b</p>" }
 
-      it do
+      it "不可視文字を除いた文字数を返す" do
         expect(result).to eq(3)
       end
     end

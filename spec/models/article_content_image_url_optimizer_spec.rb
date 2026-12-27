@@ -11,7 +11,7 @@ RSpec.describe ArticleContentImageUrlOptimizer do
         HTML
       end
 
-      it do
+      it "microCMS画像に最適化URLとレスポンシブ属性を設定する" do
         image = Nokogiri::HTML5.fragment(result).at_css("img")
 
         expect(image["src"]).to eq("https://images.microcms-assets.io/assets/photo.jpg?fm=webp&fit=max&w=800&h=800")
@@ -27,7 +27,7 @@ RSpec.describe ArticleContentImageUrlOptimizer do
     context "microCMS以外の画像の場合" do
       let(:content) { '<img src="https://example.com/photo.jpg" alt="写真">' }
 
-      it do
+      it "画像を変更せず本文を返す" do
         expect(result).to eq(content)
       end
     end
@@ -48,7 +48,7 @@ RSpec.describe ArticleContentImageUrlOptimizer do
     context "HTML文字列ではない場合" do
       let(:content) { { html: "本文" } }
 
-      it do
+      it "入力されたオブジェクトをそのまま返す" do
         expect(result).to equal(content)
       end
     end

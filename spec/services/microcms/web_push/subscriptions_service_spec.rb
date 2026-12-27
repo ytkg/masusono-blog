@@ -26,7 +26,7 @@ RSpec.describe Microcms::WebPush::SubscriptionsService do
       expect(result).to eq(id: "new-subscription")
     end
 
-    context "登録済みのとき" do
+    context "登録済みの場合" do
       let(:contents) { [ { id: "existing-subscription" } ] }
 
       it "既存の購読の鍵を更新する" do

@@ -146,7 +146,7 @@ RSpec.describe Numbers::MetricsQuery do
     end
 
     describe "推移" do
-      it do
+      it "総記事数と総文字数の系列ラベルと最終値を返す" do
         expect(trend[:title]).to eq("推移")
         expect(trend[:series]).to eq([
           { key: :totalArticles, label: "総記事数", unit: "本", finalValue: "4 本" },
@@ -154,7 +154,7 @@ RSpec.describe Numbers::MetricsQuery do
         ])
       end
 
-      it do
+      it "各日付の推移と実測累計を返す" do
         expect(trend[:points]).to eq([
           { date: "2025-10-05", label: "2025/10/05", totalArticles: 1, totalChars: 3, actualValues: { totalArticles: 1, totalChars: 3 } },
           { date: "2025-10-06", label: "2025/10/06", totalArticles: 1.5, totalChars: 4, actualValues: { totalArticles: 2, totalChars: 5 } },

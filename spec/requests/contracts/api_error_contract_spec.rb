@@ -8,7 +8,7 @@ RSpec.describe "API error contract", type: :request do
     expect(response.headers["ETag"]).to be_nil
     request_id = response.headers["X-Request-Id"]
     expect(request_id).to be_present
-    expect(JSON.parse(response.body)).to eq(
+    expect(response.parsed_body).to eq(
       {
         "error" => {
           "code" => code,
