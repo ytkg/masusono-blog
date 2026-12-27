@@ -4,7 +4,7 @@ class AuthorsController < ApplicationController
   end
 
   def show
-    result = AuthorShowUsecase.call(author_id: params[:author_id])
+    result = AuthorsShowUsecase.call(author_id: params[:author_id])
 
     return render_inertia_not_found if result.fetch(:props).fetch(:author).nil?
 

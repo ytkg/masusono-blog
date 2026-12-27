@@ -63,7 +63,7 @@ Tag Assistant を使う場合は DebugView も利用できる。開発環境か�
 一般閲覧でプロフィール登録APIは呼ばない。Cookie保存不可・不正ID・判定API失敗時は
 計測を停止して通常閲覧を継続する。Cookie削除後は新しいUUIDを使用する。
 
-除外一覧はサーバーの `Analytics::ConfigurationUsecase::EXCLUDED_BROWSER_IDS` に固定リストとして保持する。
+除外一覧はサーバーの `Api::App::AnalyticsShowUsecase::EXCLUDED_BROWSER_IDS` に固定リストとして保持する。
 `GA4_EXCLUDED_BROWSER_IDS` 環境変数は除外判定に使用しない。
 クライアントへは現在のCookieについて計測可否だけを返し、一覧はHTML・JS・API・URLへ出さない。
 初回送信・ページビュー送信前、Inertia遷移と戻る/進む時に判定する。

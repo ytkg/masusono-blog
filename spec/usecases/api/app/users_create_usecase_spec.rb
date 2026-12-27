@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Api::App::Users::CreateUsecase do
+RSpec.describe Api::App::UsersCreateUsecase do
   subject(:result) { described_class.call(name: name, user_id: user_id) }
 
   let(:name) { "表示名太郎" }

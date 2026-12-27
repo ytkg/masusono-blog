@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Api::App::Users::ShowUsecase do
+RSpec.describe Api::App::UsersShowUsecase do
   subject(:result) { described_class.call(user_id: user_id) }
 
   let(:user_id) { "cookie-user" }

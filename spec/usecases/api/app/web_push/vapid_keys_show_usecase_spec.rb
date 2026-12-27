@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Api::App::WebPush::VapidPublicKeyUsecase do
+RSpec.describe Api::App::WebPush::VapidKeysShowUsecase do
   subject(:result) { described_class.call }
 
   [ nil, " " ].each do |key|

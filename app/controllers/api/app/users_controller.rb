@@ -4,12 +4,12 @@ module Api
       rescue_from ArgumentError, with: :render_invalid_request
 
       def show
-        result = ::Api::App::Users::ShowUsecase.call(user_id: params[:user_id])
+        result = UsersShowUsecase.call(user_id: params[:user_id])
         render_json_result(result)
       end
 
       def create
-        result = ::Api::App::Users::CreateUsecase.call(
+        result = UsersCreateUsecase.call(
           name: params[:name],
           user_id: params[:userId]
         )

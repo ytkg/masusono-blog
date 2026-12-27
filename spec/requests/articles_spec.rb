@@ -6,7 +6,7 @@ RSpec.describe "WebArticles", type: :request do
   describe "GET /articles/:article_id" do
     context "記事が存在する場合" do
       before do
-        allow(ArticleShowUsecase).to receive(:call).with(article_id: "article-1").and_return(
+        allow(ArticlesShowUsecase).to receive(:call).with(article_id: "article-1").and_return(
           {
             props: {
               article: {
@@ -33,7 +33,7 @@ RSpec.describe "WebArticles", type: :request do
 
     context "記事が存在しない場合" do
       before do
-        allow(ArticleShowUsecase).to receive(:call).with(article_id: "missing").and_return(
+        allow(ArticlesShowUsecase).to receive(:call).with(article_id: "missing").and_return(
           {
             props: {
               article: nil

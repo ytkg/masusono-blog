@@ -73,7 +73,7 @@ RSpec.describe "Analytics configuration", type: :request do
         get "/api/app/analytics.json", headers: { "Cookie" => "user_id=#{browser_id}" }
         expect(response.parsed_body).to eq("allowed" => false)
         get "/about"
-        expect(response.body).not_to include(*Analytics::ConfigurationUsecase::EXCLUDED_BROWSER_IDS)
+        expect(response.body).not_to include(*Api::App::AnalyticsShowUsecase::EXCLUDED_BROWSER_IDS)
       end
     end
 

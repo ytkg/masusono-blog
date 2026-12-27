@@ -130,7 +130,7 @@ RSpec.describe "WebHome", type: :request do
 
   describe "GET /authors/:author_id" do
     before do
-      allow(AuthorShowUsecase).to receive(:call).with(author_id: "9wgrey2lh3").and_return(
+      allow(AuthorsShowUsecase).to receive(:call).with(author_id: "9wgrey2lh3").and_return(
         {
           props: {
             author: {

@@ -4,7 +4,7 @@ class ArticlesController < ApplicationController
   end
 
   def show
-    result = ArticleShowUsecase.call(article_id: params[:article_id])
+    result = ArticlesShowUsecase.call(article_id: params[:article_id])
 
     return render_inertia_not_found if result.fetch(:props).fetch(:article).nil?
 
