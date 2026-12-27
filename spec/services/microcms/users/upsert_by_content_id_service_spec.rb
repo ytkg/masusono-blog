@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Microcms::Users::UpsertByContentIdService do
-  describe ".execute" do
-    subject(:result) { service_class.execute(content_id:, user_id:, name:) }
+  describe ".call" do
+    subject(:result) { service_class.call(content_id:, user_id:, name:) }
 
     let(:service_class) do
       klass = Class.new(described_class)

@@ -1,6 +1,6 @@
 class Article
   def self.all
-    normalize(Microcms::FetchArticlesService.execute)
+    normalize(Microcms::FetchArticlesService.call)
   end
 
   def self.page(limit:, offset:)
@@ -11,13 +11,13 @@ class Article
   def self.find(id)
     return nil if id.nil? || id.empty?
 
-    normalize(Microcms::FetchArticlesService.execute(ids: id)).first
+    normalize(Microcms::FetchArticlesService.call(ids: id)).first
   end
 
   def self.find_many(ids)
     return [] if ids.empty?
 
-    normalize(Microcms::FetchArticlesService.execute(ids: ids.join(",")))
+    normalize(Microcms::FetchArticlesService.call(ids: ids.join(",")))
   end
 
   def self.for_author(author_id)
@@ -29,7 +29,7 @@ class Article
   def self.fetch_by_filter(filters)
     return [] if filters.nil? || filters.empty?
 
-    normalize(Microcms::FetchArticlesService.execute(filters:))
+    normalize(Microcms::FetchArticlesService.call(filters:))
   end
 
   def self.normalize(articles)

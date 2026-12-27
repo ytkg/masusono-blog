@@ -18,7 +18,7 @@ RSpec.describe Articles::ApplyTagUpdatesBatch do
     end
 
     before do
-      allow(update_service).to receive(:execute) do |article_id:, tags:|
+      allow(update_service).to receive(:call) do |article_id:, tags:|
         { id: article_id, tags: tags }
       end
     end
@@ -29,8 +29,8 @@ RSpec.describe Articles::ApplyTagUpdatesBatch do
         { id: "flrqcz-944", tags: "本,街,思い出" },
         { id: "phuwqibnx7", tags: "街,喫茶店,写真" }
       ])
-      expect(update_service).to have_received(:execute).with(article_id: "flrqcz-944", tags: "本,街,思い出")
-      expect(update_service).to have_received(:execute).with(article_id: "phuwqibnx7", tags: "街,喫茶店,写真")
+      expect(update_service).to have_received(:call).with(article_id: "flrqcz-944", tags: "本,街,思い出")
+      expect(update_service).to have_received(:call).with(article_id: "phuwqibnx7", tags: "街,喫茶店,写真")
     end
 
     context "tag_updates キーを持つ object の場合" do
@@ -62,7 +62,7 @@ RSpec.describe Articles::ApplyTagUpdatesBatch do
         expect(result.updated_articles).to eq([
           { id: "flrqcz-944", tags: "本,街,思い出" }
         ])
-        expect(update_service).to have_received(:execute).with(article_id: "flrqcz-944", tags: "本,街,思い出")
+        expect(update_service).to have_received(:call).with(article_id: "flrqcz-944", tags: "本,街,思い出")
       end
     end
 
@@ -100,10 +100,10 @@ RSpec.describe Articles::ApplyTagUpdatesBatch do
     [ '[{"id":" ","tags":"本"}]', "tag update id is required" ]
   ].each do |updates_json, message|
     it "#{updates_json}は更新前に拒否する" do
-      service = class_double(Microcms::Articles::UpdateTagsService, execute: nil)
+      service = class_double(Microcms::Articles::UpdateTagsService, call: nil)
       expect { described_class.call(updates_json:, update_service: service) }
         .to raise_error(described_class::ConfigurationError, message)
-      expect(service).not_to have_received(:execute)
+      expect(service).not_to have_received(:call)
     end
   end
 end

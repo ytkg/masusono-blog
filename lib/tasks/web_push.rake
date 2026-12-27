@@ -19,7 +19,7 @@ namespace :web_push do
 
     sent_count = 0
     removed_count = 0
-    Microcms::WebPushSubscriptionsService.execute.each do |subscription|
+    Microcms::WebPushSubscriptionsService.call.each do |subscription|
       begin
         WebPush::SendNotificationService.call(subscription:, title:, body:, url:)
         sent_count += 1

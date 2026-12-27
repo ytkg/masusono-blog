@@ -6,7 +6,7 @@ RSpec.describe "Api::App::WebPush", type: :request do
     let(:subscriptions) { [ { endpoint: } ] }
 
     before do
-      allow(Microcms::WebPushSubscriptionsService).to receive(:execute)
+      allow(Microcms::WebPushSubscriptionsService).to receive(:call)
         .with(filters: "endpoint[equals]#{endpoint}").and_return(subscriptions)
     end
 
@@ -37,7 +37,7 @@ RSpec.describe "Api::App::WebPush", type: :request do
     end
 
     it "upstreamの失敗を未購読として扱わない" do
-      allow(Microcms::WebPushSubscriptionsService).to receive(:execute)
+      allow(Microcms::WebPushSubscriptionsService).to receive(:call)
         .and_raise(Microcms::FetchContentsService::FetchError.new(status: 503, body: "unavailable"))
 
       get "/api/app/web_push/subscription.json", params: { endpoint: }

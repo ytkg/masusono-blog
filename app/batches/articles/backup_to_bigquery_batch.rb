@@ -33,7 +33,7 @@ module Articles
       validate_configuration!
 
       bigquery_client
-      articles = article_fetcher.execute(require_complete: true)
+      articles = article_fetcher.call(require_complete: true)
       ids = articles.map { |article| value(article, :id) }
       unless ids.all? { |id| id.is_a?(String) && !id.strip.empty? } && ids.uniq.size == ids.size
         raise LoadError, "Article IDs must be present and unique"

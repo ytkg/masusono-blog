@@ -3,15 +3,15 @@ module Microcms
     class FetchRankingsService < FetchContentsService
       ENDPOINT = "https://masusono.microcms.io/api/v1/masudarunkings".freeze
 
-      def self.execute(api_key: nil, faraday: nil, response: nil, limit: nil)
-        new(api_key: api_key, faraday: faraday).execute(response: response, limit: limit)
+      def self.call(api_key: nil, faraday: nil, response: nil, limit: nil)
+        new(api_key: api_key, faraday: faraday).call(response: response, limit: limit)
       end
 
       def self.fetch_total_count(api_key: nil, faraday: nil, response: nil)
         new(api_key: api_key, faraday: faraday).fetch_total_count(response: response)
       end
 
-      def execute(response: nil, limit: nil)
+      def call(response: nil, limit: nil)
         normalized_limit = Integer(limit, exception: false)
         return super(response: response) unless normalized_limit&.positive?
 

@@ -4,7 +4,7 @@ RSpec.describe Users::PreviewContentIdMigrationBatch do
   let(:user_fetcher) { class_double(Microcms::Users::FetchAllService) }
 
   before do
-    allow(user_fetcher).to receive(:execute).and_return(records)
+    allow(user_fetcher).to receive(:call).and_return(records)
   end
 
   context "有効な重複レコードがある場合" do

@@ -11,7 +11,7 @@ module Users
     end
 
     def call
-      valid_records, skipped_records = user_fetcher.execute.partition { |record| valid?(record) }
+      valid_records, skipped_records = user_fetcher.call.partition { |record| valid?(record) }
       migrations = valid_records.group_by { |record| identity(record) }.map do |user_id, records|
         selected = records.max_by { |record| value(record, :updatedAt).to_s }
         {

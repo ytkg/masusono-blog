@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Microcms::Users::FetchByUserIdService do
-  describe ".execute" do
-    subject(:result) { service_class.execute(user_id: user_id) }
+  describe ".call" do
+    subject(:result) { service_class.call(user_id: user_id) }
 
     let(:service_class) do
       klass = Class.new(described_class)

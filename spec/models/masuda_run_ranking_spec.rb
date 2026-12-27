@@ -5,7 +5,7 @@ RSpec.describe MasudaRunRanking do
     subject(:result) { described_class.all(limit: 10) }
 
     before do
-      allow(Microcms::MasudaRun::FetchRankingsService).to receive(:execute).with(limit: 10).and_return([ { score: 123 } ])
+      allow(Microcms::MasudaRun::FetchRankingsService).to receive(:call).with(limit: 10).and_return([ { score: 123 } ])
     end
 
     it do

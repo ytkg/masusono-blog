@@ -7,7 +7,7 @@ RSpec.describe Author do
     let(:author_id) { "author-1" }
 
     before do
-      allow(Microcms::FetchAuthorsService).to receive(:execute)
+      allow(Microcms::FetchAuthorsService).to receive(:call)
         .with(ids: "author-1")
         .and_return([ { id: author_id, name: "著者" } ])
     end

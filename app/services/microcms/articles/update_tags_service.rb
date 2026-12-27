@@ -6,8 +6,8 @@ module Microcms
     class UpdateTagsService
       ENDPOINT = "https://masusono.microcms.io/api/v1/articles".freeze
 
-      def self.execute(article_id:, tags:, api_key: nil, faraday: nil)
-        new(api_key:, faraday:).execute(article_id:, tags:)
+      def self.call(article_id:, tags:, api_key: nil, faraday: nil)
+        new(api_key:, faraday:).call(article_id:, tags:)
       end
 
       def initialize(api_key: nil, faraday: nil)
@@ -17,7 +17,7 @@ module Microcms
         @faraday = faraday || Microcms::ConnectionFactory.build
       end
 
-      def execute(article_id:, tags:)
+      def call(article_id:, tags:)
         response = faraday.patch("#{self.class::ENDPOINT}/#{article_id}") do |req|
           req.headers["X-MICROCMS-API-KEY"] = api_key
           req.headers["Content-Type"] = "application/json"

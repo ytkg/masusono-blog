@@ -6,8 +6,8 @@ module Microcms
     class UpsertByContentIdService
       ENDPOINT = "https://masusono.microcms.io/api/v1/users".freeze
 
-      def self.execute(content_id:, user_id:, name:, api_key: nil, faraday: nil)
-        new(api_key:, faraday:).execute(content_id:, user_id:, name:)
+      def self.call(content_id:, user_id:, name:, api_key: nil, faraday: nil)
+        new(api_key:, faraday:).call(content_id:, user_id:, name:)
       end
 
       def initialize(api_key: nil, faraday: nil)
@@ -17,7 +17,7 @@ module Microcms
         @faraday = faraday || Microcms::ConnectionFactory.build
       end
 
-      def execute(content_id:, user_id:, name:)
+      def call(content_id:, user_id:, name:)
         response = create(content_id:, user_id:, name:)
         response = update(content_id:, user_id:, name:) if existing_content?(response)
 

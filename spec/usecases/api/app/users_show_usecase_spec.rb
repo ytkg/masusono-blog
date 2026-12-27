@@ -7,7 +7,7 @@ RSpec.describe Api::App::UsersShowUsecase do
   let(:user_response) { { name: "表示名太郎" } }
 
   before do
-    allow(Microcms::Users::FetchByUserIdService).to receive(:execute).and_return(user_response)
+    allow(Microcms::Users::FetchByUserIdService).to receive(:call).and_return(user_response)
   end
 
   it do
@@ -50,7 +50,7 @@ RSpec.describe Api::App::UsersShowUsecase do
 
       it "外部処理を呼ばず拒否する" do
         expect { result }.to raise_error(ArgumentError, "user_id must be a string")
-        expect(Microcms::Users::FetchByUserIdService).not_to have_received(:execute)
+        expect(Microcms::Users::FetchByUserIdService).not_to have_received(:call)
       end
     end
   end

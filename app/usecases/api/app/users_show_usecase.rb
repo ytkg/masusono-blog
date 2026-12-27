@@ -10,7 +10,7 @@ module Api
       def call(user_id:)
         validate_user_id!(user_id)
 
-        user = ::Microcms::Users::FetchByUserIdService.execute(user_id: user_id)
+        user = ::Microcms::Users::FetchByUserIdService.call(user_id: user_id)
 
         {
           json: {
