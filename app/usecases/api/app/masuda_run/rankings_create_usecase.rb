@@ -33,8 +33,8 @@ module Api
         def grant_points(user_id:, score:, ranking_id:)
           return if score.zero?
 
-          ::PointsGrantService.execute(user_id: user_id, amount: score)
-        rescue ::PointsGrantService::Error => error
+          ::Ads::PointsGrantService.execute(user_id: user_id, amount: score)
+        rescue ::Ads::PointsGrantService::Error => error
           Rails.logger.warn(event: "masuda_run_points_grant_failed", ranking_id: ranking_id, error: error.message)
         end
 

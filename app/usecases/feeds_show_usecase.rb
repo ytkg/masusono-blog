@@ -14,12 +14,12 @@ class FeedsShowUsecase
   end
 
   def self.build_rss_xml(articles)
-    RssXmlBuilder.call(
+    Rss::XmlBuilder.call(
       title: SITE_TITLE,
       link: SITE_URL,
       description: SITE_DESCRIPTION,
       feed_url: FEED_URL,
-      items: RssArticleItemsBuilder.call(articles:, site_url: SITE_URL)
+      items: Rss::ArticleItemsBuilder.call(articles:, site_url: SITE_URL)
     )
   end
   private_class_method :build_rss_xml

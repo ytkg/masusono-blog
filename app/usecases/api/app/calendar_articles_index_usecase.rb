@@ -5,7 +5,7 @@ module Api
 
       def self.call
         articles = Article.all
-        groups = ArticlePayloadBuilder.collection(articles)
+        groups = Articles::PayloadBuilder.collection(articles)
           .select { |article| valid_published_date?(article[:publishedDate]) }
           .group_by { |article| article[:publishedDate][5..] }
           .sort.map do |month_day, entries|

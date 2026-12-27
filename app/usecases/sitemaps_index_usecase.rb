@@ -1,8 +1,8 @@
 class SitemapsIndexUsecase
   CONTENT_TYPE = "application/xml; charset=utf-8".freeze
   BASE_URL = "https://masusono.com".freeze
-  BLOG_ENTRY = SitemapEntriesBuilder::BLOG_ENTRY
-  STATIC_ENTRIES = SitemapEntriesBuilder::STATIC_ENTRIES
+  BLOG_ENTRY = Sitemap::EntriesBuilder::BLOG_ENTRY
+  STATIC_ENTRIES = Sitemap::EntriesBuilder::STATIC_ENTRIES
 
   def self.call
     {
@@ -12,8 +12,8 @@ class SitemapsIndexUsecase
   end
 
   def self.build_sitemap_xml(articles:, authors:)
-    entries = SitemapEntriesBuilder.call(articles:, authors:, base_url: BASE_URL)
-    SitemapXmlBuilder.call(entries)
+    entries = Sitemap::EntriesBuilder.call(articles:, authors:, base_url: BASE_URL)
+    Sitemap::XmlBuilder.call(entries)
   end
   private_class_method :build_sitemap_xml
 end

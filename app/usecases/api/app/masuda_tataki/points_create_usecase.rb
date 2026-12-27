@@ -8,11 +8,11 @@ module Api
           end
 
           amount = Integer(score, exception: false) if score.is_a?(Integer) || score.is_a?(String)
-          unless amount && amount.between?(0, ::PointsGrantService::MAX_AMOUNT)
+          unless amount && amount.between?(0, ::Ads::PointsGrantService::MAX_AMOUNT)
             raise ArgumentError, "score must be a non-negative safe integer"
           end
 
-          ::PointsGrantService.execute(user_id: user_id, amount: amount) if amount.positive?
+          ::Ads::PointsGrantService.execute(user_id: user_id, amount: amount) if amount.positive?
           { json: { userId: user_id, score: amount } }
         end
       end

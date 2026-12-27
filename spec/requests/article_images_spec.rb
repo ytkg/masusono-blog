@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Article images", type: :request do
   let(:article) { { id: "article-1", title: "公開記事" } }
-  let(:path) { ArticleOgpImage.path(article:) }
+  let(:path) { Articles::OgpImage.path(article:) }
 
   before do
     allow(Article).to receive(:find).with("article-1").and_return(article)
@@ -17,9 +17,9 @@ RSpec.describe "Article images", type: :request do
   end
 
   it "生成失敗時も公開記事には共通PNGを200で返す" do
-    renderer = instance_double(ArticleOgpImage)
-    allow(ArticleOgpImage).to receive(:new).and_return(renderer)
-    allow(renderer).to receive(:render).and_raise(ArticleOgpImage::GenerationError)
+    renderer = instance_double(Articles::OgpImage)
+    allow(Articles::OgpImage).to receive(:new).and_return(renderer)
+    allow(renderer).to receive(:render).and_raise(Articles::OgpImage::GenerationError)
     get path
     expect(response).to have_http_status(:ok)
     expect(response.media_type).to eq("image/png")
@@ -32,7 +32,7 @@ RSpec.describe "Article images", type: :request do
     allow(Article).to receive(:find).and_return(updated)
     get original_path
     expect(response).to have_http_status(:temporary_redirect)
-    expect(response).to redirect_to(ArticleOgpImage.path(article: updated))
+    expect(response).to redirect_to(Articles::OgpImage.path(article: updated))
   end
 
   it "存在しない記事や非公開化した記事は旧URLでも404にする" do

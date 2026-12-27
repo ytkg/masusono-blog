@@ -6,6 +6,7 @@ Controller・Usecase・Service・Model・Concern、API を変更するときに�
 - Usecase は対応する Controller と同じ名前空間に置き、Controller 名（Controller を除く）＋アクション名＋Usecase にする。例：`Api::App::OpeningQuizController#show` → `Api::App::OpeningQuizShowUsecase`（`app/usecases/api/app/opening_quiz_show_usecase.rb`）。Usecase spec も同じ階層・ファイル名に揃える。
 - Usecase は Controller からのみ呼び、Usecase 同士・Job・Batch からは呼ばない。共通処理は Service / Model に置く。
 - Controller は HTTP 入出力・認証・CSRF・セッション・HTTP ステータス・render / redirect、Usecase は処理手順と最終 props / JSON 等のデータ整形を担う。
+- Service は利用する画面ではなく、共通する処理の責務・対象ドメインで名前空間を分ける（例：`Articles::CharacterCounter` は記事表示と集計で共用、`Rss::XmlBuilder` は RSS 生成）。API 専用の Service は対応する API 名前空間、外部サービス連携は連携先の名前空間に置く。複数ドメインで共通する小さな検証処理まで無理に分けない。Service spec も同じ階層・ファイル名に揃える。
 - Concern は独立した小さい補助メソッドに留め、アクションの処理手順を隠さない。層をまたぐ共通 Concern は `app/services/concerns/` に置く。
 - API 変更時は [レスポンス契約](api-response-contract.md) と request spec を更新する。共通エラー・no-store・request ID と upstream 障害の扱いを維持する。
 

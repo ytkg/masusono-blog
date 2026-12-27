@@ -14,8 +14,8 @@
 
 | 領域 | 確認・補完した保証 | テスト |
 | --- | --- | --- |
-| ポイント付与 | 不正なユーザーIDで通信しない、200文字のIDと最小・最大金額を保持 | `spec/services/points_grant_service_spec.rb` |
-| 遷移診断入力 | 不正URL・過長パス、HTTP整数の境界と型、request IDの上限 | `spec/services/navigation_failure_payload_builder_spec.rb` |
+| ポイント付与 | 不正なユーザーIDで通信しない、200文字のIDと最小・最大金額を保持 | `spec/services/ads/points_grant_service_spec.rb` |
+| 遷移診断入力 | 不正URL・過長パス、HTTP整数の境界と型、request IDの上限 | `spec/services/api/app/navigation_failure_payload_builder_spec.rb` |
 | 通知購読入力 | 購読オブジェクトの型、配信先のホスト・URI、鍵長の境界・欠落 | `spec/services/api/app/web_push/subscription_input_spec.rb` |
 | メディアアップロード | 通信・JSON失敗の原因を保持、ファイル欠落、ファイル名によるヘッダー混入防止 | `spec/services/microcms/upload_media_service_spec.rb` |
 | 本棚の書影 | 許可外・認証情報付き・不正URL、設定欠落時の通信抑止、JSON失敗 | `spec/services/bookshelf/cover_spec.rb` |
@@ -45,7 +45,7 @@
 | --- | --- | --- |
 | 本棚書誌 | 候補なしの通信抑止、未登録・不完全書誌と障害の区別、初回timeout/503/不正JSON、後続JSON失敗時の部分結果保持、20秒ちょうどでの取得抑止 | `spec/services/bookshelf/catalog_spec.rb` |
 | 通知購読入力 | endpointの2,000文字許容と2,001文字拒否、endpoint/p256dh/authそれぞれのnil・空文字・空白拒否 | `spec/services/api/app/web_push/subscription_input_spec.rb` |
-| 前年記事 | 同一時刻を異なるタイムゾーン表記で受けた際のIDによる安定順序 | `spec/services/year_ago_articles_builder_spec.rb` |
+| 前年記事 | 同一時刻を異なるタイムゾーン表記で受けた際のIDによる安定順序 | `spec/services/articles/year_ago_builder_spec.rb` |
 
 - 全RSpec: 754件成功。行カバレッジ99.71%（2420/2427）。RuboCop（変更spec3ファイル）成功。
 - 退行検出: 時間予算の `<=` を `<` に変えると追加テスト1件、入力長の `>` を `>=` に変えると既存テスト1件と追加endpoint境界1件が失敗することを確認。実装は復元し、全RSpec成功を確認した。

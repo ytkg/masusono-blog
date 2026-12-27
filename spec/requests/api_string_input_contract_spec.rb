@@ -4,7 +4,7 @@ RSpec.describe "API string input contract", type: :request do
   before do
     allow(Microcms::MasudaRun::CreateRankingService).to receive(:execute).and_return({ id: "ranking" })
     allow(Microcms::Users::UpsertByContentIdService).to receive(:execute)
-    allow(PointsGrantService).to receive(:execute)
+    allow(Ads::PointsGrantService).to receive(:execute)
   end
 
   [
@@ -25,7 +25,7 @@ RSpec.describe "API string input contract", type: :request do
         })
         expect(Microcms::MasudaRun::CreateRankingService).not_to have_received(:execute)
         expect(Microcms::Users::UpsertByContentIdService).not_to have_received(:execute)
-        expect(PointsGrantService).not_to have_received(:execute)
+        expect(Ads::PointsGrantService).not_to have_received(:execute)
       end
     end
   end

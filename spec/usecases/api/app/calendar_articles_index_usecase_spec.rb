@@ -8,7 +8,7 @@ RSpec.describe Api::App::CalendarArticlesIndexUsecase do
 
   before do
     allow(Article).to receive(:all).and_return(articles)
-    allow(ArticlePayloadBuilder).to receive(:collection).with(articles).and_return(payloads)
+    allow(Articles::PayloadBuilder).to receive(:collection).with(articles).and_return(payloads)
   end
 
   it "記事がない場合も空のgroupsを返す" do
