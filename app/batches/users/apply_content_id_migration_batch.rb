@@ -24,7 +24,7 @@ module Users
       deleted_content_ids = []
 
       preview.migrations.each do |migration|
-        upsert_service.execute(
+        upsert_service.call(
           content_id: migration.fetch(:content_id),
           user_id: migration.fetch(:user_id),
           name: migration.fetch(:name)
@@ -32,7 +32,7 @@ module Users
         upserted_content_ids << migration.fetch(:content_id)
 
         migration.fetch(:delete_ids).each do |content_id|
-          delete_service.execute(content_id:)
+          delete_service.call(content_id:)
           deleted_content_ids << content_id
         end
       end

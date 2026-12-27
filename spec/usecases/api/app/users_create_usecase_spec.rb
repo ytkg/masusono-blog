@@ -8,7 +8,7 @@ RSpec.describe Api::App::UsersCreateUsecase do
   let(:content_id) { "u-e329d2ee785ead849d97f03f875fd338" }
 
   before do
-    allow(Microcms::Users::UpsertByContentIdService).to receive(:execute)
+    allow(Microcms::Users::UpsertByContentIdService).to receive(:call)
   end
 
   it do
@@ -26,7 +26,7 @@ RSpec.describe Api::App::UsersCreateUsecase do
   it "正規コンテンツIDへユーザー情報を保存する" do
     result
 
-    expect(Microcms::Users::UpsertByContentIdService).to have_received(:execute).with(
+    expect(Microcms::Users::UpsertByContentIdService).to have_received(:call).with(
       content_id: content_id,
       user_id: "cookie-user",
       name: "表示名太郎"
@@ -38,7 +38,7 @@ RSpec.describe Api::App::UsersCreateUsecase do
 
     it "正規化した値で保存・応答する" do
       expect(result.dig(:json, :userId)).to eq("cookie-user")
-      expect(Microcms::Users::UpsertByContentIdService).to have_received(:execute).with(
+      expect(Microcms::Users::UpsertByContentIdService).to have_received(:call).with(
         content_id: content_id,
         user_id: "cookie-user",
         name: "表示名太郎"
@@ -68,7 +68,7 @@ RSpec.describe Api::App::UsersCreateUsecase do
 
       it "外部処理を呼ばず拒否する" do
         expect { result }.to raise_error(ArgumentError, "user_id must be a string")
-        expect(Microcms::Users::UpsertByContentIdService).not_to have_received(:execute)
+        expect(Microcms::Users::UpsertByContentIdService).not_to have_received(:call)
       end
     end
   end
@@ -80,7 +80,7 @@ RSpec.describe Api::App::UsersCreateUsecase do
 
       it "外部処理を呼ばず拒否する" do
         expect { result }.to raise_error(ArgumentError, "name must be a string")
-        expect(Microcms::Users::UpsertByContentIdService).not_to have_received(:execute)
+        expect(Microcms::Users::UpsertByContentIdService).not_to have_received(:call)
       end
     end
   end

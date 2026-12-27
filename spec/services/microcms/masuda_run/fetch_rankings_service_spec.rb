@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Microcms::MasudaRun::FetchRankingsService do
-  describe ".execute" do
-    subject(:result) { service_class.execute(limit: limit) }
+  describe ".call" do
+    subject(:result) { service_class.call(limit: limit) }
 
     let(:service_class) do
       klass = Class.new(described_class)
@@ -103,7 +103,7 @@ RSpec.describe Microcms::MasudaRun::FetchRankingsService do
   [ nil, 0, -1, "invalid" ].each do |limit|
     it "limit #{limit.inspect}は既存の全件取得へ戻す" do
       response = double(success?: true, body: { contents: [ { id: "ranking" } ] }.to_json)
-      expect(described_class.execute(api_key: "test-key", limit:, response:)).to eq([ { id: "ranking" } ])
+      expect(described_class.call(api_key: "test-key", limit:, response:)).to eq([ { id: "ranking" } ])
     end
   end
 

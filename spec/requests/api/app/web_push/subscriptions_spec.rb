@@ -1,12 +1,12 @@
 require "rails_helper"
 
-RSpec.describe "Api::App::WebPush", type: :request do
+RSpec.describe "Api::App::WebPush::Subscriptions", type: :request do
   describe "GET /api/app/web_push/subscription.json" do
     let(:endpoint) { "https://fcm.googleapis.com/fcm/send/example" }
     let(:subscriptions) { [ { endpoint: } ] }
 
     before do
-      allow(Microcms::WebPush::SubscriptionsService).to receive(:execute)
+      allow(Microcms::WebPush::SubscriptionsService).to receive(:call)
         .with(filters: "endpoint[equals]#{endpoint}").and_return(subscriptions)
     end
 
@@ -37,7 +37,7 @@ RSpec.describe "Api::App::WebPush", type: :request do
     end
 
     it "upstreamの失敗を未購読として扱わない" do
-      allow(Microcms::WebPush::SubscriptionsService).to receive(:execute)
+      allow(Microcms::WebPush::SubscriptionsService).to receive(:call)
         .and_raise(Microcms::FetchContentsService::FetchError.new(status: 503, body: "unavailable"))
 
       get "/api/app/web_push/subscription.json", params: { endpoint: }
@@ -45,20 +45,6 @@ RSpec.describe "Api::App::WebPush", type: :request do
       expect(response).to have_http_status(:bad_gateway)
       expect(response.headers["Cache-Control"]).to eq("no-store")
       expect(JSON.parse(response.body).dig("error", "code")).to eq("upstream_server_error")
-    end
-  end
-
-  describe "GET /api/app/web_push/vapid_key.json" do
-    before do
-      allow(Rails.application.credentials).to receive(:dig).with(:web_push, :vapid_public_key).and_return(" public-vapid-key ")
-    end
-
-    it "VAPID公開鍵を返す" do
-      get "/api/app/web_push/vapid_key.json"
-
-      expect(response).to have_http_status(:ok)
-      expect(response.headers["Cache-Control"]).to eq("no-store")
-      expect(JSON.parse(response.body)).to eq({ "publicKey" => "public-vapid-key" })
     end
   end
 

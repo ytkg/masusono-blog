@@ -2,9 +2,9 @@ require "rails_helper"
 
 RSpec.describe "API string input contract", type: :request do
   before do
-    allow(Microcms::MasudaRun::CreateRankingService).to receive(:execute).and_return({ id: "ranking" })
-    allow(Microcms::Users::UpsertByContentIdService).to receive(:execute)
-    allow(Ads::PointsGrantService).to receive(:execute)
+    allow(Microcms::MasudaRun::CreateRankingService).to receive(:call).and_return({ id: "ranking" })
+    allow(Microcms::Users::UpsertByContentIdService).to receive(:call)
+    allow(Ads::PointsGrantService).to receive(:call)
   end
 
   [
@@ -23,9 +23,9 @@ RSpec.describe "API string input contract", type: :request do
           "code" => "invalid_request", "message" => value.nil? || value.is_a?(String) ? "#{error_field} is required" : "#{error_field} must be a string",
           "request_id" => response.headers.fetch("X-Request-Id")
         })
-        expect(Microcms::MasudaRun::CreateRankingService).not_to have_received(:execute)
-        expect(Microcms::Users::UpsertByContentIdService).not_to have_received(:execute)
-        expect(Ads::PointsGrantService).not_to have_received(:execute)
+        expect(Microcms::MasudaRun::CreateRankingService).not_to have_received(:call)
+        expect(Microcms::Users::UpsertByContentIdService).not_to have_received(:call)
+        expect(Ads::PointsGrantService).not_to have_received(:call)
       end
     end
   end
@@ -35,7 +35,7 @@ RSpec.describe "API string input contract", type: :request do
 
     expect(response).to have_http_status(:created)
     expect(response.parsed_body).to eq("id" => Microcms::Users::Identity.content_id("cookie-user"), "userId" => "cookie-user", "name" => "表示名😊")
-    expect(Microcms::Users::UpsertByContentIdService).to have_received(:execute).with(
+    expect(Microcms::Users::UpsertByContentIdService).to have_received(:call).with(
       content_id: Microcms::Users::Identity.content_id("cookie-user"), user_id: "cookie-user", name: "表示名😊")
   end
 end

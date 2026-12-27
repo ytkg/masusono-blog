@@ -72,7 +72,7 @@ RSpec.describe "Api::App::MasudaRun::Rankings", type: :request do
 
     it "ポイント付与がタイムアウトしても登録成功とno-storeを維持する" do
       allow(Api::App::MasudaRun::RankingsCreateUsecase).to receive(:call).and_call_original
-      allow(Microcms::MasudaRun::CreateRankingService).to receive(:execute).and_return({ id: "new-ranking-id" })
+      allow(Microcms::MasudaRun::CreateRankingService).to receive(:call).and_return({ id: "new-ranking-id" })
       stub_request(:post, Ads::PointsGrantService::ENDPOINT).to_timeout
 
       post "/api/app/masuda_run/rankings.json", params: params.merge(userId: "cookie-user")
@@ -87,8 +87,8 @@ RSpec.describe "Api::App::MasudaRun::Rankings", type: :request do
     context "実際のスコア検証を使う場合" do
       before do
         allow(Api::App::MasudaRun::RankingsCreateUsecase).to receive(:call).and_call_original
-        allow(Microcms::MasudaRun::CreateRankingService).to receive(:execute).and_return({ id: "new-ranking-id" })
-        allow(Ads::PointsGrantService).to receive(:execute)
+        allow(Microcms::MasudaRun::CreateRankingService).to receive(:call).and_return({ id: "new-ranking-id" })
+        allow(Ads::PointsGrantService).to receive(:call)
       end
 
       [ 1.5, -0.5 ].each do |score|
@@ -102,8 +102,8 @@ RSpec.describe "Api::App::MasudaRun::Rankings", type: :request do
             "code" => "invalid_request", "message" => "score must be a non-negative integer",
             "request_id" => response.headers.fetch("X-Request-Id")
           })
-          expect(Microcms::MasudaRun::CreateRankingService).not_to have_received(:execute)
-          expect(Ads::PointsGrantService).not_to have_received(:execute)
+          expect(Microcms::MasudaRun::CreateRankingService).not_to have_received(:call)
+          expect(Ads::PointsGrantService).not_to have_received(:call)
         end
       end
 
@@ -115,7 +115,7 @@ RSpec.describe "Api::App::MasudaRun::Rankings", type: :request do
       end
 
       it "ポイントAPIの上限を超えてもランキング登録の成功を維持する" do
-        allow(Ads::PointsGrantService).to receive(:execute).and_call_original
+        allow(Ads::PointsGrantService).to receive(:call).and_call_original
         score = Ads::PointsGrantService::MAX_AMOUNT + 1
 
         post "/api/app/masuda_run/rankings.json", params: { userId: "cookie-user", score: score }, as: :json

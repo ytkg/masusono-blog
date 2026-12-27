@@ -20,15 +20,15 @@ module Microcms
       end
     end
 
-    def self.execute(api_key: nil, faraday: nil, filters: nil, ids: nil, response: nil, require_complete: false)
-      new(api_key: api_key, faraday: faraday, filters: filters, ids: ids).execute(response: response, require_complete:)
+    def self.call(api_key: nil, faraday: nil, filters: nil, ids: nil, response: nil, require_complete: false)
+      new(api_key: api_key, faraday: faraday, filters: filters, ids: ids).call(response: response, require_complete:)
     end
 
     def self.page(limit:, offset:, api_key: nil, faraday: nil)
       new(api_key:, faraday:).page(limit:, offset:)
     end
 
-    # Fetch exactly one upstream page; full-collection callers still use execute.
+    # Fetch exactly one upstream page; full-collection callers still use call.
     def page(limit:, offset:)
       page = parse_page(fetch_response(limit:, offset:))
       meta = page.fetch(:meta)
@@ -48,7 +48,7 @@ module Microcms
       @ids = ids
     end
 
-    def execute(response: nil, require_complete: false)
+    def call(response: nil, require_complete: false)
       first_page = parse_page(response || self.response)
       validate_complete_page!(first_page, offset: 0) if require_complete
       contents = []

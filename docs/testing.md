@@ -46,6 +46,7 @@ Rails・ブラウザとリソースを共有するため、CPU数だけで並列
 
 ## テストの書き方
 
+- Request spec は対応する Controller と同じ名前空間・リソース名に置く（例：`Api::App::OpeningQuizController` → `spec/requests/api/app/opening_quiz_spec.rb`）。リソース内の特定の契約はファイル名に補足を付けてよい。複数 Controller を横断する共通契約は `spec/requests/contracts/`、認証から保護された操作までを検証する管理機能の横断シナリオは `spec/requests/admin/management_spec.rb` にまとめる。
 - 外部 HTTP は既存の `Microcms::*` Service を再利用し、テストでは WebMock でネットワークを無効化する。実ネットワークに依存するテストを追加しない。
 - Usecase spec は原則 `subject(:result) { described_class.call }` を使う。
 - 共通 mock / stub は外側の `before` に置き、`context` では差分だけを `let` 等で上書きする。

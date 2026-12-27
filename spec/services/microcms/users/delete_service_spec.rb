@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Microcms::Users::DeleteService do
-  describe ".execute" do
-    subject(:result) { service_class.execute(content_id:) }
+  describe ".call" do
+    subject(:result) { service_class.call(content_id:) }
 
     let(:service_class) do
       klass = Class.new(described_class)

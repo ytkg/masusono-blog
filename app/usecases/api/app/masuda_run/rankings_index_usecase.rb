@@ -43,7 +43,7 @@ module Api
         end
 
         def fetch_users_by_id(rankings)
-          ::Microcms::Users::FetchByUserIdsService.execute(user_ids: rankings.map { |ranking| ranking[:user_id] })
+          ::Microcms::Users::FetchByUserIdsService.call(user_ids: rankings.map { |ranking| ranking[:user_id] })
         end
 
         def users_by_id

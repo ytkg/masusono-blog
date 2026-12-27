@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe WebPush::ArticlePublishedNotifier do
   let(:article) { { id: "article-1", title: "記事タイトル", author: { name: "その他1" } } }
   let(:subscription) { { id: "subscription-1" } }
-  let(:subscriptions_service) { class_double(Microcms::WebPush::SubscriptionsService, execute: [ subscription ], delete: nil) }
+  let(:subscriptions_service) { class_double(Microcms::WebPush::SubscriptionsService, call: [ subscription ], delete: nil) }
   let(:notification_service) { class_double(WebPush::SendNotificationService, call: nil) }
 
   let(:logger) { instance_double(ActiveSupport::Logger, warn: nil) }
@@ -65,7 +65,7 @@ RSpec.describe WebPush::ArticlePublishedNotifier do
 
   it "一件の送信失敗後も残りの購読に通知する" do
     next_subscription = { id: "subscription-2" }
-    allow(subscriptions_service).to receive(:execute).and_return([ subscription, next_subscription ])
+    allow(subscriptions_service).to receive(:call).and_return([ subscription, next_subscription ])
     allow(notification_service).to receive(:call).with(subscription:, **WebPush::ArticleNotificationPayload.call(article:))
       .and_raise(StandardError, "delivery failed")
 
@@ -74,7 +74,7 @@ RSpec.describe WebPush::ArticlePublishedNotifier do
   end
 
   it "購読がなければ全件ゼロで返す" do
-    allow(subscriptions_service).to receive(:execute).and_return([])
+    allow(subscriptions_service).to receive(:call).and_return([])
 
     expect(result).to eq(described_class::Result.new(sent_count: 0, removed_count: 0, failed_count: 0))
     expect(notification_service).not_to have_received(:call)
@@ -86,7 +86,7 @@ RSpec.describe WebPush::ArticlePublishedNotifier do
     end
 
     before do
-      allow(subscriptions_service).to receive(:execute).and_return(subscriptions)
+      allow(subscriptions_service).to receive(:call).and_return(subscriptions)
       response = instance_double(Net::HTTPGone, body: "gone", code: "410", message: "Gone")
       allow(notification_service).to receive(:call).with(subscription: subscriptions[1], **WebPush::ArticleNotificationPayload.call(article:))
         .and_raise(WebPush::ExpiredSubscription.new(response, "private-endpoint.example"))
@@ -116,7 +116,7 @@ RSpec.describe WebPush::ArticlePublishedNotifier do
   end
 
   it "購読一覧の取得失敗を配信成功や空の結果として扱わない" do
-    allow(subscriptions_service).to receive(:execute).and_raise(Faraday::TimeoutError)
+    allow(subscriptions_service).to receive(:call).and_raise(Faraday::TimeoutError)
 
     expect { result }.to raise_error(Faraday::TimeoutError)
     expect(notification_service).not_to have_received(:call)

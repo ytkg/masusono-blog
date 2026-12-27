@@ -41,11 +41,11 @@ RSpec.describe Api::App::MasudaRun::RankingsIndexUsecase do
 
   before do
     allow(MasudaRunRanking).to receive(:all).with(limit: described_class::RANKINGS_LIMIT).and_return(rankings)
-    allow(Microcms::Users::FetchByUserIdsService).to receive(:execute).and_return(users_by_id)
+    allow(Microcms::Users::FetchByUserIdsService).to receive(:call).and_return(users_by_id)
   end
 
   it "取得順にrankを付け、表示名とrankedAtを整形する" do
-    expect(Microcms::Users::FetchByUserIdsService).to receive(:execute).with(user_ids: [ "carol", "bob", "alice", "" ])
+    expect(Microcms::Users::FetchByUserIdsService).to receive(:call).with(user_ids: [ "carol", "bob", "alice", "" ])
 
     expect(result).to eq(
       {
