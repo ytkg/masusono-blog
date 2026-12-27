@@ -49,7 +49,7 @@ RSpec.describe Microcms::Articles::FetchManagedService do
     expect { described_class.call(query: "", status: "unknown", page: 1, api_key: "test-key", connection:) }.to raise_error(ArgumentError)
   end
 
-  context "実際のHTTPクライアントで取得するとき" do
+  context "実際のHTTPクライアントで取得する場合" do
     subject(:result) { described_class.call(query: "", status: "all", page: 1, api_key: "test-key") }
 
     before do

@@ -23,7 +23,7 @@ RSpec.describe Articles::ApplyTagUpdatesBatch do
       end
     end
 
-    it do
+    it "更新した記事とタグ一覧と件数を返す" do
       expect(result.updated_count).to eq(2)
       expect(result.updated_articles).to eq([
         { id: "flrqcz-944", tags: "本,街,思い出" },
@@ -42,7 +42,7 @@ RSpec.describe Articles::ApplyTagUpdatesBatch do
         }.to_json
       end
 
-      it do
+      it "tag_updatesキーの配列から更新記事を返す" do
         expect(result.updated_articles).to eq([
           { id: "flrqcz-944", tags: "本,街,思い出" }
         ])
@@ -58,7 +58,7 @@ RSpec.describe Articles::ApplyTagUpdatesBatch do
         }.to_json
       end
 
-      it do
+      it "タグ配列をカンマ区切りに変換して更新する" do
         expect(result.updated_articles).to eq([
           { id: "flrqcz-944", tags: "本,街,思い出" }
         ])
@@ -69,7 +69,7 @@ RSpec.describe Articles::ApplyTagUpdatesBatch do
     context "JSON が空の場合" do
       let(:updates_json) { "" }
 
-      it do
+      it "空のJSONを設定エラーとして拒否する" do
         expect { result }.to raise_error(described_class::ConfigurationError, "TAG_UPDATES_JSON is required")
       end
     end
@@ -77,7 +77,7 @@ RSpec.describe Articles::ApplyTagUpdatesBatch do
     context "JSON が不正な場合" do
       let(:updates_json) { "not-json" }
 
-      it do
+      it "不正なJSONを設定エラーとして拒否する" do
         expect { result }.to raise_error(described_class::ConfigurationError, /TAG_UPDATES_JSON is invalid JSON/)
       end
     end
@@ -85,7 +85,7 @@ RSpec.describe Articles::ApplyTagUpdatesBatch do
     context "tags が空の場合" do
       let(:updates_json) { [ { id: "flrqcz-944", tags: " " } ].to_json }
 
-      it do
+      it "空のタグを記事ID付きの設定エラーとして拒否する" do
         expect { result }.to raise_error(
           described_class::ConfigurationError,
           "tag update tags is required for article flrqcz-944"

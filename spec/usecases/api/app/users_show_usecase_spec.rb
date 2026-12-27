@@ -10,7 +10,7 @@ RSpec.describe Api::App::UsersShowUsecase do
     allow(Microcms::Users::FetchByUserIdService).to receive(:call).and_return(user_response)
   end
 
-  it do
+  it "ユーザーIDと表示名をJSON形式で返す" do
     expect(result).to eq(
       {
         json: {
@@ -24,7 +24,7 @@ RSpec.describe Api::App::UsersShowUsecase do
   context "ユーザーが見つからない場合" do
     let(:user_response) { {} }
 
-    it do
+    it "未登録ユーザーの表示名をnilで返す" do
       expect(result).to eq(
         {
           json: {
@@ -39,7 +39,7 @@ RSpec.describe Api::App::UsersShowUsecase do
   context "user_idが空の場合" do
     let(:user_id) { "" }
 
-    it do
+    it "空のユーザーIDを必須入力エラーとして拒否する" do
       expect { result }.to raise_error(ArgumentError, "user_id is required")
     end
   end

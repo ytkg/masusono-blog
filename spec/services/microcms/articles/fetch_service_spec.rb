@@ -22,7 +22,7 @@ RSpec.describe Microcms::Articles::FetchService do
       stub_microcms_get(endpoint:, query:, contents:)
     end
 
-    it do
+    it "公開記事一覧を取得して返す" do
       expect(result).to eq(contents)
     end
   end

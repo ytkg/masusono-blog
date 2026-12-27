@@ -125,7 +125,7 @@ RSpec.describe Microcms::Users::FetchByUserIdsService do
       end
     end
 
-    context "取得失敗時" do
+    context "取得に失敗した場合" do
       let(:user_ids) { [ "carol", "bob" ] }
       let(:query) { { "limit" => "100", "filters" => "user_id[equals]carol[or]user_id[equals]bob" } }
 
@@ -135,7 +135,7 @@ RSpec.describe Microcms::Users::FetchByUserIdsService do
           .to_return(status: 503, body: "upstream unavailable", headers: json_response_headers)
       end
 
-      it do
+      it "上流の取得失敗をエラーとして返す" do
         expect { result }.to raise_error(
           Microcms::FetchContentsService::FetchError,
           "microCMS request failed: status=503"

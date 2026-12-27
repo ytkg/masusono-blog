@@ -11,7 +11,7 @@ RSpec.describe "Masuda tataki points", type: :request do
     post "/api/app/masuda_tataki/points.json", params: params
   end
 
-  it "grants the score to the player" do
+  it "スコア分のポイントをプレイヤーに付与する" do
     submit
     expect(response).to have_http_status(:created)
     expect(response.headers["Cache-Control"]).to eq("no-store")
@@ -20,10 +20,10 @@ RSpec.describe "Masuda tataki points", type: :request do
       .with(body: { userId: "player", amount: 150 }.to_json)).to have_been_made.once
   end
 
-  context "with zero score" do
+  context "スコアが0点の場合" do
     let(:params) { super().merge(score: 0) }
 
-    it "succeeds without granting points" do
+    it "ポイントを付与せず成功を返す" do
       submit
       expect(response).to have_http_status(:created)
       expect(a_request(:post, Ads::PointsGrantService::ENDPOINT)).not_to have_been_made
@@ -31,20 +31,20 @@ RSpec.describe "Masuda tataki points", type: :request do
   end
 
   [ -1, 1.5, "invalid", Ads::PointsGrantService::MAX_AMOUNT + 1 ].each do |score|
-    it "rejects invalid score #{score}" do
+    it "不正なスコア#{score}を拒否する" do
       post "/api/app/masuda_tataki/points.json", params: params.merge(score: score), as: :json
       expect(response).to have_http_status(:bad_request)
       expect(a_request(:post, Ads::PointsGrantService::ENDPOINT)).not_to have_been_made
     end
   end
 
-  it "rejects missing user ID" do
+  it "ユーザーIDのない付与要求を拒否する" do
     post "/api/app/masuda_tataki/points.json", params: { score: 150 }
     expect(response).to have_http_status(:bad_request)
     expect(a_request(:post, Ads::PointsGrantService::ENDPOINT)).not_to have_been_made
   end
 
-  it "returns the common upstream error without retrying" do
+  it "再試行せず上流の共通エラーを返す" do
     stub_request(:post, Ads::PointsGrantService::ENDPOINT).to_timeout
     submit
     expect(response).to have_http_status(:bad_gateway)

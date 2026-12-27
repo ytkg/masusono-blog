@@ -18,7 +18,7 @@ RSpec.describe Admin::AuthClient do
     expect(client.login(username: "owner", password: "wrong")).to be_nil
   end
 
-  context "HTTPで認証サービスに接続するとき" do
+  context "HTTPで認証サービスに接続する場合" do
     subject(:client) { described_class.new }
 
     describe "トークンの更新" do

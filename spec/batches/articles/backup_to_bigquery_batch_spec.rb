@@ -69,7 +69,7 @@ RSpec.describe Articles::BackupToBigqueryBatch do
       end
     end
 
-    it do
+    it "全記事をJSONで上書き保存し件数とジョブIDを返す" do
       expect(result).to have_attributes(
         dataset_id: "blog_backup",
         table_id: "microcms_articles_backup",
@@ -133,7 +133,7 @@ RSpec.describe Articles::BackupToBigqueryBatch do
         allow(dataset).to receive(:table).with("microcms_articles_backup").and_return(table)
       end
 
-      it do
+      it "既存のデータセットとテーブルを再作成しない" do
         result
 
         expect(bigquery).not_to have_received(:create_dataset)
@@ -161,7 +161,7 @@ RSpec.describe Articles::BackupToBigqueryBatch do
         )
       end
 
-      it do
+      it "プロジェクトIDが未設定であることを設定エラーとして返す" do
         expect { result }.to raise_error(described_class::ConfigurationError, "BIGQUERY_PROJECT_ID is required")
       end
     end
@@ -212,7 +212,7 @@ RSpec.describe Articles::BackupToBigqueryBatch do
         allow(load_job).to receive(:error).and_return({ "message" => "invalid json" })
       end
 
-      it do
+      it "ジョブの失敗理由をロードエラーとして返す" do
         expect { result }.to raise_error(described_class::LoadError, /invalid json/)
       end
     end
@@ -260,7 +260,7 @@ RSpec.describe Articles::BackupToBigqueryBatch do
         allow(File).to receive(:exist?).with(%r{/\.config/gcloud/application_default_credentials\.json\z}).and_return(false)
       end
 
-      it do
+      it "認証情報の設定手順を含む設定エラーを返す" do
         expect { result }.to raise_error(
           described_class::ConfigurationError,
           /gcloud auth application-default login/

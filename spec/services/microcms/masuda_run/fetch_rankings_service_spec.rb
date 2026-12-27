@@ -96,7 +96,7 @@ RSpec.describe Microcms::MasudaRun::FetchRankingsService do
         )
     end
 
-    it do
+    it "ランキングの総件数を返す" do
       expect(result).to eq(25)
     end
   end

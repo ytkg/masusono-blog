@@ -36,7 +36,7 @@ RSpec.describe Articles::YearAgoBuilder do
   context "同日の記事がない場合" do
     let(:candidates) { [] }
 
-    it { is_expected.to eq([]) }
+    it "空の記事一覧を返す" { is_expected.to eq([]) }
   end
 
   context "公開日が2月29日の場合" do
@@ -51,13 +51,13 @@ RSpec.describe Articles::YearAgoBuilder do
   context "公開日が不正な場合" do
     let(:article) { { publishedAt: "invalid" } }
 
-    it { is_expected.to eq([]) }
+    it "前年同日の候補を空の一覧として返す" { is_expected.to eq([]) }
   end
 
   context "公開日がない場合" do
     let(:article) { {} }
 
-    it { is_expected.to eq([]) }
+    it "前年同日の候補を空の一覧として返す" { is_expected.to eq([]) }
   end
 
   context "年をまたぐ場合" do
@@ -65,7 +65,7 @@ RSpec.describe Articles::YearAgoBuilder do
     let(:filters) { "publishedAt[greater_than]2024-12-31T14:59:59.999Z[and]publishedAt[less_than]2025-01-01T15:00:00.000Z" }
     let(:candidates) { [ { id: "new-year", title: "元日", publishedAt: "2024-12-31T15:00:00Z" } ] }
 
-    it { is_expected.to eq([ { id: "new-year", title: "元日" } ]) }
+    it "年をまたぐ元日の前年同日記事を返す" { is_expected.to eq([ { id: "new-year", title: "元日" } ]) }
   end
 
   [ Microcms::FetchContentsService::FetchError.new(status: 503, body: "unavailable"),
@@ -73,7 +73,7 @@ RSpec.describe Articles::YearAgoBuilder do
     context "#{error.class}が発生した場合" do
       before { allow(Article).to receive(:fetch_by_filter).with(filters).and_raise(error) }
 
-      it { is_expected.to eq([]) }
+      it "記事取得に失敗しても空の一覧を返す" { is_expected.to eq([]) }
     end
   end
   it "存在しない公開日で前年検索を開始せず、不正な候補日も丸めない" do

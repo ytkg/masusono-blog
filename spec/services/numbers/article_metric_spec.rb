@@ -6,14 +6,14 @@ RSpec.describe Numbers::ArticleMetric do
 
     let(:article) { { content: "<p>本文 <strong>です</strong></p>" } }
 
-    it do
+    it "可視本文の文字数を返す" do
       expect(result).to eq(4)
     end
 
     context "本文がない場合" do
       let(:article) { {} }
 
-      it do
+      it "本文の文字数を0にする" do
         expect(result).to eq(0)
       end
     end

@@ -100,7 +100,7 @@ RSpec.describe Api::App::NavigationFailurePayloadBuilder do
       context "公開列挙値#{key}=#{value}の場合" do
         let(:params) { { "kind" => "network_error", key => value } }
 
-        it { expect(result).to eq({ kind: "network_error" }.merge(key.to_sym => value)) }
+        it "許可された列挙値を診断データに保持する" { expect(result).to eq({ kind: "network_error" }.merge(key.to_sym => value)) }
       end
     end
   end
@@ -109,7 +109,7 @@ RSpec.describe Api::App::NavigationFailurePayloadBuilder do
     context "kindが#{kind.inspect}の場合" do
       let(:params) { { "kind" => kind } }
 
-      it { expect { result }.to raise_error(ArgumentError) }
+      it "不正なkindを入力エラーとして拒否する" { expect { result }.to raise_error(ArgumentError) }
     end
   end
 
@@ -127,7 +127,7 @@ RSpec.describe Api::App::NavigationFailurePayloadBuilder do
     context "content_typeが#{size}バイトの場合" do
       let(:params) { { "kind" => "network_error", "content_type" => "a/" + "b" * (size - 2) } }
 
-      it { expect(result[:content_type]).to eq(size == 100 ? params["content_type"] : nil) }
+      it "content_typeの100バイト境界に従って保持または除外する" { expect(result[:content_type]).to eq(size == 100 ? params["content_type"] : nil) }
     end
   end
 
@@ -135,7 +135,7 @@ RSpec.describe Api::App::NavigationFailurePayloadBuilder do
     context "build_versionが#{version.inspect}の場合" do
       let(:params) { { "kind" => "network_error", "build_version" => version } }
 
-      it { expect(result).to eq(kind: "network_error") }
+      it "不正なビルド番号を診断データから除外する" { expect(result).to eq(kind: "network_error") }
     end
   end
 end

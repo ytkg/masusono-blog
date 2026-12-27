@@ -13,7 +13,7 @@ RSpec.describe Bookshelf::Catalog do
     stub_request(:get, described_class::ENDPOINT).with(query: { isbn: "9780804429573" }).to_return(status: 429)
   end
 
-  it "keeps successful books, sorts articles newest first, and stops after a failure" do
+  it "取得済み書籍を維持し記事を新しい順に並べ取得失敗後は処理を打ち切る" do
     expect(result[:partial]).to be(true)
     expect(result[:books].sole[:articles].pluck(:id)).to eq(%w[new old])
     expect(a_request(:get, described_class::ENDPOINT).with(query: { isbn: "9784101010021" })).not_to have_been_made

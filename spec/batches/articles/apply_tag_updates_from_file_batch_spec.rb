@@ -54,7 +54,7 @@ RSpec.describe Articles::ApplyTagUpdatesFromFileBatch do
       allow(candidates_batch).to receive(:call).with(limit: "0").and_return(candidates_result)
     end
 
-    it do
+    it "ファイルの更新結果とバックアップと候補一覧を返す" do
       expect(result).to have_attributes(
         updated_count: 1,
         updated_articles: [
@@ -68,7 +68,7 @@ RSpec.describe Articles::ApplyTagUpdatesFromFileBatch do
     context "更新配列が空の場合" do
       let(:updates_json) { { tag_updates: [] }.to_json }
 
-      it do
+      it "更新せずバックアップと候補一覧を返す" do
         expect(result).to have_attributes(
           updated_count: 0,
           updated_articles: [],
@@ -104,7 +104,7 @@ RSpec.describe Articles::ApplyTagUpdatesFromFileBatch do
         FileUtils.rm_f(updates_path)
       end
 
-      it do
+      it "見つからない更新ファイルを設定エラーとして拒否する" do
         expect { result }.to raise_error(
           described_class::ConfigurationError,
           "tag updates file does not exist: #{updates_path}"
@@ -115,7 +115,7 @@ RSpec.describe Articles::ApplyTagUpdatesFromFileBatch do
     context "JSON が不正な場合" do
       let(:updates_json) { "not-json" }
 
-      it do
+      it "不正な更新ファイルのJSONを設定エラーとして拒否する" do
         expect { result }.to raise_error(
           described_class::ConfigurationError,
           /tag updates file is invalid JSON/

@@ -11,7 +11,7 @@ RSpec.describe Api::App::UsersCreateUsecase do
     allow(Microcms::Users::UpsertByContentIdService).to receive(:call)
   end
 
-  it do
+  it "登録したユーザーのIDと表示名をJSON形式で返す" do
     expect(result).to eq(
       {
         json: {
@@ -49,7 +49,7 @@ RSpec.describe Api::App::UsersCreateUsecase do
   context "nameが空の場合" do
     let(:name) { "  " }
 
-    it do
+    it "空の表示名を必須入力エラーとして拒否する" do
       expect { result }.to raise_error(ArgumentError, "name is required")
     end
   end
@@ -57,7 +57,7 @@ RSpec.describe Api::App::UsersCreateUsecase do
   context "user_idが空の場合" do
     let(:user_id) { "" }
 
-    it do
+    it "空のユーザーIDを必須入力エラーとして拒否する" do
       expect { result }.to raise_error(ArgumentError, "user_id is required")
     end
   end

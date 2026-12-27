@@ -20,7 +20,7 @@ RSpec.describe "Sitemaps", type: :request do
       allow(Author).to receive(:all).and_return([])
     end
 
-    it do
+    it "全120記事のURLをno-storeのXMLで返す" do
       article_count = articles.size
 
       get "/sitemap.xml"

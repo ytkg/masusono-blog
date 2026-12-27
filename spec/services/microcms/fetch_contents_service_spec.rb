@@ -84,7 +84,7 @@ RSpec.describe Microcms::FetchContentsService do
     end
 
     context "1ページで完結する場合" do
-      it do
+      it "1ページのコンテンツ一覧を返す" do
         expect(result).to eq(
           [
             { id: "first" }
@@ -96,7 +96,7 @@ RSpec.describe Microcms::FetchContentsService do
     context "フィルタを指定する場合" do
       let(:filters) { "author[equals]author-1" }
 
-      it do
+      it "指定フィルタで取得したコンテンツ一覧を返す" do
         expect(result).to eq([ { id: "first" } ])
       end
     end
@@ -104,7 +104,7 @@ RSpec.describe Microcms::FetchContentsService do
     context "コンテンツIDを指定する場合" do
       let(:ids) { "content-1" }
 
-      it do
+      it "指定IDで取得したコンテンツ一覧を返す" do
         expect(result).to eq([ { id: "first" } ])
       end
     end
@@ -119,7 +119,7 @@ RSpec.describe Microcms::FetchContentsService do
         ]
       end
 
-      it do
+      it "全ページを結合したコンテンツ一覧を返す" do
         expect(result.map { |content| content[:id] }).to eq(%w[first second])
       end
     end
@@ -128,7 +128,7 @@ RSpec.describe Microcms::FetchContentsService do
       let(:first_page_total_count) { 200 }
       let(:first_page_limit) { 0 }
 
-      it do
+      it "不正なページング情報で取得を中断し警告を記録する" do
         expect(result.map { |content| content[:id] }).to eq(%w[first])
         expect(logger).to have_received(:warn).with(include("error_type=invalid_pagination_meta"))
         expect(a_request(:get, endpoint).with(query: first_page_query, headers: microcms_request_headers)).to have_been_made.once
@@ -142,7 +142,7 @@ RSpec.describe Microcms::FetchContentsService do
         ENV["MICROCMS_MAX_PAGES"] = "1"
       end
 
-      it do
+      it "ページ数上限で追加取得を中断し警告を記録する" do
         expect(result.map { |content| content[:id] }).to eq(%w[first])
         expect(logger).to have_received(:warn).with(include("error_type=max_pages_reached"))
         expect(a_request(:get, endpoint).with(query: first_page_query, headers: microcms_request_headers)).to have_been_made.once
@@ -171,7 +171,7 @@ RSpec.describe Microcms::FetchContentsService do
         ENV["MICROCMS_MAX_TOTAL_COUNT"] = "3"
       end
 
-      it do
+      it "件数上限までコンテンツを取得し警告を記録する" do
         expect(result.map { |content| content[:id] }).to eq(%w[first second third])
         expect(logger).to have_received(:warn).with(include("error_type=max_total_count_reached"))
       end
@@ -193,7 +193,7 @@ RSpec.describe Microcms::FetchContentsService do
       let(:first_page_status) { 500 }
       let(:first_page_body) { body }
 
-      it do
+      it "初回の取得失敗をエラーとして記録し伝播する" do
         expect { result }.to raise_error(
           described_class::FetchError,
           "microCMS request failed: status=500"
@@ -211,7 +211,7 @@ RSpec.describe Microcms::FetchContentsService do
       let(:second_page_status) { 503 }
       let(:second_page_body) { body }
 
-      it do
+      it "追加ページの取得失敗をエラーとして記録し伝播する" do
         expect { result }.to raise_error(
           described_class::FetchError,
           "microCMS request failed: status=503"

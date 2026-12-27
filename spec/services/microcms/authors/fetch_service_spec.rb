@@ -21,7 +21,7 @@ RSpec.describe Microcms::Authors::FetchService do
       stub_microcms_get(endpoint:, query:, contents:)
     end
 
-    it do
+    it "公開著者一覧を取得して返す" do
       expect(result).to eq(contents)
     end
   end

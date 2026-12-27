@@ -9,7 +9,7 @@ RSpec.describe Bookshelf::Candidates do
     %(<a href="https://www.amazon.co.jp/#{path}/#{asin}?tag=test#ref">本</a>)
   end
 
-  it "validates ISBN-10 checksums including X and converts to ISBN-13" do
+  it "Xを含むISBN-10のチェックサムを検証してISBN-13へ変換する" do
     expect(Bookshelf::Isbn.from_asin("4101010013")).to eq("9784101010014")
     expect(Bookshelf::Isbn.from_asin("080442957X")).to eq("9780804429573")
     %w[4101010014 B012345678 9784101010014 123456789x].each do |value|
@@ -17,12 +17,12 @@ RSpec.describe Bookshelf::Candidates do
     end
   end
 
-  it "rejects wrong hosts, shortened URLs, malformed paths, Kindle and non-book IDs" do
+  it "誤ったホスト・短縮URL・不正なパス・Kindle・書籍以外のIDを拒否する" do
     html = [ "https://amazon.co.jp/%ZZ", "https://user@amazon.co.jp/dp/4101010013", "https://amazon.co.jp.evil/dp/4101010013", "https://evil/amazon.co.jp/dp/4101010013", "https://amzn.to/4101010013", "https://amazon.co.jp/dp/4101010013extra", "https://amazon.co.jp/dp/B012345678", "https://amazon.co.jp/dp/4101010014" ].map { |url| %(<a href="#{url}">本</a>) }.join
     expect(described_class.call([ article("a", "2026-01-01T00:00:00Z", html) ])).to be_empty
   end
 
-  it "deduplicates variants and articles, sorts by first appearance rather than reappearance" do
+  it "重複する書籍と記事をまとめ再登場でなく初出順に並べる" do
     articles = [
       article("new", "2026-03-01T00:00:00Z", link("4101010013")),
       article("b", "2026-02-01T00:00:00Z", link("080442957X")),
@@ -34,7 +34,7 @@ RSpec.describe Bookshelf::Candidates do
     expect(books.last[:amazonUrl]).to eq("https://www.amazon.co.jp/dp/4101010013")
   end
 
-  it "rejects credentials, unsupported schemes and malformed URIs" do
+  it "認証情報付きURL・未対応のスキーム・不正なURIを拒否する" do
     urls = [
       "https://user:password@amazon.co.jp/dp/4101010013",
       "ftp://amazon.co.jp/dp/4101010013",
@@ -48,7 +48,7 @@ RSpec.describe Bookshelf::Candidates do
     end
   end
 
-  it "accepts HTTP, case-insensitive hosts and a trailing product path" do
+  it "HTTP・ホストの大文字小文字・末尾の製品パスを許可する" do
     html = %(<a href="http://AMAZON.CO.JP/gp/product/4101010013/ref=test">本</a>)
 
     book = described_class.call([ article("a", "2026-01-01T00:00:00Z", html) ]).sole
@@ -57,7 +57,7 @@ RSpec.describe Bookshelf::Candidates do
     expect(book[:amazonUrl]).to eq("https://www.amazon.co.jp/dp/4101010013")
   end
 
-  it "skips articles without IDs or content and anchors without hrefs" do
+  it "IDや本文のない記事とhrefのないリンクを除外する" do
     articles = [ nil, "", " " ].map { |id| article(id, "2026-01-01T00:00:00Z", link("4101010013")) }
     articles << article("no-content", "2026-01-01T00:00:00Z", nil)
     articles << article("no-href", "2026-01-01T00:00:00Z", "<a>本</a>")
@@ -65,7 +65,7 @@ RSpec.describe Bookshelf::Candidates do
     expect(described_class.call(articles)).to be_empty
   end
 
-  it "compares first appearances by instant across time zones" do
+  it "時差を考慮した時刻で初出順を比較する" do
     books = described_class.call([
       article("earlier", "2026-01-01T00:30:00+09:00", link("4101010013")),
       article("later", "2025-12-31T16:00:00Z", link("4101010013") + link("080442957X"))
@@ -75,7 +75,7 @@ RSpec.describe Bookshelf::Candidates do
     expect(books.last[:first][:id]).to eq("earlier")
   end
 
-  it "breaks ties by reference article ID and then link order" do
+  it "同じ時刻を参照記事IDとリンク順で並べる" do
     books = described_class.call([
       article("b", "2026-01-01T00:00:00Z", link("4101010013")),
       article("a", "2026-01-01T00:00:00Z", link("080442957X") + link("4101010013"))
@@ -83,7 +83,7 @@ RSpec.describe Bookshelf::Candidates do
     expect(books.pluck(:isbn)).to eq(%w[9780804429573 9784101010014])
   end
 
-  it "skips invalid publication dates without rolling them into the next month" do
+  it "不正な公開日を翌月に繰り越さず除外する" do
     invalid_dates = [ "2026-02-29T00:00:00Z", "2026-04-31T00:00:00Z", "invalid", nil, "", 123 ]
     articles = invalid_dates.each_with_index.map { |date, index| article("invalid-#{index}", date, link("4101010013")) }
     articles << article("leap-day", "2024-02-29T23:00:00+09:00", link("4101010013"))

@@ -58,7 +58,7 @@ RSpec.describe Microcms::Media::FetchService do
     end.to raise_error(described_class::FetchError, "microCMS media request failed")
   end
 
-  context "実際のHTTPクライアントで取得するとき" do
+  context "実際のHTTPクライアントで取得する場合" do
     it "認証ヘッダーを付けて最初のページを取得する" do
       stub_request(:get, "#{described_class::BASE_URL}api/v2/media")
         .with(query: { limit: 20 }, headers: { "X-MICROCMS-API-KEY" => "test-key" })

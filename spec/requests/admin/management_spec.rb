@@ -190,7 +190,7 @@ RSpec.describe "Admin mini app", type: :request do
     expect(response.parsed_body.dig("error", "code")).to eq("media_upload_failed")
   end
 
-  context "認証サービスに障害があるとき" do
+  context "認証サービスに障害がある場合" do
     it "ログイン時に502と共通のエラー形式を返す" do
       allow(auth_client).to receive(:login).and_raise(Admin::AuthClient::Error)
 
@@ -221,7 +221,7 @@ RSpec.describe "Admin mini app", type: :request do
     end
   end
 
-  context "認証済みの一覧取得" do
+  context "認証済みで一覧を取得する場合" do
     before do
       allow(auth_client).to receive(:login).and_return("access_token" => "access", "refresh_token" => "refresh")
       allow(auth_client).to receive(:verify).and_return(true)

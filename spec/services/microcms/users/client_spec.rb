@@ -20,7 +20,7 @@ RSpec.describe Microcms::Users::Client do
     end
 
     context "正常なcontents配列が返る場合" do
-      it do
+      it "取得したcontents配列を返す" do
         expect(result).to eq(contents)
       end
     end
@@ -28,7 +28,7 @@ RSpec.describe Microcms::Users::Client do
     context "contentsが配列でない場合" do
       let(:contents) { { "id" => "u_1" } }
 
-      it do
+      it "contentsが配列でなければ空の一覧を返す" do
         expect(result).to eq([])
       end
     end
@@ -36,7 +36,7 @@ RSpec.describe Microcms::Users::Client do
     context "JSONが不正な場合" do
       let(:response_body) { "not json" }
 
-      it do
+      it "不正なJSONから空の一覧を返す" do
         expect(result).to eq([])
       end
     end
@@ -45,7 +45,7 @@ RSpec.describe Microcms::Users::Client do
       let(:response_status) { 503 }
       let(:response_body) { "upstream unavailable" }
 
-      it do
+      it "上流の取得失敗をエラーとして返す" do
         expect { result }.to raise_error(
           Microcms::FetchContentsService::FetchError,
           "microCMS request failed: status=503"
@@ -73,12 +73,12 @@ RSpec.describe Microcms::Users::Client do
     context "ユーザーが削除されている場合" do
       let(:status) { 404 }
       let(:body) { "not found" }
-      it { is_expected.to eq({}) }
+      it "削除されたユーザーのデータを空のハッシュとして返す" { is_expected.to eq({}) }
     end
 
     context "成功応答のJSONが壊れている場合" do
       let(:body) { "invalid json" }
-      it { is_expected.to eq({}) }
+      it "不正なJSONのユーザーデータを空のハッシュとして返す" { is_expected.to eq({}) }
     end
 
     context "サービスが失敗した場合" do

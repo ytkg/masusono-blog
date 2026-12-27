@@ -22,7 +22,7 @@ RSpec.describe ArticlesShowUsecase do
       allow(Articles::RelatedBuilder).to receive(:call).with(article: article).and_return([])
     end
 
-    it do
+    it "詳細記事と関連記事と前年記事とOGP画像パスをページpropsとして返す" do
       expect(result).to eq(
         {
           props: {
@@ -50,7 +50,7 @@ RSpec.describe ArticlesShowUsecase do
       let(:article_id) { "missing" }
       let(:article) { nil }
 
-      it do
+      it "存在しない記事に空の詳細ページpropsを返す" do
         expect(result).to eq(
           {
             props: {

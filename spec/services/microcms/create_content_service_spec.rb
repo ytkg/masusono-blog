@@ -32,7 +32,7 @@ RSpec.describe Microcms::CreateContentService do
   context "成功応答にIDがない場合" do
     let(:response_body) { {}.to_json }
 
-    it { is_expected.to eq(id: nil) }
+    it "IDがnilの作成結果を返す" { is_expected.to eq(id: nil) }
   end
 
   context "エラー応答のJSONが壊れている場合" do

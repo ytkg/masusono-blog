@@ -19,7 +19,7 @@ RSpec.describe "Feeds", type: :request do
       allow(Article).to receive(:all).and_return(articles)
     end
 
-    it do
+    it "全120記事とチャンネル情報をno-storeのRSSで返す" do
       article_count = articles.size
 
       get "/feed.xml"

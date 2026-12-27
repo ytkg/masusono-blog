@@ -27,7 +27,7 @@ RSpec.describe WebPush::ArticlePublishedNotifier do
     )
   end
 
-  context "投稿者名がないとき" do
+  context "投稿者名がない場合" do
     let(:article) { { id: "article-1", title: "記事タイトル", author: nil } }
 
     it "汎用文言で通知する" do
@@ -43,7 +43,7 @@ RSpec.describe WebPush::ArticlePublishedNotifier do
   end
 
   [ WebPush::ExpiredSubscription, WebPush::InvalidSubscription ].each do |error_class|
-    context "#{error_class}のとき" do
+    context "#{error_class}が発生した場合" do
       before do
         response = instance_double(Net::HTTPGone, body: "gone", code: "410", message: "Gone")
         allow(notification_service).to receive(:call).and_raise(error_class.new(response, "push.example.test"))

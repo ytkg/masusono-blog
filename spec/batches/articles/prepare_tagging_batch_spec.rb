@@ -55,7 +55,7 @@ RSpec.describe Articles::PrepareTaggingBatch do
       allow(candidates_batch).to receive(:call).with(limit: "0").and_return(candidates_result)
     end
 
-    it do
+    it "候補とタグ更新とレビュー用ファイルを生成し結果を返す" do
       expect(result).to have_attributes(
         output_dir: output_dir.to_s,
         candidates_path: output_dir.join("candidates.json").to_s,
@@ -115,9 +115,9 @@ RSpec.describe Articles::PrepareTaggingBatch do
       end
     end
 
-    context "when tagging files already exist" do
+    context "タグ付けファイルが既に存在する場合" do
       [ "candidates.json", "tag-updates.json", "review.md" ].each do |filename|
-        it "preserves an existing #{filename} without starting external batches" do
+        it "既存の#{filename}を保持し外部バッチを開始しない" do
           FileUtils.mkdir_p(output_dir)
           path = output_dir.join(filename)
           path.write("existing manual work")
@@ -130,7 +130,7 @@ RSpec.describe Articles::PrepareTaggingBatch do
         end
       end
 
-      it "preserves all files on a repeated preparation" do
+      it "再度準備しても全ファイルを保持する" do
         result
         output_dir.join("tag-updates.json").write('{"tag_updates":[{"id":"candidate-1","tags":"提案"}]}')
         output_dir.join("review.md").write("Reviewed by hand")
