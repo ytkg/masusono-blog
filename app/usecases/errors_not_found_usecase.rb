@@ -1,4 +1,4 @@
-class NotFoundUsecase
+class ErrorsNotFoundUsecase
   def self.call
     { props: {} }
   end

@@ -3,7 +3,7 @@ module Api
     module WebPush
       class VapidKeysController < ApiController
         def show
-          render_json_result(VapidPublicKeyUsecase.call)
+          render_json_result(VapidKeysShowUsecase.call)
         end
       end
     end

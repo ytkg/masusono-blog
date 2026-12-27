@@ -1,4 +1,4 @@
-class AuthorShowUsecase
+class AuthorsShowUsecase
   def self.call(author_id:)
     author = Author.find(author_id)
     author = AuthorPayloadBuilder.call(author:) if author

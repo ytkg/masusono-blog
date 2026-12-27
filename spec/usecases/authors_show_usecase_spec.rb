@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe AuthorShowUsecase do
+RSpec.describe AuthorsShowUsecase do
   describe ".call" do
     subject(:result) { described_class.call(author_id: author_id) }
 

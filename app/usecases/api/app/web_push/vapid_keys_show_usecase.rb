@@ -1,7 +1,7 @@
 module Api
   module App
     module WebPush
-      class VapidPublicKeyUsecase
+      class VapidKeysShowUsecase
         def self.call
           new.call
         end

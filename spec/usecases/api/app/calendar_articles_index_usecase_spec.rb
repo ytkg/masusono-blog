@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe CalendarArticlesUsecase do
+RSpec.describe Api::App::CalendarArticlesIndexUsecase do
   subject(:result) { described_class.call }
 
   let(:articles) { [ { id: "source" } ] }

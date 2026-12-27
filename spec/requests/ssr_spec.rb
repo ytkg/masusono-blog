@@ -32,10 +32,10 @@ RSpec.describe "Public page SSR", type: :request do
     allow(SearchIndexUsecase).to receive(:call).and_return(props: { articles: [] })
     allow(ArticlesIndexUsecase).to receive(:call).and_return(props: { articles: [] })
     allow(HomeIndexUsecase).to receive(:call).and_return(props: { articles: [] })
-    allow(ArticleShowUsecase).to receive(:call).and_return(props: { article: { id: "article-1" } })
+    allow(ArticlesShowUsecase).to receive(:call).and_return(props: { article: { id: "article-1" } })
     allow(AuthorsIndexUsecase).to receive(:call).and_return(props: { authors: [] })
     allow(NumbersIndexUsecase).to receive(:call).and_return(props: { metrics: {} })
-    allow(AuthorShowUsecase).to receive(:call).and_return(props: { author: { id: "author-1" }, articles: [] })
+    allow(AuthorsShowUsecase).to receive(:call).and_return(props: { author: { id: "author-1" }, articles: [] })
   end
 
   it "PumaがコントローラなしでSSRの有効化設定を評価できる" do
@@ -100,7 +100,7 @@ RSpec.describe "Public page SSR", type: :request do
   end
 
   it "記事が存在しない場合の404を維持する" do
-    allow(ArticleShowUsecase).to receive(:call).and_return(props: { article: nil })
+    allow(ArticlesShowUsecase).to receive(:call).and_return(props: { article: nil })
 
     get "/articles/missing", headers: html_headers
 

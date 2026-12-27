@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Api::App::Users", type: :request do
   describe "GET /api/app/users/:user_id.json" do
     before do
-      allow(Api::App::Users::ShowUsecase).to receive(:call).and_return(
+      allow(Api::App::UsersShowUsecase).to receive(:call).and_return(
         {
           json: {
             userId: "cookie-user",
@@ -16,7 +16,7 @@ RSpec.describe "Api::App::Users", type: :request do
     it "pathのuser_idを使ってユーザー表示名を取得する" do
       get "/api/app/users/cookie-user.json"
 
-      expect(Api::App::Users::ShowUsecase).to have_received(:call).with(user_id: "cookie-user")
+      expect(Api::App::UsersShowUsecase).to have_received(:call).with(user_id: "cookie-user")
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq("application/json")
       expect(response.headers["Cache-Control"]).to eq("no-store")
@@ -91,7 +91,7 @@ RSpec.describe "Api::App::Users", type: :request do
     let(:params) { { name: "表示名太郎" } }
 
     before do
-      allow(Api::App::Users::CreateUsecase).to receive(:call).and_return(
+      allow(Api::App::UsersCreateUsecase).to receive(:call).and_return(
         {
           json: {
             id: "u-e329d2ee785ead849d97f03f875fd338",
@@ -105,7 +105,7 @@ RSpec.describe "Api::App::Users", type: :request do
     it "request bodyのuserIdを使ってユーザー表示名を登録する" do
       post "/api/app/users.json", params: params.merge(userId: "cookie-user")
 
-      expect(Api::App::Users::CreateUsecase).to have_received(:call).with(name: "表示名太郎", user_id: "cookie-user")
+      expect(Api::App::UsersCreateUsecase).to have_received(:call).with(name: "表示名太郎", user_id: "cookie-user")
       expect(response).to have_http_status(:created)
       expect(response.media_type).to eq("application/json")
       expect(response.headers["Cache-Control"]).to eq("no-store")
@@ -119,7 +119,7 @@ RSpec.describe "Api::App::Users", type: :request do
     end
 
     it "不正リクエスト時は400を返す" do
-      allow(Api::App::Users::CreateUsecase).to receive(:call).and_raise(ArgumentError, "user_id is required")
+      allow(Api::App::UsersCreateUsecase).to receive(:call).and_raise(ArgumentError, "user_id is required")
 
       post "/api/app/users.json", params: params
 
