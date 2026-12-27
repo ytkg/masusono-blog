@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Public articles pagination", type: :request do
-  let(:endpoint) { Microcms::FetchArticlesService::ENDPOINT }
+  let(:endpoint) { Microcms::Articles::FetchService::ENDPOINT }
   let(:articles) { Array.new(10) { |i| { id: "article-#{i}", title: "記事#{i}", content: "<p>本文</p>" } } }
 
   before do
