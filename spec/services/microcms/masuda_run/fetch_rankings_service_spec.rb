@@ -102,39 +102,39 @@ RSpec.describe Microcms::MasudaRun::FetchRankingsService do
   end
   [ nil, 0, -1, "invalid" ].each do |limit|
     it "limit #{limit.inspect}は既存の全件取得へ戻す" do
-      response = double(success?: true, body: { contents: [ { id: "ranking" } ] }.to_json)
+      response = instance_double(Faraday::Response, success?: true, body: { contents: [ { id: "ranking" } ] }.to_json)
       expect(described_class.call(api_key: "test-key", limit:, response:)).to eq([ { id: "ranking" } ])
     end
   end
 
   [ nil, -1, "25" ].each do |total_count|
     it "不正な総件数#{total_count.inspect}を0件と偽らず不明として返す" do
-      response = double(success?: true, body: { contents: [], totalCount: total_count }.to_json)
+      response = instance_double(Faraday::Response, success?: true, body: { contents: [], totalCount: total_count }.to_json)
       expect(described_class.fetch_total_count(api_key: "test-key", response:)).to be_nil
     end
   end
 
   it "総件数0は不明値と区別して返す" do
-    response = double(success?: true, body: { contents: [], totalCount: 0 }.to_json)
+    response = instance_double(Faraday::Response, success?: true, body: { contents: [], totalCount: 0 }.to_json)
     expect(described_class.fetch_total_count(api_key: "test-key", response:)).to eq(0)
   end
 
   [ "{", "[]", "null", "true", "123", '"private-body"' ].each do |body|
     it "解析できない総件数の本文#{body.inspect}を不明値として返す" do
-      response = double(success?: true, body: body)
+      response = instance_double(Faraday::Response, success?: true, body: body)
       expect(described_class.fetch_total_count(api_key: "test-key", response:)).to be_nil
     end
   end
 
   it "総件数照会のHTTPエラーを不正JSONより優先する" do
-    response = double(success?: false, status: 429, body: "{")
+    response = instance_double(Faraday::Response, success?: false, status: 429, body: "{")
     expect { described_class.fetch_total_count(api_key: "test-key", response:) }.to raise_error(Microcms::FetchContentsService::FetchError) { |error|
       expect(error.status).to eq(429)
     }
   end
 
   it "総件数照会の本文がnilでも不明値にする" do
-    response = double(success?: true, body: nil)
+    response = instance_double(Faraday::Response, success?: true, body: nil)
     expect(described_class.fetch_total_count(api_key: "test-key", response:)).to be_nil
   end
 end

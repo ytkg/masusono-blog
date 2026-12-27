@@ -9,13 +9,13 @@ RSpec.describe Microcms::Articles::FetchManagedService do
   let(:page) { 1 }
 
   it "下書き側のタイトルで全件を検索し、更新日時の降順で返す" do
-    management = double(success?: true, body: {
+    management = instance_double(Faraday::Response, success?: true, body: {
       contents: [
         { id: "published", status: [ "PUBLISH" ], updatedAt: "2026-01-01T00:00:00Z" },
         { id: "draft", status: [ "PUBLISH_AND_DRAFT" ], updatedAt: "2026-02-01T00:00:00Z" }
       ], totalCount: 2, limit: 100, offset: 0
     }.to_json)
-    content = double(success?: true, body: {
+    content = instance_double(Faraday::Response, success?: true, body: {
       contents: [ { id: "published", title: "公開タイトル" }, { id: "draft", title: "下書きの新タイトル" } ], totalCount: 2, limit: 100, offset: 0
     }.to_json)
     allow(connection).to receive(:get).and_return(content, management)
@@ -35,8 +35,8 @@ RSpec.describe Microcms::Articles::FetchManagedService do
     end
     content = (1..21).map { |number| { id: "article-#{number}", title: "記事#{number}" } }
     allow(connection).to receive(:get).and_return(
-      double(success?: true, body: { contents: content, totalCount: 21, limit: 100, offset: 0 }.to_json),
-      double(success?: true, body: { contents: management, totalCount: 21, limit: 100, offset: 0 }.to_json)
+      instance_double(Faraday::Response, success?: true, body: { contents: content, totalCount: 21, limit: 100, offset: 0 }.to_json),
+      instance_double(Faraday::Response, success?: true, body: { contents: management, totalCount: 21, limit: 100, offset: 0 }.to_json)
     )
 
     page = described_class.call(query: "", status: "draft", page: 2, api_key: "test-key", connection:)
@@ -87,7 +87,7 @@ RSpec.describe Microcms::Articles::FetchManagedService do
   end
 
   context "上流の応答が失敗している場合" do
-    before { allow(connection).to receive(:get).and_return(double(success?: false)) }
+    before { allow(connection).to receive(:get).and_return(instance_double(Faraday::Response, success?: false)) }
 
     it "空の一覧にせず取得エラーを返す" do
       expect { result }.to raise_error(described_class::FetchError, "microCMS articles request failed")
@@ -95,7 +95,7 @@ RSpec.describe Microcms::Articles::FetchManagedService do
   end
 
   context "上流のcontentsが配列でない場合" do
-    before { allow(connection).to receive(:get).and_return(double(success?: true, body: { contents: {} }.to_json)) }
+    before { allow(connection).to receive(:get).and_return(instance_double(Faraday::Response, success?: true, body: { contents: {} }.to_json)) }
 
     it "不正な応答として拒否する" do
       expect { result }.to raise_error(described_class::FetchError, "microCMS articles response is invalid")
@@ -104,8 +104,8 @@ RSpec.describe Microcms::Articles::FetchManagedService do
 
   it "対応する本文がない管理レコードと未知の状態を一覧に含めない" do
     allow(connection).to receive(:get).and_return(
-      double(success?: true, body: { contents: [ { id: "known", title: "記事" } ] }.to_json),
-      double(success?: true, body: { contents: [ { id: "missing", status: [ "PUBLISH" ] }, { id: "known", status: [ "UNKNOWN" ] } ] }.to_json)
+      instance_double(Faraday::Response, success?: true, body: { contents: [ { id: "known", title: "記事" } ] }.to_json),
+      instance_double(Faraday::Response, success?: true, body: { contents: [ { id: "missing", status: [ "PUBLISH" ] }, { id: "known", status: [ "UNKNOWN" ] } ] }.to_json)
     )
     expect(result).to include(articles: [], total_count: 0, has_more: false)
   end

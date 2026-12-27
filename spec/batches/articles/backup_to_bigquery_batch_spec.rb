@@ -230,7 +230,7 @@ RSpec.describe Articles::BackupToBigqueryBatch do
       end
 
       it "詳細のないジョブでも失敗を伝える" do
-        allow(dataset).to receive(:load_job).and_return(double(wait_until_done!: true, failed?: true))
+        allow(dataset).to receive(:load_job).and_return(instance_double("Google::Cloud::Bigquery::LoadJob", wait_until_done!: true, failed?: true))
 
         expect { result }.to raise_error(described_class::LoadError, "unknown BigQuery load error")
       end
@@ -270,7 +270,7 @@ RSpec.describe Articles::BackupToBigqueryBatch do
   end
   context "データセットが未設定の場合" do
     it "記事取得やBigQuery操作を始めない" do
-      bigquery = double(dataset: nil)
+      bigquery = instance_double("Google::Cloud::Bigquery::Project", dataset: nil)
       fetcher = class_double(Microcms::Articles::FetchService, call: [])
 
       expect { described_class.call(project_id: "project", dataset_id: " ", bigquery:, article_fetcher: fetcher) }

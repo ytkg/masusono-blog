@@ -204,7 +204,7 @@ RSpec.describe Articles::ExportTaggingCandidatesBatch do
     [ "project", "blog;DROP", "BIGQUERY_DATASET_ID contains invalid characters" ]
   ].each do |project_id, dataset_id, message|
     it "#{message}ならクエリを送らない" do
-      client = double(query: [])
+      client = instance_double("Google::Cloud::Bigquery::Project", query: [])
       expect { described_class.call(project_id:, dataset_id:, bigquery: client) }
         .to raise_error(described_class::ConfigurationError, message)
       expect(client).not_to have_received(:query)
@@ -214,7 +214,7 @@ RSpec.describe Articles::ExportTaggingCandidatesBatch do
   [ nil, "", "invalid", "-1" ].each do |limit|
     it "limit #{limit.inspect}は既定の10件へ戻す" do
       rows = 12.times.map { |index| { "id" => index.to_s, "tags" => nil } }
-      client = double(query: rows)
+      client = instance_double("Google::Cloud::Bigquery::Project", query: rows)
       result = described_class.call(project_id: "project", dataset_id: "blog", bigquery: client, limit:)
       expect(result.candidate_articles.pluck(:id)).to eq((0...10).map(&:to_s))
     end

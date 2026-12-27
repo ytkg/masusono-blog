@@ -247,12 +247,12 @@ RSpec.describe Microcms::FetchContentsService do
   end
 
   it "ページング情報のない古い形式の応答を追加取得せず返す" do
-    response = double(success?: true, body: { contents: [ { id: "only" } ] }.to_json)
+    response = instance_double(Faraday::Response, success?: true, body: { contents: [ { id: "only" } ] }.to_json)
     expect(described_class.new(api_key: "test-key").call(response:)).to eq([ { id: "only" } ])
   end
 
   it "contentsが配列でなければ正常0件と区別して取得エラーにする" do
-    response = double(success?: true, body: { contents: {} }.to_json)
+    response = instance_double(Faraday::Response, success?: true, body: { contents: {} }.to_json)
     expect { described_class.new(api_key: "test-key").call(response:) }.to raise_error(described_class::FetchError)
   end
   it "件数上限とちょうど一致した後の空ページで追加取得を打ち切る" do

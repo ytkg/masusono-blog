@@ -143,7 +143,7 @@ RSpec.describe Microcms::Articles::FetchService do
 
   context "Hash本文を返す想定外のtransportの場合" do
     it "Rubyの型例外ではなく取得エラーにする" do
-      response = double(success?: true, body: { contents: [] })
+      response = instance_double(Faraday::Response, success?: true, body: { contents: [] })
       expect { described_class.call(api_key: "test-key", response:) }.to raise_error(Microcms::FetchContentsService::FetchError)
     end
   end
