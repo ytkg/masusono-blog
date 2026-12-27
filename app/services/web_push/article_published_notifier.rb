@@ -2,7 +2,7 @@ module WebPush
   class ArticlePublishedNotifier
     Result = Data.define(:sent_count, :removed_count, :failed_count)
 
-    def self.call(article:, subscriptions_service: Microcms::WebPushSubscriptionsService, notification_service: SendNotificationService, logger: Rails.logger)
+    def self.call(article:, subscriptions_service: Microcms::WebPush::SubscriptionsService, notification_service: SendNotificationService, logger: Rails.logger)
       new(article:, subscriptions_service:, notification_service:, logger:).call
     end
 

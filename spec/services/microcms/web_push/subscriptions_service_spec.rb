@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Microcms::WebPushSubscriptionsService do
+RSpec.describe Microcms::WebPush::SubscriptionsService do
   let(:endpoint) { described_class::ENDPOINT }
   let(:attributes) { { endpoint: "https://push.example.test/subscription", p256dh: "public-key", auth: "auth-token" } }
 

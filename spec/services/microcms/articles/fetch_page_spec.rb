@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Microcms::FetchArticlesService do
+RSpec.describe Microcms::Articles::FetchService do
   describe ".page" do
     subject(:result) { described_class.page(limit: 10, offset: 10) }
 

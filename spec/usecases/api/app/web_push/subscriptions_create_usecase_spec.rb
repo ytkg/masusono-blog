@@ -8,12 +8,12 @@ RSpec.describe Api::App::WebPush::SubscriptionsCreateUsecase do
   end
 
   before do
-    allow(Microcms::WebPushSubscriptionsService).to receive(:upsert).and_return(id: "subscription-id")
+    allow(Microcms::WebPush::SubscriptionsService).to receive(:upsert).and_return(id: "subscription-id")
   end
 
   it "正規化したsubscriptionを保存する" do
     expect(result).to eq(json: { id: "subscription-id" })
-    expect(Microcms::WebPushSubscriptionsService).to have_received(:upsert).with(
+    expect(Microcms::WebPush::SubscriptionsService).to have_received(:upsert).with(
       endpoint: "https://fcm.googleapis.com/fcm/send/example", p256dh: "p256dh", auth: "auth"
     )
   end

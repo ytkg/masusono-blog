@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Microcms::FetchManagedArticlesService do
+RSpec.describe Microcms::Articles::FetchManagedService do
   subject(:result) { described_class.call(query:, status:, page:, api_key: "test-key", connection:) }
 
   let(:connection) { instance_double(Faraday::Connection) }
