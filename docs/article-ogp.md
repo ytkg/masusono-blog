@@ -29,7 +29,7 @@ DockerfileにはImageMagick/Pango、日本語Noto CJKとNoto Color Emojiを含�
 
 ## キャッシュ・公開状態
 
-ID・元タイトル・`ArticleOgpImage::TEMPLATE_VERSION` のSHA-256からURL版を決める。
+ID・元タイトル・`Articles::OgpImage::TEMPLATE_VERSION` のSHA-256からURL版を決める。
 ロゴ、配置、フォント、描画依存の変更時はテンプレート版も更新する。
 PNGはRails.cacheに7日保存する（本番は既存のSolid Cache）。
 記事取得は毎回公開用microCMS APIで行う。draftKeyを使わず、画像キャッシュより

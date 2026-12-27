@@ -3,7 +3,7 @@ module Api
     module MasudaTataki
       class PointsController < ApiController
         rescue_from ArgumentError, with: :render_invalid_request
-        rescue_from PointsGrantService::Error, with: :render_points_error
+        rescue_from Ads::PointsGrantService::Error, with: :render_points_error
 
         def create
           result = PointsCreateUsecase.call(score: params[:score], user_id: params[:userId])

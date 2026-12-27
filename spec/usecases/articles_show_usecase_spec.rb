@@ -18,8 +18,8 @@ RSpec.describe ArticlesShowUsecase do
 
     before do
       allow(Article).to receive(:find).with(article_id).and_return(article)
-      allow(YearAgoArticlesBuilder).to receive(:call).with(article: article).and_return([])
-      allow(RelatedArticlesBuilder).to receive(:call).with(article: article).and_return([])
+      allow(Articles::YearAgoBuilder).to receive(:call).with(article: article).and_return([])
+      allow(Articles::RelatedBuilder).to receive(:call).with(article: article).and_return([])
     end
 
     it do
@@ -28,7 +28,7 @@ RSpec.describe ArticlesShowUsecase do
           props: {
             relatedArticles: [],
             yearAgoArticles: [],
-            ogpImagePath: ArticleOgpImage.path(article: article),
+            ogpImagePath: Articles::OgpImage.path(article: article),
             article: {
               id: "article-1",
               title: "記事1",
@@ -66,7 +66,7 @@ RSpec.describe ArticlesShowUsecase do
 
     context "1年前の記事がある場合" do
       before do
-        allow(YearAgoArticlesBuilder).to receive(:call).with(article: article)
+        allow(Articles::YearAgoBuilder).to receive(:call).with(article: article)
           .and_return([ { id: "past", title: "前年の記事" } ])
       end
 
@@ -78,7 +78,7 @@ RSpec.describe ArticlesShowUsecase do
 
     context "1年前の記事の取得が失敗した場合" do
       before do
-        allow(YearAgoArticlesBuilder).to receive(:call).and_call_original
+        allow(Articles::YearAgoBuilder).to receive(:call).and_call_original
         allow(Article).to receive(:fetch_by_filter)
           .and_raise(Microcms::FetchContentsService::FetchError.new(status: 503, body: "unavailable"))
       end
@@ -93,7 +93,7 @@ RSpec.describe ArticlesShowUsecase do
       let(:article) { super().merge(tags: "散歩") }
 
       before do
-        allow(RelatedArticlesBuilder).to receive(:call).and_call_original
+        allow(Articles::RelatedBuilder).to receive(:call).and_call_original
         allow(Article).to receive(:all).and_return([ { id: "related", title: "散歩の記事", tags: "散歩" } ])
       end
 

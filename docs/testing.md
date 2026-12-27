@@ -57,7 +57,7 @@ Rails・ブラウザとリソースを共有するため、CPU数だけで並列
 
 - [Rails ルート](../config/routes.rb)で直接アクセスと再読み込みを確認する。移動・削除なら旧 URL をリダイレクトするか 404 にするか決める。
 - [SSR の対象](../config/initializers/inertia_rails.rb)に含めるか判断する。含める場合は JavaScript 無効の初回 HTML で本文・canonical を確認する（[SSR](ssr.md)）。
-- 検索に載せる公開 URL か判断し、必要なら [sitemap の URL 一覧](../app/services/sitemap_entries_builder.rb)に反映する。
+- 検索に載せる公開 URL か判断し、必要なら [sitemap の URL 一覧](../app/services/sitemap/entries_builder.rb)に反映する。
 - [GA4 の公開パス判定](../app/frontend/shared/lib/analytics.js)に含めるか判断する。Inertia 遷移・戻る・進むで正しいパスの `page_view` が重複せず、計測対象外では送られないことを確認する（[GA4](ga4.md)）。
 - サイト内リンクでの遷移とブラウザの戻る・進む、履歴がない場合の戻り先、404 からホームへの復帰を確認する。新ルート固有の挙動は既存テストに追加するか、専用テストを足す。
 

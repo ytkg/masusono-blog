@@ -2,7 +2,7 @@ class SearchIndexUsecase
   def self.call
     {
       props: {
-        articles: ArticlePayloadBuilder.collection(Article.all)
+        articles: Articles::PayloadBuilder.collection(Article.all)
       }
     }
   end

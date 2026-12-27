@@ -2,7 +2,7 @@ module Api
   module App
     class EditorialArticlesIndexUsecase
       def self.call
-        { json: EditorialArticlesBuilder.call }
+        { json: Editorial::ArticlesBuilder.call }
       end
     end
   end

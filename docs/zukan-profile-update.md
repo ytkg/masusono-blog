@@ -6,7 +6,7 @@
 ## 更新対象
 
 - プロフィールデータ: microCMS の `authors` API の `title`（キャッチコピー）と `bio`（本文）
-- データ整形: `app/usecases/author_payload_builder.rb`
+- データ整形: `app/services/authors/payload_builder.rb`
 - 表示コンポーネント: `app/frontend/features/authors/AuthorProfile.jsx`
 - 確認画面: `/authors` と `/authors/:author_id`
 

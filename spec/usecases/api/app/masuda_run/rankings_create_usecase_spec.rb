@@ -7,7 +7,7 @@ RSpec.describe Api::App::MasudaRun::RankingsCreateUsecase do
   let(:user_id) { "cookie-user" }
 
   before do
-    allow(PointsGrantService).to receive(:call)
+    allow(Ads::PointsGrantService).to receive(:call)
     allow(Microcms::MasudaRun::CreateRankingService).to receive(:call).and_return({ id: "new-ranking-id" })
   end
 
@@ -25,12 +25,12 @@ RSpec.describe Api::App::MasudaRun::RankingsCreateUsecase do
 
   it "ランキング登録後にスコア全額を付与する" do
     expect(Microcms::MasudaRun::CreateRankingService).to receive(:call).ordered.and_return({ id: "new-ranking-id" })
-    expect(PointsGrantService).to receive(:call).with(user_id: user_id, amount: score).ordered
+    expect(Ads::PointsGrantService).to receive(:call).with(user_id: user_id, amount: score).ordered
     result
   end
 
   it "付与に失敗してもランキングを返す" do
-    allow(PointsGrantService).to receive(:call).and_raise(PointsGrantService::Error, "unavailable")
+    allow(Ads::PointsGrantService).to receive(:call).and_raise(Ads::PointsGrantService::Error, "unavailable")
     allow(Rails.logger).to receive(:warn)
 
     expect(result[:json][:id]).to eq("new-ranking-id")
@@ -41,7 +41,7 @@ RSpec.describe Api::App::MasudaRun::RankingsCreateUsecase do
     allow(Microcms::MasudaRun::CreateRankingService).to receive(:call).and_raise(Faraday::TimeoutError)
 
     expect { result }.to raise_error(Faraday::TimeoutError)
-    expect(PointsGrantService).not_to have_received(:call)
+    expect(Ads::PointsGrantService).not_to have_received(:call)
   end
 
   context "0点の場合" do
@@ -49,7 +49,7 @@ RSpec.describe Api::App::MasudaRun::RankingsCreateUsecase do
 
     it "ポイントを付与せずランキングを返す" do
       expect(result[:json][:score]).to eq(0)
-      expect(PointsGrantService).not_to have_received(:call)
+      expect(Ads::PointsGrantService).not_to have_received(:call)
     end
   end
 
@@ -60,7 +60,7 @@ RSpec.describe Api::App::MasudaRun::RankingsCreateUsecase do
       it "外部への登録や付与を行わず拒否する" do
         expect { result }.to raise_error(ArgumentError, "score must be a non-negative integer")
         expect(Microcms::MasudaRun::CreateRankingService).not_to have_received(:call)
-        expect(PointsGrantService).not_to have_received(:call)
+        expect(Ads::PointsGrantService).not_to have_received(:call)
       end
     end
   end

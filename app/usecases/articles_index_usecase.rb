@@ -1,5 +1,5 @@
 class ArticlesIndexUsecase
   def self.call
-    { props: ArticlesPageQuery.call }
+    { props: Articles::PageQuery.call }
   end
 end

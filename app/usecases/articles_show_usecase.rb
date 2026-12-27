@@ -7,10 +7,10 @@ class ArticlesShowUsecase
       }
     end
 
-    related_articles = RelatedArticlesBuilder.call(article:)
-    year_ago_articles = YearAgoArticlesBuilder.call(article:)
-    image = ArticleOgpImage.path(article:)
-    article = ArticlePayloadBuilder.call(article:)
+    related_articles = Articles::RelatedBuilder.call(article:)
+    year_ago_articles = Articles::YearAgoBuilder.call(article:)
+    image = Articles::OgpImage.path(article:)
+    article = Articles::PayloadBuilder.call(article:)
 
     {
       props: {
