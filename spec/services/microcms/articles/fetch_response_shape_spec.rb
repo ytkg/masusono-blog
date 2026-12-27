@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Microcms::Articles::FetchService do
-  subject(:result) { described_class.execute(api_key: "test-key") }
+  subject(:result) { described_class.call(api_key: "test-key") }
 
   let(:endpoint) { described_class::ENDPOINT }
   let(:query) { { limit: "100", offset: "0", orders: "-publishedAt" } }
@@ -144,7 +144,7 @@ RSpec.describe Microcms::Articles::FetchService do
   context "Hash本文を返す想定外のtransportの場合" do
     it "Rubyの型例外ではなく取得エラーにする" do
       response = double(success?: true, body: { contents: [] })
-      expect { described_class.execute(api_key: "test-key", response:) }.to raise_error(Microcms::FetchContentsService::FetchError)
+      expect { described_class.call(api_key: "test-key", response:) }.to raise_error(Microcms::FetchContentsService::FetchError)
     end
   end
 end

@@ -46,7 +46,7 @@ RSpec.describe Articles::BackupToBigqueryBatch do
     end
 
     before do
-      allow(article_fetcher).to receive(:execute).and_return(articles)
+      allow(article_fetcher).to receive(:call).and_return(articles)
       allow(bigquery).to receive(:dataset).with("blog_backup").and_return(nil)
       allow(bigquery).to receive(:create_dataset).with("blog_backup", location: "asia-northeast1").and_return(dataset)
       allow(dataset).to receive(:table).with("microcms_articles_backup").and_return(nil)
@@ -170,7 +170,7 @@ RSpec.describe Articles::BackupToBigqueryBatch do
       let(:article_fetcher) { Microcms::Articles::FetchService }
 
       before do
-        allow(article_fetcher).to receive(:execute).and_call_original
+        allow(article_fetcher).to receive(:call).and_call_original
         stub_microcms_get(
           endpoint: Microcms::Articles::FetchService::ENDPOINT,
           query: { limit: 100, offset: 0, orders: "-publishedAt" }, contents: {}
@@ -271,12 +271,12 @@ RSpec.describe Articles::BackupToBigqueryBatch do
   context "データセットが未設定の場合" do
     it "記事取得やBigQuery操作を始めない" do
       bigquery = double(dataset: nil)
-      fetcher = class_double(Microcms::Articles::FetchService, execute: [])
+      fetcher = class_double(Microcms::Articles::FetchService, call: [])
 
       expect { described_class.call(project_id: "project", dataset_id: " ", bigquery:, article_fetcher: fetcher) }
         .to raise_error(described_class::ConfigurationError, "BIGQUERY_DATASET_ID is required")
       expect(bigquery).not_to have_received(:dataset)
-      expect(fetcher).not_to have_received(:execute)
+      expect(fetcher).not_to have_received(:call)
     end
   end
 end

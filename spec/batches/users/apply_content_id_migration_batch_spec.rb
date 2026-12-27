@@ -18,18 +18,18 @@ RSpec.describe Users::ApplyContentIdMigrationBatch do
 
   before do
     allow(preview_batch).to receive(:call).and_return(preview_result)
-    allow(upsert_service).to receive(:execute)
-    allow(delete_service).to receive(:execute)
+    allow(upsert_service).to receive(:call)
+    allow(delete_service).to receive(:call)
   end
 
   it "正規IDへ更新してから旧IDを削除する" do
     result = described_class.call(preview_batch:, upsert_service:, delete_service:)
 
-    expect(upsert_service).to have_received(:execute).with(
+    expect(upsert_service).to have_received(:call).with(
       content_id: "u-2bd806c97f0e00af1a1fc3328fa763a9", user_id: "alice", name: "表示名"
     ).ordered
-    expect(delete_service).to have_received(:execute).with(content_id: "legacy-a").ordered
-    expect(delete_service).to have_received(:execute).with(content_id: "legacy-b").ordered
+    expect(delete_service).to have_received(:call).with(content_id: "legacy-a").ordered
+    expect(delete_service).to have_received(:call).with(content_id: "legacy-b").ordered
     expect(result).to have_attributes(
       upserted_content_ids: [ "u-2bd806c97f0e00af1a1fc3328fa763a9" ],
       deleted_content_ids: %w[legacy-a legacy-b]
@@ -43,7 +43,7 @@ RSpec.describe Users::ApplyContentIdMigrationBatch do
 
     expect { described_class.call(preview_batch:, upsert_service:, delete_service:) }
       .to raise_error(/Migration aborted because preview contains skipped records/)
-    expect(upsert_service).not_to have_received(:execute)
-    expect(delete_service).not_to have_received(:execute)
+    expect(upsert_service).not_to have_received(:call)
+    expect(delete_service).not_to have_received(:call)
   end
 end

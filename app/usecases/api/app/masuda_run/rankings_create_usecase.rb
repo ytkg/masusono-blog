@@ -12,7 +12,7 @@ module Api
           validate_user_id!(user_id)
           normalized_score = normalize_score(score)
 
-          created = ::Microcms::MasudaRun::CreateRankingService.execute(
+          created = ::Microcms::MasudaRun::CreateRankingService.call(
             user_id: user_id,
             score: normalized_score
           )
@@ -33,7 +33,7 @@ module Api
         def grant_points(user_id:, score:, ranking_id:)
           return if score.zero?
 
-          ::PointsGrantService.execute(user_id: user_id, amount: score)
+          ::PointsGrantService.call(user_id: user_id, amount: score)
         rescue ::PointsGrantService::Error => error
           Rails.logger.warn(event: "masuda_run_points_grant_failed", ranking_id: ranking_id, error: error.message)
         end

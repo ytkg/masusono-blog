@@ -5,8 +5,8 @@ module Microcms
     class DeleteService
       ENDPOINT = "https://masusono.microcms.io/api/v1/users".freeze
 
-      def self.execute(content_id:, api_key: nil, faraday: nil)
-        new(api_key:, faraday:).execute(content_id:)
+      def self.call(content_id:, api_key: nil, faraday: nil)
+        new(api_key:, faraday:).call(content_id:)
       end
 
       def initialize(api_key: nil, faraday: nil)
@@ -16,7 +16,7 @@ module Microcms
         @faraday = faraday || Microcms::ConnectionFactory.build
       end
 
-      def execute(content_id:)
+      def call(content_id:)
         response = faraday.delete("#{self.class::ENDPOINT}/#{content_id}") do |request|
           request.headers["X-MICROCMS-API-KEY"] = api_key
           request.headers["Accept"] = "application/json"

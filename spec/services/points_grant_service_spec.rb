@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe PointsGrantService do
-  subject(:grant) { described_class.execute(user_id: user_id, amount: amount) }
+  subject(:grant) { described_class.call(user_id: user_id, amount: amount) }
 
   let(:user_id) { "cookie-user" }
   let(:amount) { 1234 }

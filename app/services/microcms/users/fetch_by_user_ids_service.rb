@@ -4,15 +4,15 @@ module Microcms
       ENDPOINT = "https://masusono.microcms.io/api/v1/users".freeze
       FETCH_LIMIT = 100
 
-      def self.execute(user_ids:, api_key: nil, faraday: nil)
-        new(api_key: api_key, faraday: faraday).execute(user_ids:)
+      def self.call(user_ids:, api_key: nil, faraday: nil)
+        new(api_key: api_key, faraday: faraday).call(user_ids:)
       end
 
       def initialize(api_key: nil, faraday: nil)
         @client = Client.new(endpoint: self.class::ENDPOINT, api_key:, faraday:)
       end
 
-      def execute(user_ids:)
+      def call(user_ids:)
         normalized_user_ids = normalize_user_ids(user_ids)
         return {} if normalized_user_ids.empty?
 

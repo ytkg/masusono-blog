@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Microcms::FetchContentsService do
-  describe ".execute" do
-    subject(:result) { service_class.execute(filters:, ids:) }
+  describe ".call" do
+    subject(:result) { service_class.call(filters:, ids:) }
 
     let(:service_class) do
       klass = Class.new(described_class)
@@ -240,7 +240,7 @@ RSpec.describe Microcms::FetchContentsService do
               .to_return(body: { contents: [ { id: offset.to_s } ], totalCount: 2, limit: 1, offset: }.to_json)
           end
 
-          expect(Microcms::Articles::FetchService.execute(api_key: "test-key").pluck(:id)).to eq(%w[0 1])
+          expect(Microcms::Articles::FetchService.call(api_key: "test-key").pluck(:id)).to eq(%w[0 1])
         end
       end
     end
@@ -248,12 +248,12 @@ RSpec.describe Microcms::FetchContentsService do
 
   it "ページング情報のない古い形式の応答を追加取得せず返す" do
     response = double(success?: true, body: { contents: [ { id: "only" } ] }.to_json)
-    expect(described_class.new(api_key: "test-key").execute(response:)).to eq([ { id: "only" } ])
+    expect(described_class.new(api_key: "test-key").call(response:)).to eq([ { id: "only" } ])
   end
 
   it "contentsが配列でなければ正常0件と区別して取得エラーにする" do
     response = double(success?: true, body: { contents: {} }.to_json)
-    expect { described_class.new(api_key: "test-key").execute(response:) }.to raise_error(described_class::FetchError)
+    expect { described_class.new(api_key: "test-key").call(response:) }.to raise_error(described_class::FetchError)
   end
   it "件数上限とちょうど一致した後の空ページで追加取得を打ち切る" do
     allow(ENV).to receive(:[]).and_call_original
@@ -264,7 +264,7 @@ RSpec.describe Microcms::FetchContentsService do
     stub_request(:get, endpoint).with(query: { limit: "1", offset: "1", orders: "-publishedAt" })
       .to_return(body: { contents: [], totalCount: 100, limit: 1, offset: 1 }.to_json)
 
-    expect(Microcms::Articles::FetchService.execute(api_key: "test-key")).to eq([ { id: "first" } ])
+    expect(Microcms::Articles::FetchService.call(api_key: "test-key")).to eq([ { id: "first" } ])
     expect(a_request(:get, endpoint).with(query: hash_including("orders" => "-publishedAt"))).to have_been_made.twice
   end
 end

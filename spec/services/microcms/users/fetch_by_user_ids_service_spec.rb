@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Microcms::Users::FetchByUserIdsService do
-  describe ".execute" do
-    subject(:result) { service_class.execute(user_ids: user_ids) }
+  describe ".call" do
+    subject(:result) { service_class.call(user_ids: user_ids) }
 
     let(:service_class) do
       klass = Class.new(described_class)
@@ -214,7 +214,7 @@ RSpec.describe Microcms::Users::FetchByUserIdsService do
         { id: "first", user_id: "alice", name: "表示名" },
         { id: "later", user_id: "alice", name: "別名" } ] }.to_json)
 
-    expect(described_class.execute(user_ids: [ "alice" ])).to eq(
+    expect(described_class.call(user_ids: [ "alice" ])).to eq(
       "alice" => { id: "first", user_id: "alice", name: "表示名" }
     )
   end

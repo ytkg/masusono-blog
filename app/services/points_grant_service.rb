@@ -7,7 +7,7 @@ class PointsGrantService
 
   class Error < StandardError; end
 
-  def self.execute(user_id:, amount:)
+  def self.call(user_id:, amount:)
     unless user_id.is_a?(String) && user_id.strip.length.between?(1, 200)
       raise Error, "user_id must contain 1 to 200 characters"
     end

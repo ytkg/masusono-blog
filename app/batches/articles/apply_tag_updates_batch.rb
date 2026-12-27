@@ -23,7 +23,7 @@ module Articles
       updated_articles = updates.map do |update|
         article_id = update.fetch(:id)
         tags = update.fetch(:tags)
-        update_service.execute(article_id:, tags:)
+        update_service.call(article_id:, tags:)
       end
 
       Result.new(updated_count: updated_articles.size, updated_articles:)

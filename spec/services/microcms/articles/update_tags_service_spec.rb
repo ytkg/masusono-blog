@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Microcms::Articles::UpdateTagsService do
-  describe ".execute" do
-    subject(:result) { service_class.execute(article_id: article_id, tags: tags) }
+  describe ".call" do
+    subject(:result) { service_class.call(article_id: article_id, tags: tags) }
 
     let(:service_class) do
       klass = Class.new(described_class)

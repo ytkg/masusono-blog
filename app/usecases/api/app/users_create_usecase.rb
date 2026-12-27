@@ -13,7 +13,7 @@ module Api
         normalized_name = normalize_name(name)
         content_id = ::Microcms::Users::Identity.content_id(normalized_user_id)
 
-        ::Microcms::Users::UpsertByContentIdService.execute(
+        ::Microcms::Users::UpsertByContentIdService.call(
           content_id: content_id,
           user_id: normalized_user_id,
           name: normalized_name

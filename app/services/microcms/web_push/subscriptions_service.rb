@@ -7,7 +7,7 @@ module Microcms
       ENDPOINT = "https://masusono.microcms.io/api/v1/web_push_subscriptions".freeze
 
       def self.upsert(endpoint:, p256dh:, auth:, api_key: nil, faraday: nil)
-        existing = execute(api_key:, faraday:, filters: "endpoint[equals]#{endpoint}").first
+        existing = call(api_key:, faraday:, filters: "endpoint[equals]#{endpoint}").first
         attributes = { endpoint:, p256dh:, auth: }
 
         return create(attributes:, api_key:, faraday:) unless existing
@@ -16,7 +16,7 @@ module Microcms
       end
 
       def self.delete_by_endpoint(endpoint:, api_key: nil, faraday: nil)
-        subscriptions = execute(api_key:, faraday:, filters: "endpoint[equals]#{endpoint}")
+        subscriptions = call(api_key:, faraday:, filters: "endpoint[equals]#{endpoint}")
         ids = subscriptions.map { |subscription| subscription_id!(subscription[:id]) }
         ids.each { |id| delete(id:, api_key:, faraday:) }
         subscriptions

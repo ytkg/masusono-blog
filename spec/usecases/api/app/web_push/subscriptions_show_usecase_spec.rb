@@ -7,7 +7,7 @@ RSpec.describe Api::App::WebPush::SubscriptionsShowUsecase do
   let(:subscriptions) { [ { endpoint: } ] }
 
   before do
-    allow(Microcms::WebPush::SubscriptionsService).to receive(:execute)
+    allow(Microcms::WebPush::SubscriptionsService).to receive(:call)
       .with(filters: "endpoint[equals]#{endpoint.to_s.strip}").and_return(subscriptions)
   end
 

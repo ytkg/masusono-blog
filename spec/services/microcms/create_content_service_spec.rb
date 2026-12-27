@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Microcms::CreateContentService do
-  subject(:result) { described_class.execute(endpoint:, attributes:) }
+  subject(:result) { described_class.call(endpoint:, attributes:) }
 
   let(:endpoint) { "https://example.test/api/v1/contents" }
   let(:attributes) { { title: "記事", score: 0 } }

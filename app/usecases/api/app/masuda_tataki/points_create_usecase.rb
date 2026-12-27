@@ -12,7 +12,7 @@ module Api
             raise ArgumentError, "score must be a non-negative safe integer"
           end
 
-          ::PointsGrantService.execute(user_id: user_id, amount: amount) if amount.positive?
+          ::PointsGrantService.call(user_id: user_id, amount: amount) if amount.positive?
           { json: { userId: user_id, score: amount } }
         end
       end

@@ -15,7 +15,7 @@ module WebPush
 
     def call
       counts = { sent: 0, removed: 0, failed: 0 }
-      subscriptions_service.execute.each { |subscription| deliver(subscription, counts) }
+      subscriptions_service.call.each { |subscription| deliver(subscription, counts) }
       Result.new(sent_count: counts[:sent], removed_count: counts[:removed], failed_count: counts[:failed])
     end
 

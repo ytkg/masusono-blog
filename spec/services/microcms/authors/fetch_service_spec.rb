@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Microcms::Authors::FetchService do
-  describe ".execute" do
-    subject(:result) { described_class.execute }
+  describe ".call" do
+    subject(:result) { described_class.call }
 
     let(:endpoint) { described_class::ENDPOINT }
     let(:query) { { "limit" => "100", "offset" => "0", "orders" => "publishedAt" } }

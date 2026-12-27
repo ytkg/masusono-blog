@@ -3,8 +3,8 @@ require "json"
 
 module Microcms
   class CreateContentService
-    def self.execute(endpoint:, attributes:, api_key: nil, faraday: nil)
-      new(endpoint:, attributes:, api_key:, faraday:).execute
+    def self.call(endpoint:, attributes:, api_key: nil, faraday: nil)
+      new(endpoint:, attributes:, api_key:, faraday:).call
     end
 
     def initialize(endpoint:, attributes:, api_key: nil, faraday: nil)
@@ -16,7 +16,7 @@ module Microcms
       @faraday = faraday || Microcms::ConnectionFactory.build
     end
 
-    def execute
+    def call
       response = faraday.post(endpoint) do |request|
         request.headers["X-MICROCMS-API-KEY"] = api_key
         request.headers["Content-Type"] = "application/json"
