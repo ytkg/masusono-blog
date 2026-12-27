@@ -1,7 +1,7 @@
 require "rails_helper"
 require "tempfile"
 
-RSpec.describe Microcms::UploadMediaService do
+RSpec.describe Microcms::Media::UploadService do
   Request = Struct.new(:headers, :body) do
     def initialize
       super({}, nil)
@@ -49,21 +49,21 @@ RSpec.describe Microcms::UploadMediaService do
     file = ActionDispatch::Http::UploadedFile.new(tempfile:, filename: "document.txt", type: "text/plain")
 
     expect { described_class.call(file:, api_key: "test-key", connection: Connection.new(nil)) }
-      .to raise_error(Microcms::UploadMediaService::ValidationError, "画像ファイルを選択してください。")
+      .to raise_error(Microcms::Media::UploadService::ValidationError, "画像ファイルを選択してください。")
   end
 
   it "5MBを超える画像を送信しない" do
     file = instance_double(ActionDispatch::Http::UploadedFile, tempfile: Tempfile.new, size: 5.megabytes + 1)
 
     expect { described_class.call(file:, api_key: "test-key", connection: Connection.new(nil)) }
-      .to raise_error(Microcms::UploadMediaService::ValidationError, "画像ファイルは5MB以下にしてください。")
+      .to raise_error(Microcms::Media::UploadService::ValidationError, "画像ファイルは5MB以下にしてください。")
   end
 
   it "microCMSのエラーをUploadErrorとして扱う" do
     connection = Connection.new(double(success?: false, body: ""))
 
     expect { described_class.call(file: uploaded_image, api_key: "test-key", connection:) }
-      .to raise_error(Microcms::UploadMediaService::UploadError)
+      .to raise_error(Microcms::Media::UploadService::UploadError)
   end
   it "不正なJSON応答を原因を保持したUploadErrorに変換する" do
     connection = Connection.new(double(success?: true, body: "invalid json"))

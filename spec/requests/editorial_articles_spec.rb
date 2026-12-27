@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Editorial articles", type: :request do
-  let(:endpoint) { Microcms::FetchArticlesService::ENDPOINT }
+  let(:endpoint) { Microcms::Articles::FetchService::ENDPOINT }
   let(:edition) { Rails.application.config_for(:editorial_home).fetch(:editions).find { |row| row[:week_start] == "2026-12-28" } }
   let(:ids) { edition.fetch(:article_ids) }
   let(:request_time) { Time.zone.local(2026, 12, 28) }

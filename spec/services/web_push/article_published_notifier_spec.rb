@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe WebPush::ArticlePublishedNotifier do
   let(:article) { { id: "article-1", title: "記事タイトル", author: { name: "その他1" } } }
   let(:subscription) { { id: "subscription-1" } }
-  let(:subscriptions_service) { class_double(Microcms::WebPushSubscriptionsService, call: [ subscription ], delete: nil) }
+  let(:subscriptions_service) { class_double(Microcms::WebPush::SubscriptionsService, call: [ subscription ], delete: nil) }
   let(:notification_service) { class_double(WebPush::SendNotificationService, call: nil) }
 
   let(:logger) { instance_double(ActiveSupport::Logger, warn: nil) }

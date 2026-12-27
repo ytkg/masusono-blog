@@ -10,7 +10,7 @@ module Api
           normalized_endpoint = endpoint.to_s.strip
           raise ArgumentError, "subscription endpoint is required" if normalized_endpoint.empty?
 
-          subscriptions = ::Microcms::WebPushSubscriptionsService.call(filters: "endpoint[equals]#{normalized_endpoint}")
+          subscriptions = ::Microcms::WebPush::SubscriptionsService.call(filters: "endpoint[equals]#{normalized_endpoint}")
           subscribed = subscriptions.any? { |subscription| subscription[:endpoint] == normalized_endpoint }
           { json: { subscribed: } }
         end

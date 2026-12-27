@@ -18,7 +18,7 @@ RSpec.describe Articles::BackupToBigqueryBatch do
     let(:table) { instance_double("Google::Cloud::Bigquery::Table") }
     let(:schema) { instance_double("Google::Cloud::Bigquery::Schema") }
     let(:load_job) { instance_double("Google::Cloud::Bigquery::LoadJob", wait_until_done!: true, failed?: false, job_id: "job-1") }
-    let(:article_fetcher) { class_double(Microcms::FetchArticlesService) }
+    let(:article_fetcher) { class_double(Microcms::Articles::FetchService) }
     let(:articles) do
       [
         {
@@ -167,12 +167,12 @@ RSpec.describe Articles::BackupToBigqueryBatch do
     end
 
     context "実際の記事取得が不正なcontentsを返す場合" do
-      let(:article_fetcher) { Microcms::FetchArticlesService }
+      let(:article_fetcher) { Microcms::Articles::FetchService }
 
       before do
         allow(article_fetcher).to receive(:call).and_call_original
         stub_microcms_get(
-          endpoint: Microcms::FetchArticlesService::ENDPOINT,
+          endpoint: Microcms::Articles::FetchService::ENDPOINT,
           query: { limit: 100, offset: 0, orders: "-publishedAt" }, contents: {}
         )
       end
@@ -271,7 +271,7 @@ RSpec.describe Articles::BackupToBigqueryBatch do
   context "データセットが未設定の場合" do
     it "記事取得やBigQuery操作を始めない" do
       bigquery = double(dataset: nil)
-      fetcher = class_double(Microcms::FetchArticlesService, call: [])
+      fetcher = class_double(Microcms::Articles::FetchService, call: [])
 
       expect { described_class.call(project_id: "project", dataset_id: " ", bigquery:, article_fetcher: fetcher) }
         .to raise_error(described_class::ConfigurationError, "BIGQUERY_DATASET_ID is required")

@@ -33,7 +33,7 @@ RSpec.describe Article do
     end
 
     before do
-      allow(Microcms::FetchArticlesService).to receive(:call).and_return(articles)
+      allow(Microcms::Articles::FetchService).to receive(:call).and_return(articles)
     end
 
     it "記事本文内のmicroCMS画像URLだけ省データ向けのクエリを付与する" do
@@ -69,7 +69,7 @@ RSpec.describe Article do
     let(:article_id) { "article-1" }
 
     before do
-      allow(Microcms::FetchArticlesService).to receive(:call)
+      allow(Microcms::Articles::FetchService).to receive(:call)
         .with(ids: "article-1")
         .and_return([ { id: article_id, content: "<p>本文</p>" } ])
     end
@@ -93,7 +93,7 @@ RSpec.describe Article do
     let(:author_id) { "author-1" }
 
     before do
-      allow(Microcms::FetchArticlesService).to receive(:call)
+      allow(Microcms::Articles::FetchService).to receive(:call)
         .with(filters: "author[equals]author-1")
         .and_return([ { id: "article-1", content: "<p>本文</p>" } ])
     end
@@ -113,7 +113,7 @@ RSpec.describe Article do
   describe ".fetch_by_filter" do
     [ nil, "" ].each do |filters|
       it "フィルターが#{filters.inspect}なら全記事の取得を開始しない" do
-        expect(Microcms::FetchArticlesService).not_to receive(:call)
+        expect(Microcms::Articles::FetchService).not_to receive(:call)
         expect(described_class.fetch_by_filter(filters)).to eq([])
       end
     end

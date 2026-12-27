@@ -6,7 +6,7 @@ module Admin
       render json: result.fetch(:props)
     rescue ArgumentError
       render_admin_error(status: :bad_request, code: "invalid_request", message: "検索条件が正しくありません。")
-    rescue Microcms::FetchMediaService::FetchError
+    rescue Microcms::Media::FetchService::FetchError
       render_admin_error(status: :bad_gateway, code: "media_unavailable", message: "メディアを取得できません。時間をおいて再度お試しください。")
     end
 
@@ -14,9 +14,9 @@ module Admin
       result = MediaCreateUsecase.call(file: params[:file])
 
       render json: result.fetch(:json), status: :created
-    rescue Microcms::UploadMediaService::ValidationError => error
+    rescue Microcms::Media::UploadService::ValidationError => error
       render_admin_error(status: :unprocessable_content, code: error.code, message: error.message)
-    rescue Microcms::UploadMediaService::UploadError
+    rescue Microcms::Media::UploadService::UploadError
       render_admin_error(status: :bad_gateway, code: "media_upload_failed", message: "画像をアップロードできませんでした。時間をおいて再度お試しください。")
     end
   end

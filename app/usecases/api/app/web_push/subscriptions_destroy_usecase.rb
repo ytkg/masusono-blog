@@ -10,7 +10,7 @@ module Api
           normalized_endpoint = endpoint.to_s.strip
           raise ArgumentError, "subscription endpoint is required" if normalized_endpoint.empty?
 
-          ::Microcms::WebPushSubscriptionsService.delete_by_endpoint(endpoint: normalized_endpoint)
+          ::Microcms::WebPush::SubscriptionsService.delete_by_endpoint(endpoint: normalized_endpoint)
           { json: {} }
         end
       end

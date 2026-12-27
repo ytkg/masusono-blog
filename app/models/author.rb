@@ -1,11 +1,11 @@
 class Author
   def self.all
-    Microcms::FetchAuthorsService.call
+    Microcms::Authors::FetchService.call
   end
 
   def self.find(id)
     return nil if id.nil? || id.empty?
 
-    Microcms::FetchAuthorsService.call(ids: id).first
+    Microcms::Authors::FetchService.call(ids: id).first
   end
 end

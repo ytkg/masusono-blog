@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Microcms::FetchAuthorsService do
+RSpec.describe Microcms::Authors::FetchService do
   describe ".call" do
     subject(:result) { described_class.call }
 

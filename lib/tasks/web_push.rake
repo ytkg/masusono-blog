@@ -19,12 +19,12 @@ namespace :web_push do
 
     sent_count = 0
     removed_count = 0
-    Microcms::WebPushSubscriptionsService.call.each do |subscription|
+    Microcms::WebPush::SubscriptionsService.call.each do |subscription|
       begin
         WebPush::SendNotificationService.call(subscription:, title:, body:, url:)
         sent_count += 1
       rescue WebPush::ExpiredSubscription, WebPush::InvalidSubscription
-        Microcms::WebPushSubscriptionsService.delete(id: subscription.fetch(:id))
+        Microcms::WebPush::SubscriptionsService.delete(id: subscription.fetch(:id))
         removed_count += 1
       end
     end

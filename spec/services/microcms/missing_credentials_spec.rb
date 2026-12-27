@@ -8,9 +8,9 @@ RSpec.describe "microCMSクライアントの資格情報検証" do
     [ Microcms::Users::Client, { endpoint: "https://example.test/users" } ],
     [ Microcms::Users::DeleteService, {} ],
     [ Microcms::Users::UpsertByContentIdService, {} ],
-    [ Microcms::FetchManagedArticlesService, {} ],
-    [ Microcms::FetchMediaService, {} ],
-    [ Microcms::UploadMediaService, {} ]
+    [ Microcms::Articles::FetchManagedService, {} ],
+    [ Microcms::Media::FetchService, {} ],
+    [ Microcms::Media::UploadService, {} ]
   ].each do |service, arguments|
     describe service.name do
       before do

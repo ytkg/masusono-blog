@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Microcms::FetchArticlesService do
+RSpec.describe Microcms::Articles::FetchService do
   subject(:result) { described_class.call(api_key: "test-key") }
 
   let(:endpoint) { described_class::ENDPOINT }
