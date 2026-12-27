@@ -8,12 +8,12 @@ RSpec.describe Microcms::Users::Client do
     let(:filters) { "user_id[equals]cookie-user" }
     let(:limit) { 1 }
     let(:client) { described_class.new(endpoint:, api_key: "test-api-key") }
-    let(:query) { { "limit" => "1", "filters" => filters } }
     let(:contents) { [ { "id" => "u_1", "user_id" => "cookie-user", "name" => "表示名太郎" } ] }
     let(:response_status) { 200 }
     let(:response_body) { { contents: }.to_json }
 
     before do
+      query = { "limit" => "1", "filters" => filters }
       stub_request(:get, endpoint)
         .with(query:, headers: microcms_request_headers)
         .to_return(status: response_status, body: response_body, headers: json_response_headers)
@@ -73,12 +73,16 @@ RSpec.describe Microcms::Users::Client do
     context "ユーザーが削除されている場合" do
       let(:status) { 404 }
       let(:body) { "not found" }
-      it "削除されたユーザーのデータを空のハッシュとして返す" { is_expected.to eq({}) }
+      it "削除されたユーザーのデータを空のハッシュとして返す" do
+        is_expected.to eq({})
+      end
     end
 
     context "成功応答のJSONが壊れている場合" do
       let(:body) { "invalid json" }
-      it "不正なJSONのユーザーデータを空のハッシュとして返す" { is_expected.to eq({}) }
+      it "不正なJSONのユーザーデータを空のハッシュとして返す" do
+        is_expected.to eq({})
+      end
     end
 
     context "サービスが失敗した場合" do

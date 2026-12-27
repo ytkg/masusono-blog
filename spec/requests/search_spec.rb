@@ -1,10 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "WebSearch", type: :request do
-  let(:html_headers) { { "ACCEPT" => "text/html" } }
-
   describe "GET /search" do
-    before do
+    it "Inertiaページを返す" do
       allow(SearchIndexUsecase).to receive(:call).and_return(
         {
           props: {
@@ -17,10 +15,8 @@ RSpec.describe "WebSearch", type: :request do
           }
         }
       )
-    end
 
-    it "Inertiaページを返す" do
-      get "/search", headers: html_headers
+      get "/search", headers: { "ACCEPT" => "text/html" }
 
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq("text/html")

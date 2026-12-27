@@ -9,16 +9,15 @@ RSpec.describe Microcms::Users::FetchByUserIdService do
       klass.const_set(:ENDPOINT, "https://example.test/api/v1/users".freeze)
       stub_const("Microcms::TestUsersFetchByUserIdService", klass)
     end
-    let(:endpoint) { service_class::ENDPOINT }
     let(:user_id) { "cookie-user" }
     let(:content_id) { Microcms::Users::Identity.content_id("cookie-user") }
-    let(:content_url) { "#{endpoint}/#{content_id}" }
     let(:response_status) { 200 }
     let(:response_body) { { id: content_id, user_id: "cookie-user", name: "表示名太郎" }.to_json }
     let(:response_headers) { json_response_headers }
 
     before do
       stub_microcms_api_key
+      content_url = "#{service_class::ENDPOINT}/#{content_id}"
       stub_request(:get, content_url)
         .with(headers: microcms_request_headers)
         .to_return(status: response_status, body: response_body, headers: response_headers)

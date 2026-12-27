@@ -1,10 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "WebNumbers", type: :request do
-  let(:html_headers) { { "ACCEPT" => "text/html" } }
-
   describe "GET /numbers" do
-    before do
+    it "Inertiaページを返す" do
       allow(NumbersIndexUsecase).to receive(:call).and_return(
         {
           props: {
@@ -17,10 +15,8 @@ RSpec.describe "WebNumbers", type: :request do
           }
         }
       )
-    end
 
-    it "Inertiaページを返す" do
-      get "/numbers", headers: html_headers
+      get "/numbers", headers: { "ACCEPT" => "text/html" }
 
       expect(response).to have_http_status(:ok)
       expect(inertia).to be_inertia_response

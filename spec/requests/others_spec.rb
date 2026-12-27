@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "WebOthers", type: :request do
-  let(:html_headers) { { "ACCEPT" => "text/html" } }
-
   describe "GET /others" do
     it "Inertiaページを返す" do
-      get "/others", headers: html_headers
+      get "/others", headers: { "ACCEPT" => "text/html" }
 
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq("text/html")

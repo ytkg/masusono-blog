@@ -45,7 +45,9 @@ RSpec.describe StructuredLogging::JsonFormatter do
       context "ログが#{value.inspect}の場合" do
         let(:message) { value }
 
-        it "ログの値を文字列化してmessageへ格納する" { expect(JSON.parse(result)).to include("message" => value.to_s) }
+        it "ログの値を文字列化してmessageへ格納する" do
+          expect(JSON.parse(result)).to include("message" => value.to_s)
+        end
       end
     end
 

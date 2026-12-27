@@ -20,7 +20,6 @@ RSpec.describe Microcms::FetchContentsService do
       end
     end
     let(:first_page_status) { 200 }
-    let(:first_page_response_headers) { json_response_headers }
     let(:first_page_contents) do
       [
         { "id" => "first" }
@@ -28,18 +27,16 @@ RSpec.describe Microcms::FetchContentsService do
     end
     let(:first_page_total_count) { 1 }
     let(:first_page_limit) { 100 }
-    let(:first_page_offset) { 0 }
     let(:first_page_body) do
       microcms_response_body(
         contents: first_page_contents,
         total_count: first_page_total_count,
         limit: first_page_limit,
-        offset: first_page_offset
+        offset: 0
       )
     end
     let(:second_page_query) { nil }
     let(:second_page_status) { 200 }
-    let(:second_page_response_headers) { json_response_headers }
     let(:second_page_contents) { [] }
     let(:second_page_offset) { first_page_limit }
     let(:second_page_body) do
@@ -70,7 +67,7 @@ RSpec.describe Microcms::FetchContentsService do
         .to_return(
           status: first_page_status,
           body: first_page_body,
-          headers: first_page_response_headers
+          headers: json_response_headers
         )
       next unless second_page_query
 
@@ -79,7 +76,7 @@ RSpec.describe Microcms::FetchContentsService do
         .to_return(
           status: second_page_status,
           body: second_page_body,
-          headers: second_page_response_headers
+          headers: json_response_headers
         )
     end
 

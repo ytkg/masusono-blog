@@ -38,36 +38,48 @@ RSpec.describe Api::App::WebPush::SubscriptionInput do
     [ nil, [], "subscription" ].each do |value|
       context "購読オブジェクトが#{value.inspect}の場合" do
         let(:subscription) { value }
-        it "不正な購読オブジェクトを必須入力エラーとして拒否する" { expect { result }.to raise_error(ArgumentError, "subscription is required") }
+        it "不正な購読オブジェクトを必須入力エラーとして拒否する" do
+          expect { result }.to raise_error(ArgumentError, "subscription is required")
+        end
       end
     end
 
     [ "https://web.push.apple.com.evil/id", "https://example.com/id", "https://web.push.apple.com/%ZZ" ].each do |endpoint|
       context "配信先が不正な#{endpoint}の場合" do
         let(:subscription) { super().merge("endpoint" => endpoint) }
-        it "不正な配信先を入力エラーとして拒否する" { expect { result }.to raise_error(ArgumentError, "subscription endpoint is invalid") }
+        it "不正な配信先を入力エラーとして拒否する" do
+          expect { result }.to raise_error(ArgumentError, "subscription endpoint is invalid")
+        end
       end
     end
 
     context "鍵が許容上限の場合" do
       let(:subscription) { super().merge("keys" => { "p256dh" => "x" * 1_000, "auth" => "y" * 1_000 }) }
-      it "上限ちょうどの鍵をそのまま受理する" { is_expected.to eq([ "https://web.push.apple.com/push/id", "x" * 1_000, "y" * 1_000 ]) }
+      it "上限ちょうどの鍵をそのまま受理する" do
+        is_expected.to eq([ "https://web.push.apple.com/push/id", "x" * 1_000, "y" * 1_000 ])
+      end
     end
 
     context "auth鍵が上限を超える場合" do
       let(:subscription) { super().merge("keys" => { "p256dh" => "key", "auth" => "x" * 1_001 }) }
-      it "上限を超えるauth鍵を入力エラーとして拒否する" { expect { result }.to raise_error(ArgumentError, "subscription auth is too long") }
+      it "上限を超えるauth鍵を入力エラーとして拒否する" do
+        expect { result }.to raise_error(ArgumentError, "subscription auth is too long")
+      end
     end
 
     context "鍵が欠落している場合" do
       let(:subscription) { super().except("keys") }
-      it "欠落したp256dh鍵を必須入力エラーとして拒否する" { expect { result }.to raise_error(ArgumentError, "subscription p256dh is required") }
+      it "欠落したp256dh鍵を必須入力エラーとして拒否する" do
+        expect { result }.to raise_error(ArgumentError, "subscription p256dh is required")
+      end
     end
 
     %w[android.googleapis.com fcm.googleapis.com updates.push.services.mozilla.com web.push.apple.com].each do |host|
       context "許可した配信先#{host}の場合" do
         let(:subscription) { { endpoint: "https://#{host}/id", keys: { p256dh: "key", auth: "auth" } } }
-        it "許可された配信先と鍵を受理する" { is_expected.to eq([ "https://#{host}/id", "key", "auth" ]) }
+        it "許可された配信先と鍵を受理する" do
+          is_expected.to eq([ "https://#{host}/id", "key", "auth" ])
+        end
       end
     end
 
@@ -94,7 +106,9 @@ RSpec.describe Api::App::WebPush::SubscriptionInput do
             field == "endpoint" ? input.merge(field => value) : input.merge("keys" => input["keys"].merge(field => value))
           end
 
-          it "欠落または不正なフィールドを必須入力エラーとして拒否する" { expect { result }.to raise_error(ArgumentError, "subscription #{field} is required") }
+          it "欠落または不正なフィールドを必須入力エラーとして拒否する" do
+            expect { result }.to raise_error(ArgumentError, "subscription #{field} is required")
+          end
         end
       end
     end

@@ -3,9 +3,9 @@ require Rails.root.join("config/production_security")
 
 RSpec.describe "Production request security", type: :request do
   let(:host_authorized_app) { ActionDispatch::HostAuthorization.new(Rails.application, ProductionSecurity::ALLOWED_HOSTS) }
-  let(:ssl_app) { ActionDispatch::SSL.new(Rails.application) }
 
   it "HTTPの直接リクエストをHTTPSへリダイレクトする" do
+    ssl_app = ActionDispatch::SSL.new(Rails.application)
     response = Rack::MockRequest.new(ssl_app).get("/", "HTTP_HOST" => "masusono.com")
 
     expect(response.status).to eq(301)

@@ -17,7 +17,9 @@ RSpec.describe Bookshelf::Cover do
 
     context "上流が503の場合" do
       let(:status) { 503 }
-      it "上流障害で書影を返さない" { is_expected.to be_nil }
+      it "上流障害で書影を返さない" do
+        is_expected.to be_nil
+      end
     end
 
     [ [], { items: nil }, { items: [ nil, "invalid", {}, { volumeInfo: [] } ] } ].each do |body|

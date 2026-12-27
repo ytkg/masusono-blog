@@ -4,8 +4,6 @@ RSpec.describe Microcms::Authors::FetchService do
   describe ".call" do
     subject(:result) { described_class.call }
 
-    let(:endpoint) { described_class::ENDPOINT }
-    let(:query) { { "limit" => "100", "offset" => "0", "orders" => "publishedAt" } }
     let(:contents) do
       [
         {
@@ -18,6 +16,8 @@ RSpec.describe Microcms::Authors::FetchService do
     end
 
     before do
+      endpoint = described_class::ENDPOINT
+      query = { "limit" => "100", "offset" => "0", "orders" => "publishedAt" }
       stub_microcms_get(endpoint:, query:, contents:)
     end
 
