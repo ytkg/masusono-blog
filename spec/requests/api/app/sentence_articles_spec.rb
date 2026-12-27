@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Sentence articles", type: :request do
-  let(:endpoint) { Microcms::FetchArticlesService::ENDPOINT }
+  let(:endpoint) { Microcms::Articles::FetchService::ENDPOINT }
   let(:articles) { Array.new(100) { |index| { id: "article-#{index}", content: "<p>本文。</p>", title: "タイトル" } } }
 
   before do

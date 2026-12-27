@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Public authors", type: :request do
-  let(:endpoint) { Microcms::FetchAuthorsService::ENDPOINT }
+  let(:endpoint) { Microcms::Authors::FetchService::ENDPOINT }
   let(:headers) { { "ACCEPT" => "text/html" } }
 
   it "著者一覧を上流から取得して公開用のプロフィールを返す" do
@@ -24,7 +24,7 @@ RSpec.describe "Public authors", type: :request do
 
     expect(response).to have_http_status(:not_found)
     expect(inertia).to render_component("errors/not_found")
-    expect(WebMock).not_to have_requested(:get, Microcms::FetchArticlesService::ENDPOINT).with(query: hash_including({}))
+    expect(WebMock).not_to have_requested(:get, Microcms::Articles::FetchService::ENDPOINT).with(query: hash_including({}))
   end
 end
 

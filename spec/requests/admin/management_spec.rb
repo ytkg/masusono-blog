@@ -124,7 +124,7 @@ RSpec.describe "Admin mini app", type: :request do
       { "access_token" => "access", "refresh_token" => "refresh" }
     )
     allow(auth_client).to receive(:verify).and_return(true)
-    allow(Microcms::UploadMediaService).to receive(:call).and_return({ "id" => "image-1", "url" => "https://example.com/image.png" })
+    allow(Microcms::Media::UploadService).to receive(:call).and_return({ "id" => "image-1", "url" => "https://example.com/image.png" })
 
     login(username: "owner", password: "correct")
     get "/api/app/management/session"
@@ -135,7 +135,7 @@ RSpec.describe "Admin mini app", type: :request do
 
     expect(response).to have_http_status(:created)
     expect(response.parsed_body.dig("media", "id")).to eq("image-1")
-    expect(Microcms::UploadMediaService).to have_received(:call).with(file: an_instance_of(ActionDispatch::Http::UploadedFile))
+    expect(Microcms::Media::UploadService).to have_received(:call).with(file: an_instance_of(ActionDispatch::Http::UploadedFile))
     expect(response.body).not_to include("access", "refresh")
   end
 
@@ -158,8 +158,8 @@ RSpec.describe "Admin mini app", type: :request do
       { "access_token" => "access", "refresh_token" => "refresh" }
     )
     allow(auth_client).to receive(:verify).and_return(true)
-    error = Microcms::UploadMediaService::ValidationError.new("invalid_file_type", "画像ファイルを選択してください。")
-    allow(Microcms::UploadMediaService).to receive(:call).and_raise(error)
+    error = Microcms::Media::UploadService::ValidationError.new("invalid_file_type", "画像ファイルを選択してください。")
+    allow(Microcms::Media::UploadService).to receive(:call).and_raise(error)
 
     login(username: "owner", password: "correct")
     get "/api/app/management/session"
@@ -177,7 +177,7 @@ RSpec.describe "Admin mini app", type: :request do
       { "access_token" => "access", "refresh_token" => "refresh" }
     )
     allow(auth_client).to receive(:verify).and_return(true)
-    allow(Microcms::UploadMediaService).to receive(:call).and_raise(Microcms::UploadMediaService::UploadError)
+    allow(Microcms::Media::UploadService).to receive(:call).and_raise(Microcms::Media::UploadService::UploadError)
 
     login(username: "owner", password: "correct")
     get "/api/app/management/session"
@@ -229,8 +229,8 @@ RSpec.describe "Admin mini app", type: :request do
     end
 
     [
-      [ "articles", Microcms::FetchManagedArticlesService, "articles_unavailable" ],
-      [ "media", Microcms::FetchMediaService, "media_unavailable" ]
+      [ "articles", Microcms::Articles::FetchManagedService, "articles_unavailable" ],
+      [ "media", Microcms::Media::FetchService, "media_unavailable" ]
     ].each do |resource, service, error_code|
       it "#{resource}の検索条件が不正なら400を返す" do
         allow(service).to receive(:call).and_raise(ArgumentError)

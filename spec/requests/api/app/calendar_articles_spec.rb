@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Calendar articles", type: :request do
-  let(:endpoint) { Microcms::FetchArticlesService::ENDPOINT }
+  let(:endpoint) { Microcms::Articles::FetchService::ENDPOINT }
   let(:articles) do
     [
       { id: "december", publishedAt: "2026-12-31T00:00:00Z", content: "<p>年末</p>" },

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Malformed upstream content", type: :request do
-  let(:endpoint) { Microcms::FetchArticlesService::ENDPOINT }
+  let(:endpoint) { Microcms::Articles::FetchService::ENDPOINT }
   let(:body) { "{" }
 
   before do
@@ -16,7 +16,7 @@ RSpec.describe "Malformed upstream content", type: :request do
     bodies.each do |value|
       context "#{path}の上流本文が#{value.inspect}の場合" do
         let(:body) { value }
-        let(:endpoint) { path.include?("rankings") ? Microcms::MasudaRun::FetchRankingsService::ENDPOINT : Microcms::FetchArticlesService::ENDPOINT }
+        let(:endpoint) { path.include?("rankings") ? Microcms::MasudaRun::FetchRankingsService::ENDPOINT : Microcms::Articles::FetchService::ENDPOINT }
 
         it "共通502・no-store・request IDを返して再送しない" do
           get path

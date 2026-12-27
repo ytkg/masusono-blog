@@ -6,7 +6,7 @@ RSpec.describe "Api::App::WebPush::Subscriptions", type: :request do
     let(:subscriptions) { [ { endpoint: } ] }
 
     before do
-      allow(Microcms::WebPushSubscriptionsService).to receive(:execute)
+      allow(Microcms::WebPush::SubscriptionsService).to receive(:execute)
         .with(filters: "endpoint[equals]#{endpoint}").and_return(subscriptions)
     end
 
@@ -37,7 +37,7 @@ RSpec.describe "Api::App::WebPush::Subscriptions", type: :request do
     end
 
     it "upstreamの失敗を未購読として扱わない" do
-      allow(Microcms::WebPushSubscriptionsService).to receive(:execute)
+      allow(Microcms::WebPush::SubscriptionsService).to receive(:execute)
         .and_raise(Microcms::FetchContentsService::FetchError.new(status: 503, body: "unavailable"))
 
       get "/api/app/web_push/subscription.json", params: { endpoint: }
@@ -71,13 +71,13 @@ RSpec.describe "Api::App::WebPush::Subscriptions", type: :request do
 
   describe "DELETE /api/app/web_push/subscription.json" do
     before do
-      allow(Microcms::WebPushSubscriptionsService).to receive(:delete_by_endpoint)
+      allow(Microcms::WebPush::SubscriptionsService).to receive(:delete_by_endpoint)
     end
 
     it "Push subscriptionを削除する" do
       delete "/api/app/web_push/subscription.json", params: { endpoint: "https://fcm.googleapis.com/fcm/send/example" }
 
-      expect(Microcms::WebPushSubscriptionsService).to have_received(:delete_by_endpoint).with(endpoint: "https://fcm.googleapis.com/fcm/send/example")
+      expect(Microcms::WebPush::SubscriptionsService).to have_received(:delete_by_endpoint).with(endpoint: "https://fcm.googleapis.com/fcm/send/example")
       expect(response).to have_http_status(:no_content)
       expect(response.headers["Cache-Control"]).to eq("no-store")
     end
@@ -88,7 +88,7 @@ RSpec.describe "Api::App::WebPush::Subscriptions", type: :request do
       expect(response).to have_http_status(:bad_request)
       expect(response.parsed_body.dig("error", "code")).to eq("invalid_request")
       expect(response.headers["Cache-Control"]).to eq("no-store")
-      expect(Microcms::WebPushSubscriptionsService).not_to have_received(:delete_by_endpoint)
+      expect(Microcms::WebPush::SubscriptionsService).not_to have_received(:delete_by_endpoint)
     end
   end
 end

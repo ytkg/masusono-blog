@@ -26,7 +26,6 @@ on:
       - bin/setup
       - .github/scripts/publish-coverage*.cjs
       - .github/workflows/publish-coverage.yml
-      - .github/actions/setup-ruby-410/**
       - .github/workflows/backend-rspec.yml
   pull_request:
     paths:
@@ -51,7 +50,6 @@ on:
       - bin/setup
       - .github/scripts/publish-coverage*.cjs
       - .github/workflows/publish-coverage.yml
-      - .github/actions/setup-ruby-410/**
       - .github/workflows/backend-rspec.yml
 
 jobs:
@@ -68,7 +66,10 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Ruby
-        uses: ./.github/actions/setup-ruby-410
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+          working-directory: .
 
       - name: Set up Node.js
         uses: actions/setup-node@v7

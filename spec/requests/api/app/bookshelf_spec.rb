@@ -5,7 +5,7 @@ RSpec.describe "Bookshelf", type: :request do
   let(:summary) { { isbn: "9784101010014", title: "吾輩は猫である", author: "夏目, 漱石, 1867-1916" } }
 
   before do
-    stub_microcms_get(endpoint: Microcms::FetchArticlesService::ENDPOINT, query: { limit: "100", offset: "0", orders: "-publishedAt" }, contents: [ article ])
+    stub_microcms_get(endpoint: Microcms::Articles::FetchService::ENDPOINT, query: { limit: "100", offset: "0", orders: "-publishedAt" }, contents: [ article ])
     stub_request(:get, Bookshelf::Catalog::ENDPOINT).with(query: { isbn: "9784101010014" }).to_return(body: [ { summary: summary } ].to_json)
   end
 
@@ -17,7 +17,7 @@ RSpec.describe "Bookshelf", type: :request do
   end
 
   it "fetches beyond the first 10 and 100 articles with the public microCMS endpoint" do
-    url = Microcms::FetchArticlesService::ENDPOINT
+    url = Microcms::Articles::FetchService::ENDPOINT
     stub_request(:get, url).with(query: { limit: "100", offset: "0", orders: "-publishedAt" }).to_return(body: { contents: 100.times.map { |i| { id: "plain-#{i}", content: "本文" } }, totalCount: 101, limit: 100, offset: 0 }.to_json)
     stub_request(:get, url).with(query: { limit: "100", offset: "100", orders: "-publishedAt" }).to_return(body: { contents: [ article ], totalCount: 101, limit: 100, offset: 100 }.to_json)
     get "/api/app/bookshelf"
@@ -72,7 +72,7 @@ RSpec.describe "Bookshelf", type: :request do
   end
 
   it "preserves the upstream timeout contract" do
-    stub_request(:get, Microcms::FetchArticlesService::ENDPOINT).with(query: { limit: "100", offset: "0", orders: "-publishedAt" }).to_raise(Faraday::TimeoutError)
+    stub_request(:get, Microcms::Articles::FetchService::ENDPOINT).with(query: { limit: "100", offset: "0", orders: "-publishedAt" }).to_raise(Faraday::TimeoutError)
     get "/api/app/bookshelf"
     expect(response).to have_http_status(:gateway_timeout)
     expect(response.parsed_body.dig("error", "code")).to eq("upstream_timeout")

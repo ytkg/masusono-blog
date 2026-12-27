@@ -10,7 +10,7 @@ module Admin
       render json: result.fetch(:props)
     rescue ArgumentError
       render_admin_error(status: :bad_request, code: "invalid_request", message: "検索条件が正しくありません。")
-    rescue Microcms::FetchManagedArticlesService::FetchError
+    rescue Microcms::Articles::FetchManagedService::FetchError
       render_admin_error(status: :bad_gateway, code: "articles_unavailable", message: "記事を取得できません。時間をおいて再度お試しください。")
     end
   end
