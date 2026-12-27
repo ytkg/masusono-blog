@@ -20,7 +20,7 @@ RSpec.describe "Api::App::Users", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq("application/json")
       expect(response.headers["Cache-Control"]).to eq("no-store")
-      expect(JSON.parse(response.body)).to eq(
+      expect(response.parsed_body).to eq(
         {
           "userId" => "cookie-user",
           "name" => "表示名太郎"
@@ -47,7 +47,7 @@ RSpec.describe "Api::App::Users", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq("application/json")
       expect(response.headers["Cache-Control"]).to eq("no-store")
-      expect(JSON.parse(response.body)).to eq("userId" => "cookie-user", "name" => "表示名太郎")
+      expect(response.parsed_body).to eq("userId" => "cookie-user", "name" => "表示名太郎")
     end
 
     context "未登録の場合" do
@@ -58,7 +58,7 @@ RSpec.describe "Api::App::Users", type: :request do
         get "/api/app/users/cookie-user.json"
 
         expect(response).to have_http_status(:ok)
-        expect(JSON.parse(response.body)).to eq("userId" => "cookie-user", "name" => nil)
+        expect(response.parsed_body).to eq("userId" => "cookie-user", "name" => nil)
       end
     end
 
@@ -75,7 +75,7 @@ RSpec.describe "Api::App::Users", type: :request do
           expect(response.headers["Cache-Control"]).to eq("no-store")
           request_id = response.headers["X-Request-Id"]
           expect(request_id).to be_present
-          expect(JSON.parse(response.body)).to eq(
+          expect(response.parsed_body).to eq(
             "error" => {
               "code" => "upstream_client_error",
               "message" => ApplicationController::ERROR_MESSAGE_BY_CODE.fetch("upstream_client_error"),
@@ -109,7 +109,7 @@ RSpec.describe "Api::App::Users", type: :request do
       expect(response).to have_http_status(:created)
       expect(response.media_type).to eq("application/json")
       expect(response.headers["Cache-Control"]).to eq("no-store")
-      expect(JSON.parse(response.body)).to eq(
+      expect(response.parsed_body).to eq(
         {
           "id" => "u-e329d2ee785ead849d97f03f875fd338",
           "userId" => "cookie-user",
@@ -129,7 +129,7 @@ RSpec.describe "Api::App::Users", type: :request do
       expect(response.headers["ETag"]).to be_nil
       request_id = response.headers["X-Request-Id"]
       expect(request_id).to be_present
-      expect(JSON.parse(response.body)).to eq(
+      expect(response.parsed_body).to eq(
         {
           "error" => {
             "code" => "invalid_request",

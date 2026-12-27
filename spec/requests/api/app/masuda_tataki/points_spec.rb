@@ -15,7 +15,7 @@ RSpec.describe "Masuda tataki points", type: :request do
     submit
     expect(response).to have_http_status(:created)
     expect(response.headers["Cache-Control"]).to eq("no-store")
-    expect(JSON.parse(response.body)).to eq("userId" => "player", "score" => 150)
+    expect(response.parsed_body).to eq("userId" => "player", "score" => 150)
     expect(a_request(:post, Ads::PointsGrantService::ENDPOINT)
       .with(body: { userId: "player", amount: 150 }.to_json)).to have_been_made.once
   end
@@ -49,7 +49,7 @@ RSpec.describe "Masuda tataki points", type: :request do
     submit
     expect(response).to have_http_status(:bad_gateway)
     expect(response.headers["Cache-Control"]).to eq("no-store")
-    expect(JSON.parse(response.body)).to eq("error" => {
+    expect(response.parsed_body).to eq("error" => {
       "code" => "upstream_error", "message" => ApplicationController::ERROR_MESSAGE_BY_CODE.fetch("upstream_error"),
       "request_id" => response.headers["X-Request-Id"]
     })
