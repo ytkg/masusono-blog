@@ -90,6 +90,9 @@ jobs:
       - name: Prepare test database
         run: bin/rails db:prepare
 
+      - name: Build test Vite assets
+        run: VITE_RUBY_MODE=test bundle exec vite build
+
       - name: Run RSpec
         run: bundle exec rspec
 
