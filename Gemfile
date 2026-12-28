@@ -55,7 +55,5 @@ group :development, :test do
 end
 
 group :test do
-  gem "simplecov", require: false
-  gem "rspec-rails"
-  gem "webmock"
+  gem "fast_rspec", "1.2.1"
 end

@@ -8,7 +8,7 @@ CI.run do
   step "Security: Gem audit", "bin/bundler-audit"
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
   step "Tests: Prepare database", "env RAILS_ENV=test bin/rails db:prepare"
-  step "Tests: RSpec", "env RAILS_ENV=test COVERAGE=true bundle exec rspec"
+  step "Tests: RSpec", "env RAILS_ENV=test COVERAGE=true FAST_RSPEC_CONFIRM=0 bundle exec rspec"
   step "Style: Frontend", "npm run lint"
   step "Format: Frontend", "npm run format:check"
   step "Tests: Coverage badges", "node --test .github/scripts/publish-coverage.test.cjs"
