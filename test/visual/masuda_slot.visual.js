@@ -118,8 +118,9 @@ test("slot bonus auto stops at the next ambition time", async ({ page }) => {
   await expect(game.locator(".slot-hit")).toHaveCount(3)
   await expect(page).toHaveScreenshot("slot-bonus.png")
   await game.getByRole("button", { name: "オート消化", exact: true }).click()
-  for (let i = 0; i < 120 && (await game.getByRole("button", { name: "オートを解除" }).count()); i++)
-    await page.clock.runFor(1000)
+  // Advance twice as much simulated time per browser round trip, preserving the 120-second ceiling.
+  for (let i = 0; i < 60 && (await game.getByRole("button", { name: "オートを解除" }).count()); i++)
+    await page.clock.runFor(2000)
   await expect(game.locator(".slot-message")).toHaveText("野望タイム突入！ 50ゲームのチャンス。")
   await expect(game.getByLabel("残高 1301ポイント")).toBeVisible()
   // Auto stopping follows animation frames, so compare the deterministic mode/status here.
@@ -163,14 +164,18 @@ test("slot game over retains retry and help controls", async ({ page }) => {
     Math.random = () => 0.99
     const lever = document.querySelector(".slot-handle")
     const stops = [...document.querySelectorAll(".slot-stop")]
+    // Keep 100ms of reel motion plus at least 160ms of settling.
+    // Trim two 16ms clock frames from the idle gap to keep the same reel positions.
     const timer = setInterval(() => {
       if (document.querySelector(".slot-over")) return clearInterval(timer)
       lever.click()
       setTimeout(() => stops.forEach((stop) => stop.click()), 100)
-    }, 300)
+    }, 268)
   })
-  await page.clock.runFor(101000)
+  await page.clock.runFor(90000)
   await expect(game.getByText("GAME OVER", { exact: true })).toBeVisible()
+  await expect(game.getByLabel("残高 1ポイント")).toBeVisible()
+  await expect(game.getByText("333 G · BONUS 0", { exact: true })).toBeVisible()
   await expect(game.getByRole("button", { name: "1,000ptでやり直す" })).toBeInViewport()
   await expect(page).toHaveScreenshot("slot-gameover.png")
   await game.getByRole("button", { name: "1,000ptでやり直す" }).click()
