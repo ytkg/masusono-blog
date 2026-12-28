@@ -22,7 +22,7 @@
 | 著者情報を更新する | [著者プロフィール更新手順](zukan-profile-update.md) |
 | 限定ロゴを切り替える | [表示設定](display-settings.md) |
 | 本棚の書誌・表紙を確認する | [本棚の設定と削除窓口](bookshelf.md) |
-| ゲームの仕様を調べる | [増田スロット「増田の野望」](games/masuda-slot.md)、[Greed](games/greed.md) |
+| ゲームの仕様を調べる | [Greed](games/greed.md) |
 | 通知を設定・送信する | [Web Push](web-push.md) |
 
 ## デプロイと運用

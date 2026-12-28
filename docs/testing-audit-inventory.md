@@ -122,12 +122,6 @@
 | `app/frontend/features/apps/masudaRun/lib/time.js` | 未照合 | app/frontend/features/apps/masudaRun/lib/time.test.js | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/apps/masudaRun/lib/update.js` | 未照合 | app/frontend/features/apps/masudaRun/lib/update.test.js | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/apps/masudaRun/lib/world.js` | 未照合 | app/frontend/features/apps/masudaRun/lib/world.test.js | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/frontend/features/apps/masudaSlot/MasudaSlotApp.jsx` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/frontend/features/apps/masudaSlot/MasudaSlotGame.jsx` | 未照合 | app/frontend/features/apps/masudaSlot/MasudaSlotGame.test.jsx | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/frontend/features/apps/masudaSlot/SlotHelp.jsx` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/frontend/features/apps/masudaSlot/game.js` | 未照合 | app/frontend/features/apps/masudaSlot/game.test.js | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/frontend/features/apps/masudaSlot/reels.js` | 未照合 | app/frontend/features/apps/masudaSlot/reels.test.js | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `app/frontend/features/apps/masudaSlot/slot.css` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/apps/masudaTataki/MasudaTatakiApp.jsx` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/apps/masudaTataki/MasudaTatakiGame.jsx` | 未照合 | app/frontend/features/apps/masudaTataki/MasudaTatakiGame.test.jsx | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `app/frontend/features/apps/masudaTataki/MasudaTatakiHole.jsx` | 未照合 | app/frontend/features/apps/masudaTataki/MasudaTatakiHole.test.jsx | 契約と既存テストの照合・追加不要理由は未記録。 |
@@ -418,6 +412,5 @@
 | `scripts/check-visual.sh` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `scripts/greed-balance.mjs` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `scripts/push.sh` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
-| `scripts/simulate-masuda-slot.mjs` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `scripts/visual-docs-only.sh` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
 | `vite.config.ts` | 未照合 | — | 契約と既存テストの照合・追加不要理由は未記録。 |
