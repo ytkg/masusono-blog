@@ -1,4 +1,5 @@
 require "rails_helper"
+require "tmpdir"
 
 RSpec.describe Articles::ApplyTagUpdatesFromFileBatch do
   describe ".call" do
@@ -11,7 +12,8 @@ RSpec.describe Articles::ApplyTagUpdatesFromFileBatch do
       )
     end
 
-    let(:updates_path) { Rails.root.join("tmp/spec/tagging/tag-updates.json") }
+    let(:tagging_dir) { Pathname.new(Dir.mktmpdir("tagging-spec-")) }
+    let(:updates_path) { tagging_dir.join("tag-updates.json") }
     let(:apply_batch) { class_double(Articles::ApplyTagUpdatesBatch) }
     let(:backup_batch) { class_double(Articles::BackupToBigqueryBatch) }
     let(:candidates_batch) { class_double(Articles::ExportTaggingCandidatesBatch) }
@@ -53,6 +55,8 @@ RSpec.describe Articles::ApplyTagUpdatesFromFileBatch do
       allow(backup_batch).to receive(:call).and_return(backup_result)
       allow(candidates_batch).to receive(:call).with(limit: "0").and_return(candidates_result)
     end
+
+    after { FileUtils.remove_entry(tagging_dir) }
 
     it "ファイルの更新結果とバックアップと候補一覧を返す" do
       expect(result).to have_attributes(
