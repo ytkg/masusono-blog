@@ -1,4 +1,4 @@
-import { useReducer, useRef, useState } from "react"
+import { useEffect, useReducer, useRef, useState } from "react"
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined"
 import Alert from "@mui/material/Alert"
 import Box from "@mui/material/Box"
@@ -203,6 +203,8 @@ export default function OpeningQuizApp() {
   const [failed, setFailed] = useState(false)
   const [play, dispatch] = useReducer(playReducer, null)
   const request = useRef(null)
+
+  useEffect(() => () => request.current?.abort(), [])
 
   const load = async () => {
     request.current?.abort()
