@@ -32,6 +32,7 @@ export default function useSentenceFeedLayout(items) {
     layout()
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(layout)
     observer?.observe(container)
+    container.querySelectorAll(".sentence-card").forEach((card) => observer?.observe(card))
     window.addEventListener("resize", layout)
     document.fonts?.ready.then(() => {
       if (!disposed) layout()
