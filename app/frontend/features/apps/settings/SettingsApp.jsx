@@ -50,7 +50,7 @@ function NameSection({
   return (
     <SettingsSection label="表示名">
       <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
-        <Box sx={{ flex: 1 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
           {isEditing ? (
             <Box>
               <TextField
@@ -74,8 +74,8 @@ function NameSection({
               {inputError ? <SettingsError id="display-name-error">{inputError}</SettingsError> : null}
             </Box>
           ) : (
-            <Box sx={{ height: fieldHeight, display: "flex", alignItems: "center" }}>
-              <Typography variant="h4" sx={valueSx}>
+            <Box sx={{ minHeight: fieldHeight, display: "flex", alignItems: "center" }}>
+              <Typography variant="h4" sx={{ ...valueSx, overflowWrap: "anywhere" }}>
                 {name}
               </Typography>
             </Box>
