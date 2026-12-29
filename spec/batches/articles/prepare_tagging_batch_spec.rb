@@ -1,4 +1,5 @@
 require "rails_helper"
+require "tmpdir"
 
 RSpec.describe Articles::PrepareTaggingBatch do
   describe ".call" do
@@ -10,7 +11,8 @@ RSpec.describe Articles::PrepareTaggingBatch do
       )
     end
 
-    let(:output_dir) { Rails.root.join("tmp/spec/tagging") }
+    let(:tagging_dir) { Pathname.new(Dir.mktmpdir("tagging-spec-")) }
+    let(:output_dir) { tagging_dir.join("output") }
     let(:backup_batch) { class_double(Articles::BackupToBigqueryBatch) }
     let(:candidates_batch) { class_double(Articles::ExportTaggingCandidatesBatch) }
     let(:backup_result) do
@@ -50,10 +52,11 @@ RSpec.describe Articles::PrepareTaggingBatch do
     end
 
     before do
-      FileUtils.rm_rf(output_dir)
       allow(backup_batch).to receive(:call).and_return(backup_result)
       allow(candidates_batch).to receive(:call).with(limit: "0").and_return(candidates_result)
     end
+
+    after { FileUtils.remove_entry(tagging_dir) }
 
     it "候補とタグ更新とレビュー用ファイルを生成し結果を返す" do
       expect(result).to have_attributes(
