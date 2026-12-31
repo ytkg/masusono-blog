@@ -37,6 +37,14 @@ export default function BlogDetail({ article = null, relatedArticles = [], yearA
 
   return (
     <>
+      <PageContainer component="article">
+        <ArticleCard
+          article={article ?? undefined}
+          mode="detail"
+          relatedArticles={relatedArticles}
+          yearAgoArticles={yearAgoArticles}
+        />
+      </PageContainer>
       <SeoHead
         title={article?.title ?? "ブログ記事"}
         description={metaDescription}
@@ -46,15 +54,6 @@ export default function BlogDetail({ article = null, relatedArticles = [], yearA
         imagePath={ogpImagePath}
         imageAlt={`増田とその他！：${article?.title ?? "ブログ記事"}`}
       />
-
-      <PageContainer component="article">
-        <ArticleCard
-          article={article ?? undefined}
-          mode="detail"
-          relatedArticles={relatedArticles}
-          yearAgoArticles={yearAgoArticles}
-        />
-      </PageContainer>
     </>
   )
 }

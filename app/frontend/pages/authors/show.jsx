@@ -52,14 +52,6 @@ export default function AuthorShow({ author, articles = [] }) {
 
   return (
     <>
-      <SeoHead
-        title={author?.name ?? "著者"}
-        description={
-          author ? `${author.name}の記事とプロフィールをまとめたページです。` : "著者の記事とプロフィールページです。"
-        }
-        canonicalPath={canonicalPath}
-        structuredData={structuredData}
-      />
       <PageContainer id="author">
         <Stack spacing={2.5}>
           {author ? <AuthorProfile author={author} /> : null}
@@ -69,6 +61,14 @@ export default function AuthorShow({ author, articles = [] }) {
           </Stack>
         </Stack>
       </PageContainer>
+      <SeoHead
+        title={author?.name ?? "著者"}
+        description={
+          author ? `${author.name}の記事とプロフィールをまとめたページです。` : "著者の記事とプロフィールページです。"
+        }
+        canonicalPath={canonicalPath}
+        structuredData={structuredData}
+      />
     </>
   )
 }
