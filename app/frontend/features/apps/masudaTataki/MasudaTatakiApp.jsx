@@ -8,7 +8,7 @@ export default function MasudaTatakiApp() {
       title="増田たたき"
       buttonAriaLabel="増田たたきを開く"
       buttonIcon={<SportsEsportsIcon />}
-      contentSx={{ display: "flex", minHeight: 0, overflow: "hidden" }}
+      contentSx={{ display: "flex", minHeight: 0, overflowX: "hidden", overflowY: "auto" }}
     >
       <MasudaTatakiGame />
     </AppsDialogLauncher>

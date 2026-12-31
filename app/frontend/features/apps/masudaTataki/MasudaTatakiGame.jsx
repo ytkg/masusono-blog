@@ -42,7 +42,7 @@ export default function MasudaTatakiGame({ active = true }) {
     <Box
       sx={{
         height: "100%",
-        minHeight: 0,
+        minHeight: "min-content",
         width: "100%",
         maxWidth: 460,
         mx: "auto",
