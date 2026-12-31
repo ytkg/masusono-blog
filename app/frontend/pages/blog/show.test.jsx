@@ -28,6 +28,9 @@ describe("BlogDetail page", () => {
         article={{
           id: "hello-world",
           title: "Hello",
+          author: "著者",
+          authorId: "author-1",
+          publishedDate: "2026/12/31",
           content: `<p>${"あ".repeat(130)}</p>`,
         }}
       />,
@@ -37,6 +40,17 @@ describe("BlogDetail page", () => {
     expect(title).toBe("Hello")
     expect(description).toBe(`${"あ".repeat(120)}…`)
     expect(canonicalPath).toBe("/articles/hello-world")
+    expect(seoMock.mock.calls[0][0].structuredData).toMatchObject({
+      "@type": "BlogPosting",
+      headline: "Hello",
+      datePublished: "2026-12-31",
+      author: {
+        "@type": "Person",
+        name: "著者",
+        url: "https://masusono.com/authors/author-1",
+        "@id": "https://masusono.com/authors/author-1#person",
+      },
+    })
     expect(screen.queryByRole("heading", { name: "ブログ" })).not.toBeInTheDocument()
     expect(screen.getByText("article:detail:Hello")).toBeInTheDocument()
   })
@@ -48,6 +62,7 @@ describe("BlogDetail page", () => {
     expect(title).toBe("ブログ記事")
     expect(description).toBeUndefined()
     expect(canonicalPath).toBe("/")
+    expect(seoMock.mock.calls.at(-1)[0].structuredData).toBeUndefined()
   })
 })
 
@@ -59,4 +74,15 @@ it("SEO本文で文字参照と属性内の記号・段落境界を正しく扱�
 it("SEOの文字数境界で結合絵文字を切らない", () => {
   render(<BlogDetail article={{ id: "joined", content: "あ".repeat(119) + "👨‍👩‍👧‍👦後" }} />)
   expect(seoMock.mock.calls.at(-1)[0].description).toBe("あ".repeat(119) + "…")
+})
+
+it("著者IDや公開日がない場合は値を推測しない", () => {
+  render(<BlogDetail article={{ id: "a", title: "記事", author: "著者", publishedDate: "" }} />)
+  expect(seoMock.mock.calls.at(-1)[0].structuredData).toMatchObject({
+    "@type": "BlogPosting",
+    datePublished: undefined,
+    author: { "@type": "Person", name: "著者", url: undefined, "@id": undefined },
+  })
+  render(<BlogDetail article={{ id: "b", title: "記事" }} />)
+  expect(seoMock.mock.calls.at(-1)[0].structuredData.author).toBeUndefined()
 })

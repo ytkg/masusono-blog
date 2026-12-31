@@ -32,6 +32,24 @@ function ArticlesSectionHeader({ count }) {
 }
 
 export default function AuthorShow({ author, articles = [] }) {
+  const canonicalPath = author ? `/authors/${author.id}` : undefined
+  const profileUrl = author ? `https://masusono.com${canonicalPath}` : undefined
+  const structuredData =
+    author?.id && author.name
+      ? {
+          "@type": "ProfilePage",
+          mainEntity: {
+            "@type": "Person",
+            "@id": `${profileUrl}#person`,
+            name: author.name,
+            url: profileUrl,
+            description: author.bio || undefined,
+            image: author.imageUrl || undefined,
+          },
+          inLanguage: "ja",
+        }
+      : undefined
+
   return (
     <>
       <SeoHead
@@ -39,7 +57,8 @@ export default function AuthorShow({ author, articles = [] }) {
         description={
           author ? `${author.name}の記事とプロフィールをまとめたページです。` : "著者の記事とプロフィールページです。"
         }
-        canonicalPath={author ? `/authors/${author.id}` : undefined}
+        canonicalPath={canonicalPath}
+        structuredData={structuredData}
       />
       <PageContainer id="author">
         <Stack spacing={2.5}>

@@ -13,6 +13,27 @@ function extractMetaDescription(content) {
 export default function BlogDetail({ article = null, relatedArticles = [], yearAgoArticles = [], ogpImagePath }) {
   const metaDescription = extractMetaDescription(article?.content)
   const canonical = article?.id ? `/articles/${article.id}` : "/"
+  const authorUrl = article?.authorId ? `https://masusono.com/authors/${article.authorId}` : undefined
+  const structuredData =
+    article?.id && article.title
+      ? {
+          "@type": "BlogPosting",
+          headline: article.title,
+          description: metaDescription,
+          datePublished: /^\d{4}\/\d{2}\/\d{2}$/.test(article.publishedDate)
+            ? article.publishedDate.replaceAll("/", "-")
+            : undefined,
+          author: article.author
+            ? {
+                "@type": "Person",
+                name: article.author,
+                url: authorUrl,
+                "@id": authorUrl ? `${authorUrl}#person` : undefined,
+              }
+            : undefined,
+          inLanguage: "ja",
+        }
+      : undefined
 
   return (
     <>
@@ -20,6 +41,8 @@ export default function BlogDetail({ article = null, relatedArticles = [], yearA
         title={article?.title ?? "ブログ記事"}
         description={metaDescription}
         canonicalPath={canonical}
+        ogType="article"
+        structuredData={structuredData}
         imagePath={ogpImagePath}
         imageAlt={`増田とその他！：${article?.title ?? "ブログ記事"}`}
       />
