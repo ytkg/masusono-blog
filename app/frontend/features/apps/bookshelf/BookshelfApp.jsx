@@ -129,7 +129,7 @@ export default function BookshelfApp() {
             <DialogTitle id="bookshelf-book-title" sx={{ overflowWrap: "anywhere" }}>
               {selected.title}
             </DialogTitle>
-            <DialogContent sx={{ overflowWrap: "anywhere" }}>
+            <DialogContent sx={{ flexShrink: 0, overflowWrap: "anywhere" }}>
               <Typography sx={{ mb: 2 }}>{selected.author}</Typography>
               {cover && (
                 <Box sx={{ mb: 2 }}>
