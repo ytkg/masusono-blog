@@ -44,3 +44,27 @@ test("media long filename leaves full metadata reachable with enlarged text on a
   await expect(trigger).toBeFocused()
   await expect(page.getByRole("dialog", { name: "管理", exact: true })).toBeVisible()
 })
+
+test("media long alt and tags wrap inside the detail without losing text", async ({ page }) => {
+  const alt = "landscape_".repeat(20)
+  const tag = "photograph_".repeat(15)
+  const { detail } = await openMediaDetail(page, {
+    id: "long-metadata",
+    url: "https://example.com/photo.png",
+    width: 512,
+    height: 512,
+    alt,
+    tags: [tag],
+  })
+  for (const fontSize of ["16px", "24px"]) {
+    await page.evaluate((value) => {
+      document.documentElement.style.fontSize = value
+    }, fontSize)
+    const content = detail.locator(".MuiDialogContent-root")
+    expect(await content.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+    await expect(detail.getByText(`代替テキスト: ${alt}`, { exact: true })).toHaveText(`代替テキスト: ${alt}`)
+    const tags = detail.getByText(`タグ: ${tag}`, { exact: true })
+    await tags.scrollIntoViewIfNeeded()
+    await expect(tags).toBeInViewport({ ratio: 1 })
+  }
+})

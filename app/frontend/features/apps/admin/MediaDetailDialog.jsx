@@ -21,7 +21,7 @@ export default function MediaDetailDialog({ selected, onClose }) {
               <CloseIcon />
             </AuxiliaryIconButton>
           </DialogTitle>
-          <DialogContent sx={{ flexShrink: 0 }}>
+          <DialogContent sx={{ flexShrink: 0, overflowWrap: "anywhere" }}>
             <Box sx={{ height: "min(60vh, 560px)", mb: 2 }}>
               <MediaPreview item={selected} />
             </Box>
