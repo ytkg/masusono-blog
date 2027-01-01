@@ -51,6 +51,27 @@ test("bookshelf spines and detail keyboard navigation", async ({ page }) => {
   await expect(page.getByRole("button", { name: "本棚を開く" })).toBeFocused()
 })
 
+test("bookshelf long title leaves full details reachable with enlarged text on a short screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const book = { ...books[0], title: "長い書名についての説明".repeat(6) }
+  await launch(page, { books: [book], partial: false })
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "24px"
+  })
+  const spine = page.getByRole("button", { name: `${book.title} / 著者 Author Name・共同著者`, exact: true })
+  await spine.click()
+  const detail = page.getByRole("dialog", { name: book.title, exact: true })
+  await expect(detail.getByRole("heading", { name: book.title, exact: true })).toHaveText(book.title)
+  for (const name of [book.articles[0].title, "Amazonでこの版を見る"]) {
+    const link = detail.getByRole("link", { name, exact: true })
+    await link.scrollIntoViewIfNeeded()
+    await expect(link).toBeInViewport({ ratio: 1 })
+  }
+  await detail.getByRole("button", { name: "棚に戻る" }).click()
+  await expect(spine).toBeFocused()
+  await expect(spine).toBeInViewport()
+})
+
 for (const state of ["empty", "error", "partial"]) {
   test(`bookshelf ${state}`, async ({ page }) => {
     await launch(page, { books: state === "partial" ? books.slice(0, 2) : [], partial: state === "partial" })
