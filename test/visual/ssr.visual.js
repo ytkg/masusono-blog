@@ -92,7 +92,27 @@ test("未定義のURLでも初回HTMLで404ページを表示する", async ({ b
   }
 })
 
-for (const path of ["/authors", "/authors/visual-author-1", "/about"]) {
+for (const path of ["/authors", "/authors/visual-author-1"]) {
+  test(`著者ページの初回HTML: ${path}`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
+    try {
+      const page = await newStaticPage(context)
+      const response = await page.goto(path)
+      expect(response.status()).toBe(200)
+      await expect(page.locator("#app[data-server-rendered]")).toBeVisible()
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://masusono.com${path}`)
+      if (path !== "/authors") {
+        const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
+        expect(data["@type"]).toBe("ProfilePage")
+        expect(data.mainEntity.url).toBe(`https://masusono.com${path}`)
+      }
+    } finally {
+      await context.close()
+    }
+  })
+}
+
+for (const path of ["/about"]) {
   test(`SSR対象外の初回HTML: ${path}`, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
     try {

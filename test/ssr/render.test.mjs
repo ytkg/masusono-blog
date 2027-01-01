@@ -105,6 +105,11 @@ test("article initial HTML contains content, links, styles and SEO metadata", as
     assert.match(meta, /property="og:image:alt" content="増田とその他！：SSR記事"/)
     assert.ok(meta.includes(`href="https://masusono.com${url}"`))
     assert.ok(body.includes("puts 1"))
+    const data = JSON.parse(body.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1])
+    assert.equal(data["@type"], "BlogPosting")
+    assert.equal(data.headline, article.title)
+    assert.equal(data.datePublished, "2026-01-15")
+    assert.equal(data.author["@id"], "https://masusono.com/authors/ssr-author#person")
   }
 })
 
@@ -151,7 +156,13 @@ for (const page of [
   test(`${page.component}: production SSR renders page content and its canonical URL without browser globals`, async () => {
     const { head, body } = await render(page.component, page.url, page.props)
     assert.ok(body.includes(page.text), page.component)
-    if (page.component === "authors/show") assert.doesNotMatch(body, /alt="SSR著者のアイコン"/)
+    if (page.component === "authors/show") {
+      assert.doesNotMatch(body, /alt="SSR著者のアイコン"/)
+      const data = JSON.parse(body.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1])
+      assert.equal(data["@type"], "ProfilePage")
+      assert.equal(data.mainEntity["@id"], "https://masusono.com/authors/ssr-author#person")
+      assert.equal(data.mainEntity.description, "紹介本文")
+    }
     assert.match(body, /data-server-rendered/)
     assert.ok(head.join("").includes(`href="https://masusono.com${page.url}"`))
     assert.match(head.join(""), /<title/)

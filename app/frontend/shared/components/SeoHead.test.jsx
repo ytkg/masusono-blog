@@ -51,3 +51,21 @@ describe("SeoHead", () => {
     expect(meta("twitter:card")).toBe("summary_large_image")
   })
 })
+
+it("JSON-LDは記事タイトルのHTMLを実行せず、元の文字列のまま解析できる", () => {
+  const headline = '</script><script>alert("x")</script>'
+  const { container } = render(
+    <SeoHead canonicalPath="/articles/a" ogType="article" structuredData={{ "@type": "BlogPosting", headline }} />,
+  )
+  const script = container.querySelector('script[type="application/ld+json"]')
+  expect(script.textContent).not.toContain("<")
+  expect(JSON.parse(script.textContent)).toEqual({
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    url: "https://masusono.com/articles/a",
+    headline,
+  })
+  const nodes = Children.toArray(headMock.mock.calls.at(-1)[0].children)
+  expect(nodes.find((node) => node.props?.property === "og:type").props.content).toBe("article")
+  expect(nodes.find((node) => node.props?.property === "og:site_name").props.content).toBe("増田とその他！")
+})

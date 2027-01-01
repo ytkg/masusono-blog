@@ -42,7 +42,7 @@ RSpec.describe "Public page SSR", type: :request do
     expect(InertiaRails.configuration.ssr_enabled).to be(true)
   end
 
-  [ "/", "/articles", "/articles/article-1" ].each do |path|
+  [ "/", "/articles", "/articles/article-1", "/authors", "/authors/author-1" ].each do |path|
     it "#{path}の初回レスポンスにSSRの本文とメタ情報を含める" do
       get path, headers: html_headers
 
@@ -55,7 +55,7 @@ RSpec.describe "Public page SSR", type: :request do
     end
   end
 
-  [ "/about", "/authors", "/authors/author-1", "/search", "/others", "/numbers" ].each do |path|
+  [ "/about", "/search", "/others", "/numbers" ].each do |path|
     it "#{path}をSSRしない" do
       get path, headers: html_headers
 
