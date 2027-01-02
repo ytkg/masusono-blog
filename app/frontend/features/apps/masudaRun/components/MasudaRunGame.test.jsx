@@ -10,9 +10,10 @@ vi.mock("../assets/runner.png", () => ({ default: "/player.png" }))
 vi.mock("../assets/other1.webp", () => ({ default: "/short.png" }))
 vi.mock("../assets/other2.webp", () => ({ default: "/tall.png" }))
 
-vi.mock("../hooks/useMasudaRunAssets", () => ({
-  useMasudaRunAssets: vi.fn(),
-}))
+vi.mock("../hooks/useMasudaRunAssets", () => {
+  const imagesRef = { current: {} }
+  return { useMasudaRunAssets: vi.fn(() => imagesRef) }
+})
 
 vi.mock("../hooks/useMasudaRunInput", () => ({
   useMasudaRunInput: vi.fn(() => ({
