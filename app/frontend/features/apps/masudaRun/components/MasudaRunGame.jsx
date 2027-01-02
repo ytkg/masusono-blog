@@ -121,6 +121,8 @@ export default function MasudaRunGame({
   useMasudaRunRestartCooldown(state, restartReadyAt, restartReadyAtRef, setRestartReadyAt)
 
   const restartCooling = state === "gameover" && restartReadyAt > 0
+  const resultLabel = score > roundBest ? "自己ベスト更新！" : "スコア"
+  const result = state === "gameover" ? `${resultLabel} ${score.toLocaleString("ja-JP")} 点` : null
   const board = useMemo(
     () => leaderboard(rankings, rankingsLoading, rankingsError, rankingsFetchError),
     [rankings, rankingsLoading, rankingsError, rankingsFetchError],
@@ -131,9 +133,8 @@ export default function MasudaRunGame({
     imagesRef,
     canvasRef,
     high,
-    score,
     scoreDisplayRef,
-    newBest: score > roundBest,
+    result,
     cooling: restartCooling,
     board,
     showBoard: rankingsOpen,
@@ -193,7 +194,7 @@ export default function MasudaRunGame({
       {!rankingsOpen && (
         <>
           <GameScoreboard score={score} high={high} />
-          <RunOverlay state={state} score={score} newBest={score > roundBest} />
+          <RunOverlay result={result} />
           <GamePrimaryAction
             state={state}
             area={ready ? screen.start : screen.action}

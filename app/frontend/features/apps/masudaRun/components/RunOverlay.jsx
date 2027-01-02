@@ -1,12 +1,10 @@
-export default function RunOverlay({ state, score, newBest }) {
+export default function RunOverlay({ result }) {
   return (
     <div className="run-sr" role="status">
-      {state === "gameover" && (
+      {result && (
         <>
           <strong>GAME OVER</strong>
-          <span>
-            {newBest ? "自己ベスト更新！" : "スコア"} {score.toLocaleString("ja-JP")} 点
-          </span>
+          <span>{result}</span>
         </>
       )}
     </div>

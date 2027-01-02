@@ -65,9 +65,8 @@ export function useRunDisplay({
   imagesRef,
   canvasRef,
   high,
-  score,
   scoreDisplayRef,
-  newBest,
+  result,
   cooling,
   board,
   showBoard,
@@ -83,8 +82,6 @@ export function useRunDisplay({
     if (scrollRef.current) scrollRef.current.scrollTop = 0
     setScroll(0)
   }, [showBoard, layout?.landscape])
-  const result =
-    state === "gameover" ? `${newBest ? "自己ベスト更新！" : "スコア"} ${score.toLocaleString("ja-JP")} 点` : null
 
   // Keep physics and the low-resolution course on their original drawing surface.
   // Only the composited, device-resolution screen is attached to the page.
