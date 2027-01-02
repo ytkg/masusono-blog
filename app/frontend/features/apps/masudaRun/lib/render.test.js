@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { CFG, CHAR_H, CHAR_W } from "./constants"
-import { drawCoast, prepareCoast, drawObstacles, drawPlayer, drawRunnerEffects } from "./render"
+import { drawCoast, prepareCoast, drawObstacles, drawPlayer, drawRunnerEffects, drawGulls } from "./render"
 import { createInitialWorld } from "./world"
 
 describe("走行演出", () => {
@@ -148,4 +148,29 @@ it.each([CFG.SPIN_MS, CFG.SPIN_MS / 2, CFG.SPIN_MS / 4])("回転の残り時間 
   expect(ctx.restore).toHaveBeenCalledOnce()
   expect(ctx.save.mock.invocationCallOrder[0]).toBeLessThan(ctx.rotate.mock.invocationCallOrder[0])
   expect(ctx.drawImage.mock.invocationCallOrder[0]).toBeLessThan(ctx.restore.mock.invocationCallOrder[0])
+})
+
+it("背景画像が未読込の場合は空色でコースを覆う", () => {
+  const ctx = { fillRect: vi.fn(), drawImage: vi.fn() }
+  drawCoast(ctx, null, 0)
+  expect(ctx.fillStyle).toBe("#bfe9f5")
+  expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, CFG.BASE_W, CFG.BASE_H)
+  expect(ctx.drawImage).not.toHaveBeenCalled()
+})
+
+it("3羽の鳥が時間に合わせて左へ移動し、描画後は座標を復元する", () => {
+  const ctx = Object.fromEntries(
+    ["save", "restore", "translate", "scale", "beginPath", "moveTo", "quadraticCurveTo", "fill"].map((key) => [
+      key,
+      vi.fn(),
+    ]),
+  )
+  drawGulls(ctx, 0)
+  const first = ctx.translate.mock.calls.map(([x]) => x)
+  expect(first).toHaveLength(3)
+  expect(ctx.fill).toHaveBeenCalledTimes(3)
+  ctx.translate.mockClear()
+  drawGulls(ctx, 100)
+  expect(ctx.translate.mock.calls.map(([x]) => x)).toEqual(first.map((x) => expect.closeTo(x - 5.6)))
+  expect(ctx.save.mock.calls.length).toBe(ctx.restore.mock.calls.length)
 })

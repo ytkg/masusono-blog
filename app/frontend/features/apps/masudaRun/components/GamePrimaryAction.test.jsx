@@ -20,3 +20,12 @@ it("長押し後の合成clickで二重操作せず、キーボードclickを受
     vi.useRealTimers()
   }
 })
+
+it("Enterキーを押しっぱなしにしてもジャンプが連続しない", () => {
+  const onAction = vi.fn()
+  render(<GamePrimaryAction state="playing" onAction={onAction} />)
+  const button = screen.getByRole("button", { name: "ジャンプ" })
+  expect(fireEvent.keyDown(button, { key: "Enter", repeat: true })).toBe(false)
+  expect(fireEvent.keyDown(button, { key: "Enter", repeat: false })).toBe(true)
+  expect(onAction).not.toHaveBeenCalled()
+})

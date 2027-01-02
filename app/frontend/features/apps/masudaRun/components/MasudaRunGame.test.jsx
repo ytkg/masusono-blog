@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { useEffect } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import MasudaRunGame from "./MasudaRunGame"
+import { AppsLoadingProvider } from "../../shared/AppsLoadingContext"
 import { AppActivityProvider } from "../../shared/AppActivityContext"
 
 vi.mock("../assets/runner.png", () => ({ default: "/player.png" }))
@@ -32,7 +33,9 @@ vi.mock("../hooks/useMasudaRunLoop", () => ({
 }))
 
 vi.mock("./MasudaRunRankings", () => ({
-  default: ({ model }) => <div>{`rankings:${model.rows.length}`}</div>,
+  default: ({ model, onScroll, scrollRef }) => (
+    <div ref={scrollRef} onScroll={onScroll} data-testid="rankings">{`rankings:${model.rows.length}`}</div>
+  ),
 }))
 
 vi.mock("../lib", async () => {
@@ -252,4 +255,38 @@ describe("MasudaRunGame", () => {
     await waitFor(() => expect(replacement).toHaveBeenCalledOnce())
     expect(submit).toHaveBeenCalledOnce()
   })
+})
+
+it("ランキングの読み込みを起動時の待機処理へ伝え、開閉操作を通知する", async () => {
+  useMasudaRunLoopMock.mockReset()
+  const register = vi.fn()
+  const onRankingsChange = vi.fn()
+  const element = (loading, open) => (
+    <AppsLoadingProvider value={register}>
+      <MasudaRunGame
+        rankings={[{ rank: 1, score: 123 }]}
+        rankingsLoading={loading}
+        rankingsError={false}
+        rankingsOpen={open}
+        onRankingsChange={onRankingsChange}
+      />
+    </AppsLoadingProvider>
+  )
+  const { rerender } = render(element(true, false))
+  expect(register).toHaveBeenCalledOnce()
+  let loaded = false
+  register.mock.calls[0][0].then(() => {
+    loaded = true
+  })
+  await Promise.resolve()
+  expect(loaded).toBe(false)
+  rerender(element(false, false))
+  await waitFor(() => expect(loaded).toBe(true))
+  fireEvent.click(screen.getByRole("button", { name: "ランキング" }))
+  expect(onRankingsChange).toHaveBeenLastCalledWith(true)
+  rerender(element(false, true))
+  expect(screen.queryByRole("button", { name: "スタート" })).not.toBeInTheDocument()
+  fireEvent.scroll(screen.getByTestId("rankings"), { target: { scrollTop: 20 } })
+  fireEvent.click(screen.getByRole("button", { name: "タイトルに戻る" }))
+  expect(onRankingsChange).toHaveBeenLastCalledWith(false)
 })
