@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
+import { renderToString } from "react-dom/server"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import useArticleSearchQuery from "./useArticleSearchQuery"
 
 describe("useArticleSearchQuery", () => {
@@ -52,4 +53,18 @@ describe("useArticleSearchQuery", () => {
     const { result } = renderHook(() => useArticleSearchQuery("/search?q=stale"))
     expect(result.current[0]).toBe("current")
   })
+})
+
+it("サーバー側ではURLを読み取り、検索条件の設定でブラウザーのない環境を処理する", () => {
+  function Search() {
+    const [query, replaceQuery] = useArticleSearchQuery("/search?q=old")
+    if (query === "old") replaceQuery("new")
+    return <p>{query}</p>
+  }
+  vi.stubGlobal("window", undefined)
+  try {
+    expect(renderToString(<Search />)).toContain("new")
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

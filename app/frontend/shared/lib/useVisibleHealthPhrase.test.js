@@ -1,5 +1,6 @@
-import { expect, it } from "vitest"
-import { findHealthPhraseRanges } from "./useVisibleHealthPhrase"
+import { act, renderHook } from "@testing-library/react"
+import { expect, it, vi } from "vitest"
+import useVisibleHealthPhrase, { findHealthPhraseRanges } from "./useVisibleHealthPhrase"
 
 function matches(html) {
   const root = document.createElement("main")
@@ -49,3 +50,64 @@ it.each(["<br hidden>", "<div hidden></div>", "<span hidden><br></span>"])(
     expect(matches(`<div>増田とその他${boundary}と、私の体調</div>`)).toEqual(["増田とその他と、私の体調"])
   },
 )
+
+it("実際に見える本文だけで限定ロゴを有効にし、オーバーレイやフッターの背後では無効にする", async () => {
+  const main = document.createElement("main")
+  main.innerHTML = "<p>増田と<strong>その他</strong>と、私の体調</p>"
+  const navigation = document.createElement("nav")
+  navigation.setAttribute("aria-label", "メインナビゲーション")
+  document.body.append(main, navigation)
+  const paragraph = main.querySelector("p")
+  let frame
+  const originalRangeRects = Object.getOwnPropertyDescriptor(Range.prototype, "getClientRects")
+  const originalElementFromPoint = Object.getOwnPropertyDescriptor(document, "elementFromPoint")
+  const restore = (object, key, descriptor) => {
+    if (descriptor) Object.defineProperty(object, key, descriptor)
+    else delete object[key]
+  }
+  const rect = { left: 10, right: 90, top: 20, bottom: 40 }
+  Object.defineProperty(Range.prototype, "getClientRects", { configurable: true, value: () => [rect] })
+  const hit = vi.fn(() => paragraph)
+  Object.defineProperty(document, "elementFromPoint", { configurable: true, value: hit })
+  vi.spyOn(navigation, "getBoundingClientRect").mockReturnValue({ top: 100 })
+  vi.stubGlobal("requestAnimationFrame", (callback) => {
+    frame = callback
+    return 1
+  })
+  vi.stubGlobal("cancelAnimationFrame", vi.fn())
+  const { result, unmount } = renderHook(() => useVisibleHealthPhrase())
+  const refresh = async () => {
+    await act(async () => {
+      window.dispatchEvent(new Event("resize"))
+      frame()
+    })
+  }
+  try {
+    await refresh()
+    expect(result.current).toBe(true)
+    hit.mockReturnValue(navigation)
+    await refresh()
+    expect(result.current).toBe(false)
+    hit.mockReturnValue(paragraph)
+    rect.top = 120
+    rect.bottom = 140
+    await refresh()
+    expect(result.current).toBe(false)
+    rect.top = 20
+    rect.bottom = 40
+    main.style.opacity = "0"
+    await refresh()
+    expect(result.current).toBe(false)
+    main.style.opacity = "1"
+    await refresh()
+    expect(result.current).toBe(true)
+  } finally {
+    unmount()
+    main.remove()
+    navigation.remove()
+    restore(Range.prototype, "getClientRects", originalRangeRects)
+    restore(document, "elementFromPoint", originalElementFromPoint)
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  }
+})

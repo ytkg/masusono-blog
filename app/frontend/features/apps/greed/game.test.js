@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   PRODUCTS,
   total,
@@ -176,4 +176,15 @@ it.each([
   if (payers.join() === "1,0,2") expect(game.score).toBe(-6000)
   expect(reducer(game, { type: "start" }).history).toEqual([])
   expect(reducer({ phase: "title" }, { type: "start" }).history).toEqual([])
+})
+
+it("ストレージが拒否された場合は自己ベストなしで遊べる", () => {
+  const read = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    throw new DOMException("Blocked", "SecurityError")
+  })
+  try {
+    expect(readBest()).toBeNull()
+  } finally {
+    read.mockRestore()
+  }
 })

@@ -184,3 +184,22 @@ it("ハッシュの文字列を検索語として扱わない", () => {
   render(<Header />)
   expect(screen.queryByRole("button", { name: "前のページに戻る" })).not.toBeInTheDocument()
 })
+
+it("履歴がない記事の戻るボタンはホームへ移動する", () => {
+  vi.mocked(usePage).mockReturnValue({ url: "/articles/hello-world" })
+  render(<Header />)
+  const button = screen.getByRole("button", { name: "前のページに戻る" })
+  const assign = vi.fn()
+  const browser = Object.create(window, {
+    history: { value: { length: 1 } },
+    location: { value: { assign } },
+  })
+  vi.stubGlobal("window", browser)
+  try {
+    fireEvent.click(button)
+    expect(assign).toHaveBeenCalledExactlyOnceWith("/")
+  } finally {
+    vi.unstubAllGlobals()
+    vi.mocked(usePage).mockReturnValue({ url: "/" })
+  }
+})
