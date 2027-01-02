@@ -55,8 +55,33 @@ test.afterEach(async ({ page }, testInfo) => {
 test("GA4 hydration, Inertia history and related links", async ({ page, baseURL }) => {
   const queued = []
   let policyChecks = 0
+  const policyTrace = []
+  await page.exposeFunction("recordPolicyTrace", (entry) => policyTrace.push(entry))
   await page.exposeFunction("recordAnalytics", (args) => queued.push(args))
   await page.addInitScript(() => {
+    for (const type of ["before", "start", "finish", "prefetched", "navigate"]) {
+      document.addEventListener(`inertia:${type}`, (event) => {
+        const visit = event.detail?.visit
+        void window.recordPolicyTrace({
+          type,
+          visit: visit && {
+            id: visit.id,
+            url: String(visit.url),
+            prefetch: visit.prefetch,
+            async: visit.async,
+            completed: visit.completed,
+            cancelled: visit.cancelled,
+          },
+        })
+      })
+    }
+    const originalFetch = window.fetch.bind(window)
+    window.fetch = (...args) => {
+      if (String(args[0]?.url ?? args[0]).includes("/api/app/analytics.json")) {
+        void window.recordPolicyTrace({ type: "policy", stack: new Error().stack })
+      }
+      return originalFetch(...args)
+    }
     const dataLayer = []
     dataLayer.push = (...items) => {
       items.forEach((args) => window.recordAnalytics([...args]))
@@ -91,6 +116,7 @@ test("GA4 hydration, Inertia history and related links", async ({ page, baseURL 
   await waitForClientReady(page)
   await expectView(1, article)
   await page.waitForLoadState("networkidle")
+  if (policyChecks !== 1) console.log("POLICY_TRACE", JSON.stringify(policyTrace))
   expect(policyChecks).toBe(1)
   const browserId = (await page.context().cookies()).find(({ name }) => name === "user_id").value
   expect(queued.find(([command]) => command === "config")[2].client_id).toBe(browserId)
@@ -98,6 +124,7 @@ test("GA4 hydration, Inertia history and related links", async ({ page, baseURL 
   await page.getByRole("link", { name: "ホーム", exact: true }).click()
   await expectView(2, "/")
   await page.waitForLoadState("networkidle")
+  if (policyChecks !== 2) console.log("POLICY_TRACE", JSON.stringify(policyTrace))
   expect(policyChecks).toBe(2)
   await page.getByRole("link", { name: "すべての記事を見る" }).click()
   await expectView(3, "/articles")
