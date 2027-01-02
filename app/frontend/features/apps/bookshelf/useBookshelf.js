@@ -10,17 +10,16 @@ async function getJson(url, signal) {
   return response.json()
 }
 
+const emptyState = { books: [], loading: false, error: false }
+
 export default function useBookshelf() {
-  const [state, setState] = useState({ books: [], loading: false, error: false })
+  const [state, setState] = useState(emptyState)
   const [selected, setSelected] = useState(null)
   const [cover, setCover] = useState(null)
-  const covers = useRef(new Map())
-  const coverRateLimited = useRef(false)
-  const coverQueue = useRef(Promise.resolve())
   const session = useRef(null)
   const selectedIsbn = useRef(null)
 
-  useEffect(() => () => session.current?.abort(), [])
+  useEffect(() => () => session.current?.controller.abort(), [])
 
   const load = async (controller) => {
     setState({ books: [], loading: true, error: false })
@@ -45,49 +44,50 @@ export default function useBookshelf() {
   }
 
   const open = () => {
-    session.current?.abort()
-    session.current = new AbortController()
-    covers.current = new Map()
-    coverRateLimited.current = false
-    coverQueue.current = Promise.resolve()
+    session.current?.controller.abort()
+    session.current = {
+      controller: new AbortController(),
+      covers: new Map(),
+      coverRateLimited: false,
+      coverQueue: Promise.resolve(),
+    }
     setSelected(null)
     selectedIsbn.current = null
     setCover(null)
-    return load(session.current)
+    return load(session.current.controller)
   }
 
   const close = () => {
-    session.current?.abort()
-    covers.current.clear()
+    session.current?.controller.abort()
+    session.current?.covers.clear()
     selectedIsbn.current = null
     setSelected(null)
     setCover(null)
-    setState({ books: [], loading: false, error: false })
+    setState(emptyState)
   }
 
   const select = async (book) => {
     setSelected(book)
     selectedIsbn.current = book.isbn
     setCover(null)
-    const controller = session.current
-    if (coverRateLimited.current && !covers.current.has(book.isbn)) return
-    if (!covers.current.has(book.isbn)) {
-      covers.current.set(
-        book.isbn,
-        coverQueue.current
-          .then(() => {
-            if (controller.signal.aborted || coverRateLimited.current) return { cover: null }
-            return getJson(`/api/app/bookshelf/${book.isbn}/cover`, controller.signal)
-          })
-          .then((data) => data.cover)
-          .catch((error) => {
-            if (!controller.signal.aborted && [429, 503].includes(error.status)) coverRateLimited.current = true
-            return null
-          }),
-      )
-      coverQueue.current = covers.current.get(book.isbn)
+    const current = session.current
+    const { controller, covers } = current
+    if (current.coverRateLimited && !covers.has(book.isbn)) return
+    if (!covers.has(book.isbn)) {
+      const pendingCover = current.coverQueue
+        .then(() => {
+          if (controller.signal.aborted || current.coverRateLimited) return { cover: null }
+          return getJson(`/api/app/bookshelf/${book.isbn}/cover`, controller.signal)
+        })
+        .then((data) => data.cover)
+        .catch((error) => {
+          if (!controller.signal.aborted && [429, 503].includes(error.status)) current.coverRateLimited = true
+          return null
+        })
+      covers.set(book.isbn, pendingCover)
+      current.coverQueue = pendingCover
     }
-    const result = await covers.current.get(book.isbn)
+    const result = await covers.get(book.isbn)
     if (!controller.signal.aborted && selectedIsbn.current === book.isbn) setCover(result)
   }
 
@@ -96,10 +96,10 @@ export default function useBookshelf() {
     setSelected(null)
   }
 
-  const retry = () => load(session.current)
+  const retry = () => load(session.current.controller)
 
   const discardCover = () => {
-    covers.current.set(selected.isbn, Promise.resolve(null))
+    session.current.covers.set(selected.isbn, Promise.resolve(null))
     setCover(null)
   }
 
