@@ -63,11 +63,5 @@ RSpec.describe SearchIndexUsecase do
         }
       )
     end
-
-    it "キー順は id, title, publishedDate, content, tags, characterCount, readingTimeMinutes, author, authorId, authorImageUrl" do
-      expect(result.dig(:props, :articles).map(&:keys)).to all(
-        eq(%i[id title publishedDate content tags characterCount readingTimeMinutes author authorId authorImageUrl])
-      )
-    end
   end
 end

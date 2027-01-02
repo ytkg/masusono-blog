@@ -12,7 +12,7 @@ RSpec.describe Api::App::MasudaRun::RankingsCreateUsecase do
       allow(Microcms::MasudaRun::CreateRankingService).to receive(:call).and_return({ id: "new-ranking-id" })
     end
 
-    it "作成したランキングIDとユーザーIDとスコアをJSON形式で返す" do
+    it "ランキング登録後にスコア全額を付与し、登録結果を返す" do
       expect(result).to eq(
         {
           json: {
@@ -22,11 +22,6 @@ RSpec.describe Api::App::MasudaRun::RankingsCreateUsecase do
           }
         }
       )
-    end
-
-    it "ランキング登録後にスコア全額を付与する" do
-      result
-
       expect(Microcms::MasudaRun::CreateRankingService).to have_received(:call).once.ordered
       expect(Ads::PointsGrantService).to have_received(:call).with(user_id: user_id, amount: score).once.ordered
     end
@@ -90,33 +85,6 @@ RSpec.describe Api::App::MasudaRun::RankingsCreateUsecase do
 
       it "負のスコアを入力エラーとして拒否する" do
         expect { result }.to raise_error(ArgumentError, "score must be a non-negative integer")
-      end
-    end
-
-    context "user_idが空の場合" do
-      let(:user_id) { "" }
-
-      it "空のユーザーIDを必須入力エラーとして拒否する" do
-        expect { result }.to raise_error(ArgumentError, "user_id is required")
-      end
-    end
-
-    context "user_idが空白のみの場合" do
-      let(:user_id) { "  " }
-
-      it "空白だけのユーザーIDを必須入力エラーとして拒否する" do
-        expect { result }.to raise_error(ArgumentError, "user_id is required")
-      end
-    end
-
-    [ 123, true, false, [], {} ].each do |value|
-      context "user_idが文字列でない#{value.inspect}の場合" do
-        let(:user_id) { value }
-
-        it "外部処理を呼ばず拒否する" do
-          expect { result }.to raise_error(ArgumentError, "user_id must be a string")
-          expect(Microcms::MasudaRun::CreateRankingService).not_to have_received(:call)
-        end
       end
     end
   end

@@ -23,12 +23,14 @@ RSpec.describe Api::App::WebPush::SubscriptionsCreateUsecase do
       subscription[:endpoint] = "https://example.com/internal"
 
       expect { result }.to raise_error(ArgumentError, "subscription endpoint is invalid")
+      expect(Microcms::WebPush::SubscriptionsService).not_to have_received(:upsert)
     end
 
     it "鍵がないsubscriptionを拒否する" do
       subscription[:keys].delete(:auth)
 
       expect { result }.to raise_error(ArgumentError, "subscription auth is required")
+      expect(Microcms::WebPush::SubscriptionsService).not_to have_received(:upsert)
     end
   end
 end
