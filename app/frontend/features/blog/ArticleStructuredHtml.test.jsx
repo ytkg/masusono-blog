@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from "vitest"
 import ArticleStructuredHtml from "./ArticleStructuredHtml"
 
 vi.mock("./RubyExecutableCodeBlock", () => ({
-  default: ({ code, html }) => (
-    <div data-testid="ruby-runner" data-source-html={html}>
-      {code}
+  default: ({ block }) => (
+    <div data-testid="ruby-runner" data-language={block.languageKey}>
+      {block.code}
     </div>
   ),
 }))
@@ -81,7 +81,7 @@ describe("ArticleStructuredHtml", () => {
 
     view.rerender(<ArticleStructuredHtml html={html} enableRubyRunner />)
     expect(screen.getByTestId("ruby-runner")).toHaveTextContent('puts "hello"')
-    expect(screen.getByTestId("ruby-runner").getAttribute("data-source-html")).toContain('class="lang-ruby"')
+    expect(screen.getByTestId("ruby-runner").getAttribute("data-language")).toBe("ruby")
     expect(screen.getByText("中間")).toBeInTheDocument()
   })
   it("引用・リストの親子構造、属性、コード後の本文を維持する", () => {

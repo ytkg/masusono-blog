@@ -16,8 +16,3 @@ export function buildCodeBlockDataFromElement(codeElement) {
     prismLanguage: language.prismLanguage,
   }
 }
-
-export function buildCodeBlockDataFromHtml(html) {
-  const document = new DOMParser().parseFromString(html, "text/html")
-  return buildCodeBlockDataFromElement(document.body.querySelector("pre > code"))
-}

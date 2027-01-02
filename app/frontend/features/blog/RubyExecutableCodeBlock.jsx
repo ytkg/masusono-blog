@@ -3,7 +3,6 @@ import Box from "@mui/material/Box"
 import StatusAlert from "@/shared/components/StatusAlert"
 import LoadingStatus from "@/shared/components/LoadingStatus"
 import CodeBlock, { CodeBlockRunButton } from "./CodeBlock"
-import { buildCodeBlockDataFromHtml } from "./codeBlockData"
 import { runRubyCode } from "./runRubyCode"
 import { focusVisibleInsetSx } from "../../shared/styles/focusStyles"
 
@@ -40,7 +39,8 @@ function buildOutputText(result) {
   return output || "(出力なし)"
 }
 
-export default function RubyExecutableCodeBlock({ code, html }) {
+export default function RubyExecutableCodeBlock({ block }) {
+  const { code } = block
   const [result, setResult] = useState(null)
   const [isRunning, setIsRunning] = useState(false)
   const [showsRunningWarning, setShowsRunningWarning] = useState(false)
@@ -90,16 +90,13 @@ export default function RubyExecutableCodeBlock({ code, html }) {
 
   const outputText = buildOutputText(result)
   const hasDetails = Boolean(result || isRunning)
-  const block = buildCodeBlockDataFromHtml(html)
 
   return (
     <Box data-testid="ruby-code-runner" sx={runnerSx(hasDetails)}>
-      {block ? (
-        <CodeBlock
-          block={block}
-          action={<CodeBlockRunButton isRunning={isRunning} onClick={isRunning ? handleStop : handleRun} />}
-        />
-      ) : null}
+      <CodeBlock
+        block={block}
+        action={<CodeBlockRunButton isRunning={isRunning} onClick={isRunning ? handleStop : handleRun} />}
+      />
       {isRunning ? <LoadingStatus>実行中...</LoadingStatus> : null}
       {showsRunningWarning ? (
         <StatusAlert severity="warning">
