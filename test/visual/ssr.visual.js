@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { mockExternalAssets, waitForClientReady } from "./helpers"
+import { mockExternalAssets, scrollToHomeBeginnings, waitForClientReady } from "./helpers"
 
 // Service Worker fetches bypass page.route and would defeat the delayed layout checks.
 test.use({ serviceWorkers: "block" })
@@ -212,7 +212,7 @@ test("native article links initialize history before returning home", async ({ p
     await page.getByRole("link", { name: "ホーム", exact: true }).click()
     await expect(page).toHaveURL(/\/$/)
     await expect(page.getByRole("heading", { name: "思い込み" })).toBeVisible()
-    await expect(page.getByRole("combobox", { name: "月" })).toBeVisible()
+    await scrollToHomeBeginnings(page)
     await expect(page.getByTestId("sentence-feed")).toBeVisible()
     await page.goBack()
     await expect(page).toHaveURL(/\/articles\/visual-article-1$/)

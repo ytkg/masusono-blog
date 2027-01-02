@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { expectNoPageOverflow, mockExternalAssets, mockPageProps, waitForClientReady } from "./helpers"
+import { expectNoPageOverflow, mockExternalAssets, mockPageProps, scrollToHomeBeginnings, waitForClientReady } from "./helpers"
 
 test.beforeEach(async ({ page }, testInfo) => {
   const stableSentenceOrder = ["home calendar", "home beginnings", "article focus sentence"].includes(testInfo.title)
@@ -103,6 +103,7 @@ test("home sections and standalone article list", async ({ page }) => {
   await expect(articlesHeading).toBeVisible()
   expect(await titleTopGap(articlesHeading)).toBe(editorialTopGap)
   await expect(page.getByRole("tab")).toHaveCount(0)
+  await page.mouse.move(0, 0)
   await screenshot(page, "articles-feed")
   await page.goBack()
   await expect(page.getByRole("region", { name: "新着" })).toBeVisible()
@@ -138,6 +139,7 @@ async function scrollHomeSection(page, section) {
 test("home calendar", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-01-12T12:00:00+09:00"))
   await openPage(page, "/")
+  await scrollToHomeBeginnings(page)
   const day = page.getByRole("button", { name: /^1月12日、記事/ })
   await expect(day).toHaveAttribute("aria-pressed", "false")
   await expect(day).toHaveAttribute("aria-current", "date")
@@ -167,6 +169,7 @@ test("home calendar", async ({ page }) => {
 
 test("home beginnings", async ({ page }) => {
   await openPage(page, "/")
+  await scrollToHomeBeginnings(page)
   await expect(page.locator(".sentence-card").first()).toBeVisible()
   await scrollHomeSection(page, page.getByRole("region", { name: "書き出し" }))
   await screenshot(page, "home-beginnings")
@@ -558,7 +561,7 @@ test("article body spacing and expansion", async ({ page }) => {
   await expect(expand).toHaveCSS("height", "18px")
   await expect(expand).toHaveCSS("padding", "0px")
   await expect(expand).toHaveCSS("border-width", "0px")
-  await expect(page.getByText(/駅を出て.*…$/)).toHaveCSS("line-height", "28.8px")
+  await expect(page.getByRole("region", { name: "新着" }).locator("p").filter({ hasText: /駅を出て.*…$/ })).toHaveCSS("line-height", "28.8px")
   await screenshot(page, "article-body-collapsed")
   await expand.click()
   const expandedBody = page.getByTestId("article-body-html").first()
@@ -964,7 +967,7 @@ for (const target of ["title", "author", "sentence"]) {
     await openPage(page, "/")
     await expect(page.getByRole("heading", { name: "思い込み" })).toBeVisible()
     if (target === "sentence") {
-      await expect(page.getByRole("combobox", { name: "月" })).toBeVisible()
+      await scrollToHomeBeginnings(page)
     }
     const link = target === "title"
       ? page.getByRole("heading", { name: "週末の散歩で見つけたもの" }).getByRole("link")
