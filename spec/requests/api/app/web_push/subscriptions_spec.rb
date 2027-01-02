@@ -54,15 +54,15 @@ RSpec.describe "Api::App::WebPush::Subscriptions", type: :request do
     end
 
     before do
-      allow(Api::App::WebPush::SubscriptionsCreateUsecase).to receive(:call).and_return(
-        { json: { id: "subscription-id" } }
-      )
+      allow(Microcms::WebPush::SubscriptionsService).to receive(:upsert).and_return(id: "subscription-id")
     end
 
     it "Push subscriptionを登録する" do
       post "/api/app/web_push/subscription.json", params: { subscription: }
 
-      expect(Api::App::WebPush::SubscriptionsCreateUsecase).to have_received(:call).with(subscription: kind_of(ActionController::Parameters))
+      expect(Microcms::WebPush::SubscriptionsService).to have_received(:upsert).with(
+        endpoint: subscription[:endpoint], p256dh: "key", auth: "auth"
+      )
       expect(response).to have_http_status(:created)
       expect(response.headers["Cache-Control"]).to eq("no-store")
       expect(response.parsed_body).to eq({ "id" => "subscription-id" })

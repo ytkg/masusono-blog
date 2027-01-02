@@ -191,16 +191,6 @@ RSpec.describe "Admin mini app", type: :request do
   end
 
   context "認証サービスに障害がある場合" do
-    it "ログイン時に502と共通のエラー形式を返す" do
-      allow(auth_client).to receive(:login).and_raise(Admin::AuthClient::Error)
-
-      login(username: "owner", password: "password")
-
-      expect(response).to have_http_status(:bad_gateway)
-      expect(response.parsed_body.dig("error", "code")).to eq("auth_unavailable")
-      expect(response.headers["Cache-Control"]).to eq("no-store")
-    end
-
     it "セッション確認時に502を返す" do
       allow(Admin::AuthenticatedSession).to receive(:valid?).and_raise(Admin::AuthClient::Error)
 

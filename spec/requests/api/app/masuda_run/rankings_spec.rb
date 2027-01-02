@@ -126,8 +126,10 @@ RSpec.describe "Api::App::MasudaRun::Rankings", type: :request do
       end
     end
 
-    it "不正リクエスト時は400を返す" do
-      allow(Api::App::MasudaRun::RankingsCreateUsecase).to receive(:call).and_raise(ArgumentError, "user_id is required")
+    it "フォーム送信でuserIdが欠けている場合は書き込まず400を返す" do
+      allow(Api::App::MasudaRun::RankingsCreateUsecase).to receive(:call).and_call_original
+      allow(Microcms::MasudaRun::CreateRankingService).to receive(:call)
+      allow(Ads::PointsGrantService).to receive(:call)
 
       post "/api/app/masuda_run/rankings.json", params: params
 
@@ -146,6 +148,8 @@ RSpec.describe "Api::App::MasudaRun::Rankings", type: :request do
           }
         }
       )
+      expect(Microcms::MasudaRun::CreateRankingService).not_to have_received(:call)
+      expect(Ads::PointsGrantService).not_to have_received(:call)
     end
   end
 end
