@@ -80,7 +80,7 @@ export default function AppsDialogLauncher({
 }) {
   const [open, setOpen] = useState(false)
   const [isTransitioning, setIsTransitioning] = useState(false)
-  const [isTransitionComplete, setIsTransitionComplete] = useState(false)
+  const isTransitionComplete = open && !isTransitioning
   const { registerLoadingTask, resetLoadingTasks, isContentVisible, loadingTaskCount, completedTaskCount } =
     useAppLoadingTasks(isTransitionComplete)
   const [transitionOrigin, setTransitionOrigin] = useState({
@@ -98,7 +98,7 @@ export default function AppsDialogLauncher({
   const dialogPaperSx = paperSx ? [dialogPaperBaseSx, paperSx] : dialogPaperBaseSx
   const interactionSx = { pointerEvents: isTransitioning ? "none" : "auto" }
   const dialogBodySx = contentSx ? [dialogBodyBaseSx, contentSx, interactionSx] : [dialogBodyBaseSx, interactionSx]
-  const isActive = open && isContentVisible && !isTransitioning
+  const isActive = isTransitionComplete && isContentVisible
 
   const updateTransitionOrigin = () => {
     const rect = launcherButton?.getBoundingClientRect()
@@ -115,7 +115,6 @@ export default function AppsDialogLauncher({
 
   const handleOpen = () => {
     updateTransitionOrigin()
-    setIsTransitionComplete(false)
     resetLoadingTasks()
     setIsTransitioning(true)
     const opening = onOpen?.(registerLoadingTask)
@@ -125,7 +124,6 @@ export default function AppsDialogLauncher({
 
   const handleClose = () => {
     updateTransitionOrigin()
-    setIsTransitionComplete(false)
     setIsTransitioning(true)
     setOpen(false)
     onClose?.()
@@ -133,7 +131,6 @@ export default function AppsDialogLauncher({
 
   const handleEntered = () => {
     setIsTransitioning(false)
-    setIsTransitionComplete(true)
     window.dispatchEvent(new Event("resize"))
   }
 
