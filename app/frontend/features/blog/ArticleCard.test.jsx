@@ -147,19 +147,29 @@ describe("ArticleCard", () => {
     ).toBeTruthy()
   })
 
-  it.each(["list", "detail"])("%sモードでは候補が0件なら関連記事の枠を表示しない", (mode) => {
-    render(<ArticleCard mode={mode} article={{ id: "current", title: "閲覧中", content: "<p>本文</p>" }} />)
+  it("詳細では関連記事と1年前の記事の候補が空なら枠を表示しない", () => {
+    render(
+      <ArticleCard
+        mode="detail"
+        article={{ id: "current", title: "閲覧中", content: "<p>本文</p>" }}
+        relatedArticles={[{ tag: "散歩", articles: [] }]}
+        yearAgoArticles={[]}
+      />,
+    )
     expect(screen.queryByRole("region", { name: "散歩の記事" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("region", { name: "1年前の記事" })).not.toBeInTheDocument()
   })
 
-  it("一覧には関連記事を表示しない", () => {
+  it("一覧には関連記事と1年前の記事を表示しない", () => {
     render(
       <ArticleCard
         article={{ id: "current", title: "閲覧中", content: "<p>本文</p>" }}
         relatedArticles={[{ tag: "散歩", articles: [{ id: "related", title: "関連記事のタイトル" }] }]}
+        yearAgoArticles={[{ id: "past", title: "過去" }]}
       />,
     )
     expect(screen.queryByRole("region", { name: "散歩の記事" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("region", { name: "1年前の記事" })).not.toBeInTheDocument()
   })
 
   it("1年前の記事は関連記事の下に全件表示し、重複も許容してクリックを計測する", () => {
@@ -191,16 +201,6 @@ describe("ArticleCard", () => {
     fireEvent(link, new MouseEvent("auxclick", { bubbles: true, button: 2 }))
     expect(trackYearAgoArticleClick).toHaveBeenCalledTimes(2)
     expect(trackYearAgoArticleClick).toHaveBeenLastCalledWith("current", "d", 4)
-  })
-
-  it.each(["list", "detail"])("%sで1年前の記事が空なら枠を表示しない", (mode) => {
-    render(<ArticleCard mode={mode} article={{ id: "current", title: "本文" }} />)
-    expect(screen.queryByRole("region", { name: "1年前の記事" })).not.toBeInTheDocument()
-  })
-
-  it("一覧では1年前の記事を表示しない", () => {
-    render(<ArticleCard article={{ id: "current", title: "本文" }} yearAgoArticles={[{ id: "past", title: "過去" }]} />)
-    expect(screen.queryByRole("region", { name: "1年前の記事" })).not.toBeInTheDocument()
   })
 
   function mockClipboard() {
@@ -520,7 +520,7 @@ describe("ArticleCard", () => {
     expect(screen.getByTestId("article-meta-author")).toHaveStyle({ fontWeight: "700" })
   })
 
-  it("plain presentation では著者名から著者ページへ遷移できる", () => {
+  it("plain presentation では著者名とアイコンから著者ページへ遷移できる", () => {
     render(
       <ArticleCard
         article={{
@@ -535,6 +535,7 @@ describe("ArticleCard", () => {
     )
 
     expect(screen.getByTestId("article-meta-author")).toHaveAttribute("href", "/authors/9wgrey2lh3")
+    expect(screen.getByRole("link", { name: "増田の著者ページへ" })).toHaveAttribute("href", "/authors/9wgrey2lh3")
   })
 
   it("plain presentation では日付付近に文字数と読了目安を表示する", () => {
@@ -571,23 +572,6 @@ describe("ArticleCard", () => {
     )
 
     expect(screen.getByTestId("article-list-meta")).toHaveTextContent("120字・約0.5分")
-  })
-
-  it("plain presentation では著者アイコンから著者ページへ遷移できる", () => {
-    render(
-      <ArticleCard
-        article={{
-          id: "hello-world",
-          title: "Hello",
-          publishedDate: "2026/03/09",
-          author: "増田",
-          authorId: "9wgrey2lh3",
-          content: "<p>本文です</p>",
-        }}
-      />,
-    )
-
-    expect(screen.getByRole("link", { name: "増田の著者ページへ" })).toHaveAttribute("href", "/authors/9wgrey2lh3")
   })
 
   it("plain presentation ではAPI由来の著者画像URLをアイコンに使う", () => {
