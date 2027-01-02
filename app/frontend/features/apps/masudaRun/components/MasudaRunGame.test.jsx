@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { useEffect } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { canvasContext, mockPath2D } from "@/test/canvasContext"
 import MasudaRunGame from "./MasudaRunGame"
 import { AppsLoadingProvider } from "../../shared/AppsLoadingContext"
 import { AppActivityProvider } from "../../shared/AppActivityContext"
@@ -9,9 +10,10 @@ vi.mock("../assets/runner.png", () => ({ default: "/player.png" }))
 vi.mock("../assets/other1.webp", () => ({ default: "/short.png" }))
 vi.mock("../assets/other2.webp", () => ({ default: "/tall.png" }))
 
-vi.mock("../hooks/useMasudaRunAssets", () => ({
-  useMasudaRunAssets: vi.fn(),
-}))
+vi.mock("../hooks/useMasudaRunAssets", () => {
+  const imagesRef = { current: {} }
+  return { useMasudaRunAssets: vi.fn(() => imagesRef) }
+})
 
 vi.mock("../hooks/useMasudaRunInput", () => ({
   useMasudaRunInput: vi.fn(() => ({
@@ -259,12 +261,17 @@ describe("MasudaRunGame", () => {
 
 it("ランキングの読み込みを起動時の待機処理へ伝え、開閉操作を通知する", async () => {
   useMasudaRunLoopMock.mockReset()
+  mockPath2D()
+  const ctx = canvasContext()
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx)
+  vi.spyOn(HTMLCanvasElement.prototype, "clientWidth", "get").mockReturnValue(390)
+  vi.spyOn(HTMLCanvasElement.prototype, "clientHeight", "get").mockReturnValue(775)
   const register = vi.fn()
   const onRankingsChange = vi.fn()
   const element = (loading, open) => (
     <AppsLoadingProvider value={register}>
       <MasudaRunGame
-        rankings={[{ rank: 1, score: 123 }]}
+        rankings={[{ rank: 1, score: 123, name: "選手", rankedAt: "1/1" }]}
         rankingsLoading={loading}
         rankingsError={false}
         rankingsOpen={open}
@@ -286,7 +293,12 @@ it("ランキングの読み込みを起動時の待機処理へ伝え、開閉�
   expect(onRankingsChange).toHaveBeenLastCalledWith(true)
   rerender(element(false, true))
   expect(screen.queryByRole("button", { name: "スタート" })).not.toBeInTheDocument()
+  const initialY = ctx.fillText.mock.calls.findLast(([label]) => label === "選手")[2]
+  ctx.fillText.mockClear()
   fireEvent.scroll(screen.getByTestId("rankings"), { target: { scrollTop: 20 } })
+  expect(ctx.fillText.mock.calls.find(([label]) => label === "選手")[2]).toBeLessThan(initialY)
   fireEvent.click(screen.getByRole("button", { name: "タイトルに戻る" }))
   expect(onRankingsChange).toHaveBeenLastCalledWith(false)
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })

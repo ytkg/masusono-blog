@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
 import OpeningQuizApp from "./OpeningQuizApp"
 
@@ -53,11 +53,11 @@ it("5問に回答して正誤と記事へのリンクを確認し、結果から
     const answer = index === 0 ? wrong : correct
     fireEvent.click(screen.getByRole("button", { name: answer }))
     const result = screen.getByRole("status")
-    expect(result).toHaveTextContent(index === 0 ? "不正解" : "正解")
+    expect(within(result).getByText(index === 0 ? "不正解" : "正解", { exact: true })).toBeInTheDocument()
     expect(result).toHaveTextContent(correct)
     if (index === 0) {
       fireEvent.click(screen.getByRole("button", { name: correct }))
-      expect(result).toHaveTextContent("不正解")
+      expect(within(result).getByText("不正解", { exact: true })).toBeInTheDocument()
     }
     expect(screen.getByRole("link", { name: "記事を読む ↗" })).toHaveAttribute("href", `/articles/${n}`)
     fireEvent.click(screen.getByRole("button", { name: index === 4 ? "結果を見る" : "次の問題 →" }))

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import Search from "./search"
 
@@ -14,8 +14,12 @@ vi.mock("../shared/components/SeoHead", () => ({
 vi.mock("../features/blog/ArticlesList", () => ({
   default: ({ articles, emptyMessage }) => (
     <div data-testid="articles-list">
-      articles:{articles.length}
-      {emptyMessage ? ` empty:${emptyMessage}` : null}
+      {articles.length === 0 ? emptyMessage : null}
+      <ul>
+        {articles.map((article) => (
+          <li key={article.id}>{article.title}</li>
+        ))}
+      </ul>
     </div>
   ),
 }))
@@ -38,6 +42,11 @@ describe("Search page", () => {
       content: "<p>本と生活の話です</p>",
     },
   ]
+
+  const resultTitles = () =>
+    within(screen.getByTestId("articles-list"))
+      .queryAllByRole("listitem")
+      .map((item) => item.textContent)
 
   beforeEach(() => {
     window.scrollTo = vi.fn()
@@ -91,7 +100,7 @@ describe("Search page", () => {
     )
 
     expect(screen.getByRole("textbox", { name: "記事を検索" })).toHaveValue("<Ruby>")
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:1")
+    expect(resultTitles()).toEqual(["サンプル"])
     expect(screen.queryByText("タグから探す")).not.toBeInTheDocument()
   })
 
@@ -110,11 +119,11 @@ describe("Search page", () => {
     )
 
     fireEvent.click(screen.getByRole("button", { name: label }))
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:1")
+    expect(resultTitles()).toEqual(["対象"])
     fireEvent.click(screen.getByRole("button", { name: "検索語をクリア" }))
     expect(screen.getByRole("button", { name: label })).toBeInTheDocument()
     fireEvent.change(screen.getByRole("textbox", { name: "記事を検索" }), { target: { value: "<missing>" } })
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:0")
+    expect(resultTitles()).toEqual([])
   })
 
   it("検索語が空なら著者候補をタグ候補より上に表示し、クリックで著者検索する", () => {
@@ -205,7 +214,7 @@ describe("Search page", () => {
     expect(screen.queryByText("著者から探す")).not.toBeInTheDocument()
     expect(screen.queryByText("タグから探す")).not.toBeInTheDocument()
     expect(screen.queryByText("1件")).not.toBeInTheDocument()
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:1")
+    expect(resultTitles()).toEqual(["読書メモ"])
   })
 
   it("@付きの検索語は著者だけを検索対象にする", () => {
@@ -214,7 +223,7 @@ describe("Search page", () => {
     render(<Search articles={articles} />)
 
     expect(screen.getByRole("textbox", { name: "記事を検索" })).toHaveValue("@その他1")
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:1")
+    expect(resultTitles()).toEqual(["読書メモ"])
   })
 
   it("空白区切りの AND 検索で記事を絞り込む", () => {
@@ -223,7 +232,7 @@ describe("Search page", () => {
     render(<Search articles={articles} />)
 
     expect(screen.getByRole("textbox", { name: "記事を検索" })).toHaveValue("本 暮らし")
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:1")
+    expect(resultTitles()).toEqual(["読書メモ"])
   })
 
   it("OR 検索で記事を絞り込む", () => {
@@ -232,7 +241,7 @@ describe("Search page", () => {
     render(<Search articles={articles} />)
 
     expect(screen.getByRole("textbox", { name: "記事を検索" })).toHaveValue("遠足 OR 暮らし")
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:2")
+    expect(resultTitles()).toEqual(["増田の遠足", "読書メモ"])
   })
 
   it("検索語の変更を URL に反映し、クリアで空状態に戻る", () => {
@@ -245,7 +254,7 @@ describe("Search page", () => {
     expect(window.location.pathname).toBe("/search")
     expect(window.location.search).toBe("?q=%E5%A2%97%E7%94%B0")
     expect(screen.queryByText("1件")).not.toBeInTheDocument()
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:1")
+    expect(resultTitles()).toEqual(["増田の遠足"])
 
     fireEvent.click(screen.getByRole("button", { name: "検索語をクリア" }))
 
@@ -262,7 +271,7 @@ describe("Search page", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "記事を検索" }), { target: { value: "見つからない" } })
 
     expect(screen.queryByText("0件")).not.toBeInTheDocument()
-    expect(screen.getByText("articles:0 empty:該当する記事はありません。")).toBeInTheDocument()
+    expect(screen.getByText("該当する記事はありません。")).toBeInTheDocument()
   })
 
   it("タグで記事を絞り込む", () => {
@@ -271,7 +280,7 @@ describe("Search page", () => {
     render(<Search articles={articles} />)
 
     expect(screen.getByRole("textbox", { name: "記事を検索" })).toHaveValue("#暮らし")
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:1")
+    expect(resultTitles()).toEqual(["読書メモ"])
   })
 
   it("#付きの検索語はタグだけを検索対象にする", () => {
@@ -280,7 +289,7 @@ describe("Search page", () => {
     render(<Search articles={articles} />)
 
     expect(screen.getByRole("textbox", { name: "記事を検索" })).toHaveValue("#生活")
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:0")
+    expect(resultTitles()).toEqual([])
   })
 
   it("read:N は読了目安がN分以内の記事だけを検索対象にする", () => {
@@ -289,7 +298,7 @@ describe("Search page", () => {
     render(<Search articles={articles} />)
 
     expect(screen.getByRole("textbox", { name: "記事を検索" })).toHaveValue("read:1")
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:1")
+    expect(resultTitles()).toEqual(["増田の遠足"])
   })
 
   it("read:N+ は読了目安がN分以上の記事だけを検索対象にする", () => {
@@ -298,7 +307,7 @@ describe("Search page", () => {
     render(<Search articles={articles} />)
 
     expect(screen.getByRole("textbox", { name: "記事を検索" })).toHaveValue("read:5+")
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:1")
+    expect(resultTitles()).toEqual(["読書メモ"])
   })
 
   it("read:N-M は読了目安がN分より長くM分以内の記事だけを検索対象にする", () => {
@@ -312,6 +321,6 @@ describe("Search page", () => {
     render(<Search articles={rangedArticles} />)
 
     expect(screen.getByRole("textbox", { name: "記事を検索" })).toHaveValue("read:1-2")
-    expect(screen.getByTestId("articles-list")).toHaveTextContent("articles:1")
+    expect(resultTitles()).toEqual(["中くらい"])
   })
 })

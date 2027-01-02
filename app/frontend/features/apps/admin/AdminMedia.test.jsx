@@ -196,7 +196,11 @@ it("一覧取得失敗後の再試行と同じ検索条件の再送信で最新�
     has_more: false,
     page: 1,
   }
-  const fetch = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(jsonResponse(payload))
+  const fetch = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValueOnce(jsonResponse(payload))
+    .mockResolvedValue(jsonResponse({ ...payload, media: [{ id: "latest", url: "https://example.com/latest.pdf" }] }))
   vi.stubGlobal("fetch", fetch)
   render(<AdminMedia onBack={vi.fn()} onUnauthorized={vi.fn()} />)
   expect(await screen.findByRole("alert")).toBeInTheDocument()
@@ -204,7 +208,9 @@ it("一覧取得失敗後の再試行と同じ検索条件の再送信で最新�
   await screen.findByRole("button", { name: "first.pdfの詳細を表示" })
   fireEvent.click(screen.getByRole("button", { name: "検索" }))
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(3))
-  fireEvent.click(await screen.findByRole("button", { name: "first.pdfの詳細を表示" }))
+  fireEvent.click(await screen.findByRole("button", { name: "latest.pdfの詳細を表示" }))
+  expect(screen.queryByRole("button", { name: "first.pdfの詳細を表示" })).not.toBeInTheDocument()
+  expect(screen.getByRole("dialog", { name: "latest.pdf" })).toBeInTheDocument()
   fireEvent.click(screen.getByRole("button", { name: "メディア詳細を閉じる" }))
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
 })

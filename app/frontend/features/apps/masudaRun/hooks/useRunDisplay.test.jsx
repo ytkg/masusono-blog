@@ -47,7 +47,16 @@ it("描画面を端末の解像度に合わせ、タイトル・ランキング�
     scoreDisplayRef: { current: 10 },
   }
   const control = { current: null }
-  const board = leaderboard([{ rank: 1, score: 12, name: "選手", rankedAt: "1/1" }], false, false)
+  const board = leaderboard(
+    Array.from({ length: 10 }, (_, index) => ({
+      rank: index + 1,
+      score: 12,
+      name: `選手${index + 1}`,
+      rankedAt: "1/1",
+    })),
+    false,
+    false,
+  )
   function Harness({ state = "ready", showBoard = false, active = true, result = null }) {
     const display = useRunDisplay({ ...refs, active, state, high: 5, result, cooling: false, board, showBoard })
     useImperativeHandle(control, () => display, [display])
@@ -87,9 +96,13 @@ it("描画面を端末の解像度に合わせ、タイトル・ランキング�
   rerender(<Harness showBoard />)
   expect(ctx.fillText.mock.calls.map(([label]) => label)).toContain("‹　タイトルに戻る")
   const scroll = screen.getByTestId("scroll")
+  expect(ctx.fillText.mock.calls.map(([label]) => label)).toContain("選手1")
+  const initialY = ctx.fillText.mock.calls.find(([label]) => label === "選手3")[2]
+  ctx.fillText.mockClear()
   scroll.scrollTop = 80
   fireEvent.scroll(scroll)
-  expect(scroll.scrollTop).toBe(80)
+  expect(ctx.fillText.mock.calls.map(([label]) => label)).not.toContain("選手1")
+  expect(ctx.fillText.mock.calls.find(([label]) => label === "選手3")[2]).toBeLessThan(initialY)
 
   ctx.fillText.mockClear()
   rerender(<Harness state="playing" />)
