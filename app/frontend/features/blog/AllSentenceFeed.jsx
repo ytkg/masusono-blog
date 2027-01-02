@@ -6,12 +6,12 @@ import { fetchSentenceArticles } from "./feedRequests"
 import SentenceFeed from "./SentenceFeed"
 
 export default function AllSentenceFeed() {
-  const { data: articles, failed, retry } = useRememberedFeed("home-sentence-articles", fetchSentenceArticles)
+  const { data: articles, failed, retry, loadRef } = useRememberedFeed("home-sentence-articles", fetchSentenceArticles)
 
   if (articles !== null) return <SentenceFeed articles={articles} hasMore={false} />
 
   return (
-    <Box sx={{ py: 2, textAlign: "center" }}>
+    <Box ref={loadRef} sx={{ py: 2, textAlign: "center" }}>
       <Typography role="status" color="text.secondary">
         {failed ? "記事を読み込めませんでした。" : "記事を読み込んでいます…"}
       </Typography>

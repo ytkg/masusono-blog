@@ -3,7 +3,7 @@ import useRememberedFeed from "./useRememberedFeed"
 import { fetchCalendarGroups } from "./feedRequests"
 
 export default function useCalendarFeed() {
-  const { data: groups, failed, retry } = useRememberedFeed("home-calendar", fetchCalendarGroups)
+  const { data: groups, failed, retry, loadRef } = useRememberedFeed("home-calendar", fetchCalendarGroups)
   const [todayMonth, todayDay] = new Date()
     .toLocaleDateString("en-US", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric" })
     .split("/")
@@ -21,5 +21,5 @@ export default function useCalendarFeed() {
     commitSelection({ ...selection, day })
   }
 
-  return { groups, selection, todayMonth, todayDay, failed, retry, changeMonth, selectDay }
+  return { groups, selection, todayMonth, todayDay, failed, retry, loadRef, changeMonth, selectDay }
 }

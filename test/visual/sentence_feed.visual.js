@@ -1,7 +1,31 @@
 import { expect, test } from "@playwright/test"
-import { mockPageProps, openPage } from "./helpers"
+import { mockPageProps, openPage, scrollToHomeBeginnings } from "./helpers"
 
 test.use({ serviceWorkers: "block" })
+
+test("home fetches offscreen feeds only when the visitor scrolls near them", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 500 })
+  const requests = { calendar: 0, sentence: 0 }
+  await context.route("**/api/app/calendar_articles", (route) => {
+    requests.calendar += 1
+    return route.continue()
+  })
+  await context.route("**/api/app/sentence_articles", (route) => {
+    requests.sentence += 1
+    return route.continue()
+  })
+  await openPage(page, "/")
+  await expect(page.getByRole("region", { name: "こよみ" })).not.toBeInViewport()
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  expect(requests).toEqual({ calendar: 0, sentence: 0 })
+
+  await scrollToHomeBeginnings(page)
+  await expect(page.getByTestId("sentence-feed")).toBeVisible()
+  expect(requests).toEqual({ calendar: 1, sentence: 1 })
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await scrollToHomeBeginnings(page)
+  expect(requests).toEqual({ calendar: 1, sentence: 1 })
+})
 
 test("home beginnings waits for all periods and retries without displaying recent candidates", async ({
   page,
@@ -22,6 +46,7 @@ test("home beginnings waits for all periods and retries without displaying recen
     return route.fulfill(shouldFail ? { status: 500, json: {} } : { json: { articles } })
   })
   await openPage(page, "/")
+  await scrollToHomeBeginnings(page)
   const cards = page.locator(".sentence-card")
   await expect(page.getByText("記事を読み込めませんでした。")).toBeVisible()
   await expect(cards).toHaveCount(0)
@@ -50,6 +75,7 @@ test("home beginnings keeps cards separate when text grows and shrinks without r
   await context.route("**/api/app/sentence_articles", (route) => route.fulfill({ json: { articles } }))
   await page.clock.install()
   await openPage(page, "/")
+  await scrollToHomeBeginnings(page)
   const cards = page.locator(".sentence-card")
   await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(80)
   // Finish the reveal-state timer so its one-time re-layout cannot hide stale positions.

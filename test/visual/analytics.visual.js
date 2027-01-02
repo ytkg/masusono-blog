@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test"
-import { mockExternalAssets, waitForClientReady } from "./helpers"
+import { mockExternalAssets, scrollToHomeBeginnings, waitForClientReady } from "./helpers"
 
 const historyLogs = new WeakMap()
 
@@ -177,7 +177,7 @@ test("excluded browser never loads or initializes Google across reload and histo
   await page.getByRole("link", { name: "ホーム", exact: true }).click()
   await expect(page).toHaveURL("https://masusono.com/")
   await expect(page.getByRole("heading", { name: "思い込み" })).toBeVisible()
-  await expect(page.getByRole("combobox", { name: "月" })).toBeVisible()
+  await scrollToHomeBeginnings(page)
   await expect(page.getByTestId("sentence-feed")).toBeVisible()
   await page.goBack()
   await expect(page).toHaveURL("https://masusono.com/articles/visual-article-1")
