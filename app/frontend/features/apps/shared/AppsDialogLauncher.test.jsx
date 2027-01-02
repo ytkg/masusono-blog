@@ -176,6 +176,15 @@ it("ゲームは読込と遷移の完了後だけ有効になり、閉じ始め�
     fireEvent.click(screen.getByRole("button", { name: "閉じる" }))
     expect(screen.getByTestId("activity")).toHaveTextContent("false")
     expect(screen.getByTestId("app-content")).toHaveAttribute("inert")
+    await act(async () => vi.advanceTimersByTimeAsync(300))
+
+    fireEvent.click(screen.getByRole("button", { name: "ゲームを開く" }))
+    expect(screen.getByTestId("activity")).toHaveTextContent("false")
+    await act(async () => vi.advanceTimersByTimeAsync(500))
+    await act(async () => vi.advanceTimersByTimeAsync(499))
+    expect(screen.getByTestId("activity")).toHaveTextContent("false")
+    await act(async () => vi.advanceTimersByTimeAsync(1))
+    expect(screen.getByTestId("activity")).toHaveTextContent("true")
   } finally {
     unmount()
     vi.useRealTimers()
