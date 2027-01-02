@@ -144,3 +144,15 @@ it("Cookieを取得できない場合はモーダル内に理由を表示する"
   fireEvent.click(await screen.findByRole("button", { name: "閉じる" }, { timeout: 2000 }))
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
 })
+
+it("コピーエラーを閉じた場合は通知を消し、再試行を送信しない", async () => {
+  const writeText = vi.fn().mockRejectedValue(new Error("denied"))
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
+  render(<ArticleActions article={{ id: "a" }} />)
+  fireEvent.click(screen.getByRole("button", { name: "記事メニューを開く" }))
+  fireEvent.click(screen.getByRole("menuitem", { name: "記事URLをコピー" }))
+  expect(await screen.findByText("記事URLをコピーできませんでした")).toBeInTheDocument()
+  fireEvent.click(screen.getByRole("button", { name: "閉じる" }))
+  await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument())
+  expect(writeText).toHaveBeenCalledOnce()
+})

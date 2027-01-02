@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { StrictMode } from "react"
-import { SettingsContent } from "./SettingsApp"
+import SettingsApp, { SettingsContent } from "./SettingsApp"
 import { AppsLoadingProvider } from "../shared/AppsLoadingContext"
 import { getWebPushState, subscribeToWebPush, unsubscribeFromWebPush } from "./webPush"
 
@@ -373,4 +373,19 @@ describe("SettingsContent", () => {
     await act(async () => old.resolve({ supported: true, subscribed: false, permission: "default" }))
     expect(toggle).toBeChecked()
   })
+})
+
+it("設定アプリを開くと現在のユーザー名とロゴ設定を表示する", async () => {
+  document.cookie = "user_id=cookie-user; Path=/"
+  getWebPushState.mockResolvedValue({ supported: true, subscribed: false, permission: "default" })
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ name: "表示名太郎" }) }))
+  try {
+    render(<SettingsApp />)
+    fireEvent.click(screen.getByRole("button", { name: "設定を開く" }))
+    expect(await screen.findByRole("switch", { name: "期間限定ロゴ" }, { timeout: 2500 })).toBeInTheDocument()
+    expect(await screen.findByText("表示名太郎")).toBeInTheDocument()
+  } finally {
+    document.cookie = "user_id=; Max-Age=0; Path=/"
+    vi.unstubAllGlobals()
+  }
 })

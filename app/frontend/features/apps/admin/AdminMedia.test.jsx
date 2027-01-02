@@ -188,3 +188,23 @@ describe("AdminMedia", () => {
     expect(screen.queryByText(/画像サイズ:/)).not.toBeInTheDocument()
   })
 })
+
+it("一覧取得失敗後の再試行と同じ検索条件の再送信で最新一覧を表示し、詳細を閉じられる", async () => {
+  const payload = {
+    media: [{ id: "first", url: "https://example.com/first.pdf" }],
+    total_count: 1,
+    has_more: false,
+    page: 1,
+  }
+  const fetch = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(jsonResponse(payload))
+  vi.stubGlobal("fetch", fetch)
+  render(<AdminMedia onBack={vi.fn()} onUnauthorized={vi.fn()} />)
+  expect(await screen.findByRole("alert")).toBeInTheDocument()
+  fireEvent.click(screen.getByRole("button", { name: "再試行" }))
+  await screen.findByRole("button", { name: "first.pdfの詳細を表示" })
+  fireEvent.click(screen.getByRole("button", { name: "検索" }))
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(3))
+  fireEvent.click(await screen.findByRole("button", { name: "first.pdfの詳細を表示" }))
+  fireEvent.click(screen.getByRole("button", { name: "メディア詳細を閉じる" }))
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+})

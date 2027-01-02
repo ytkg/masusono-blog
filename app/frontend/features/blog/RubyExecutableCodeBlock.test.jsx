@@ -140,3 +140,20 @@ it("実行を停止して再実行でき、古い実行結果が混入しない"
   await act(async () => finishOld({ stdout: "old", stderr: "" }))
   expect(screen.getByTestId("ruby-code-runner-output")).toHaveTextContent("new")
 })
+
+it("実行が長引く場合に停止の案内が出て、停止すると消える", () => {
+  vi.useFakeTimers()
+  try {
+    runRubyCode.mockReturnValueOnce(new Promise(() => {}))
+    render(<RubyExecutableCodeBlock block={rubyBlock("loop {}")} />)
+    fireEvent.click(screen.getByRole("button", { name: "▶ 実行" }))
+    act(() => vi.advanceTimersByTime(2999))
+    expect(screen.queryByText(/実行が長引いています/)).not.toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(1))
+    expect(screen.getByRole("alert")).toHaveTextContent("実行が長引いています")
+    fireEvent.click(screen.getByRole("button", { name: "■ 停止" }))
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  } finally {
+    vi.useRealTimers()
+  }
+})

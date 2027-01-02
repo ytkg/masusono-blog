@@ -60,3 +60,8 @@ it("追加ページが重なっても初出順と既存データ、カーソル�
   expect(state).toMatchObject({ page: 2, hasMore: false, nextToken: null, totalCount: 3 })
   expect(first.items).toEqual([{ id: "a", title: "original" }])
 })
+
+it("未対応の操作が渡されても現在の一覧を変更しない", () => {
+  const state = loaded(initialAdminListState, [{ id: "first" }], 1)
+  expect(adminListReducer(state, { type: "unknown" })).toBe(state)
+})
