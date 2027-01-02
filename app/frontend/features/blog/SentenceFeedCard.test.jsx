@@ -17,6 +17,9 @@ it.each([
 ])("文字数が%dの書き出しはカード内に収まるよう文字サイズを調整する", (length, fontSize) => {
   const sentence = "文".repeat(length)
   render(<SentenceFeedCard article={{ id: "first" }} hasRevealed sentence={sentence} revealDelay={0} />)
-  expect(screen.getByText(sentence)).toHaveStyle({ fontSize })
+  const actual = getComputedStyle(screen.getByText(sentence)).fontSize
+  const rootPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const actualPx = Number.parseFloat(actual) * (actual.endsWith("rem") ? rootPx : 1)
+  expect(actualPx).toBeCloseTo(Number.parseFloat(fontSize) * rootPx)
   expect(screen.getByRole("link", { name: sentence })).toHaveAttribute("href", "/articles/first")
 })
