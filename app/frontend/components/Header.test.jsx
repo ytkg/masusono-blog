@@ -106,17 +106,13 @@ describe("Header", () => {
     vi.mocked(usePage).mockReturnValue({ url: "/" })
   })
 
-  it("通常ページでは戻るボタンを表示しない", () => {
+  it("トップページでは戻る・検索・設定を表示しない", () => {
     render(<Header />)
 
     expect(screen.queryByRole("button", { name: "前のページに戻る" })).not.toBeInTheDocument()
     expect(screen.queryByText(/\d{2}\/\d{2}/)).not.toBeInTheDocument()
-  })
-
-  it("トップページでも検索ボタンを表示しない", () => {
-    render(<Header />)
-
     expect(screen.queryByRole("link", { name: "記事を検索" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "設定を開く" })).not.toBeInTheDocument()
   })
 
   it("個別記事ページでは戻るボタンを表示し、前のページへ戻る", () => {
@@ -170,12 +166,6 @@ describe("Header", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "前のページに戻る" })).toBeInTheDocument()
     })
-  })
-
-  it("ヘッダー右側に設定リンクを表示しない", () => {
-    render(<Header />)
-
-    expect(screen.queryByRole("link", { name: "設定を開く" })).not.toBeInTheDocument()
   })
 })
 

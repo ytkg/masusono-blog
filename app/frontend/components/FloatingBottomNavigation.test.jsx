@@ -36,7 +36,6 @@ describe("FloatingBottomNavigation", () => {
     expect(screen.getByText("数字").closest("a")).toHaveAttribute("href", "/numbers")
     expect(screen.getByText("その他！").closest("a")).toHaveAttribute("href", "/others")
     expect(screen.queryByText("ブログ")).not.toBeInTheDocument()
-    expect(screen.getByText("ホーム").closest(".Mui-selected")).not.toBeNull()
     expect(screen.getByRole("link", { name: "ホーム" })).toHaveAttribute("aria-current", "page")
     expect(screen.getByRole("link", { name: "検索" })).not.toHaveAttribute("aria-current")
     expect(screen.queryByText(/©/)).not.toBeInTheDocument()
@@ -80,12 +79,6 @@ describe("FloatingBottomNavigation", () => {
       position: "fixed",
       overflow: "hidden",
     })
-  })
-
-  it("ホームの直後に検索タブを表示する", () => {
-    vi.mocked(usePage).mockReturnValue({ url: "/" })
-
-    render(<FloatingBottomNavigation />)
 
     const home = screen.getByRole("link", { name: "ホーム", exact: true })
     expect(home.nextElementSibling).toBe(screen.getByRole("link", { name: "検索", exact: true }))
@@ -96,7 +89,7 @@ describe("FloatingBottomNavigation", () => {
 
     render(<FloatingBottomNavigation />)
 
-    expect(screen.getByText("検索").closest(".Mui-selected")).not.toBeNull()
+    expect(screen.getByRole("link", { name: "検索" })).toHaveAttribute("aria-current", "page")
   })
 
   it("著者ページでは著者タブを選択する", () => {
@@ -104,7 +97,7 @@ describe("FloatingBottomNavigation", () => {
 
     render(<FloatingBottomNavigation />)
 
-    expect(screen.getByText("著者").closest(".Mui-selected")).not.toBeNull()
+    expect(screen.getByRole("link", { name: "著者" })).toHaveAttribute("aria-current", "page")
   })
 
   it("著者配下以外の前方一致パスでは著者タブを選択しない", () => {
@@ -112,7 +105,7 @@ describe("FloatingBottomNavigation", () => {
 
     render(<FloatingBottomNavigation />)
 
-    expect(screen.getByText("著者").closest(".Mui-selected")).toBeNull()
+    expect(screen.getByRole("link", { name: "著者" })).not.toHaveAttribute("aria-current")
   })
 
   it.each(["/articles", "/articles/post-1"])("記事一覧・詳細で記事タブを選ぶ: %s", (url) => {
@@ -126,7 +119,7 @@ describe("FloatingBottomNavigation", () => {
 
     render(<FloatingBottomNavigation />)
 
-    expect(document.querySelector(".Mui-selected")).toBeNull()
+    expect(screen.getAllByRole("link").filter((link) => link.hasAttribute("aria-current"))).toHaveLength(0)
   })
 
   it("数字ページでは数字タブを選択する", () => {
@@ -134,7 +127,7 @@ describe("FloatingBottomNavigation", () => {
 
     render(<FloatingBottomNavigation />)
 
-    expect(screen.getByText("数字").closest(".Mui-selected")).not.toBeNull()
+    expect(screen.getByRole("link", { name: "数字" })).toHaveAttribute("aria-current", "page")
   })
 
   it("その他ページではその他タブを選択する", () => {
@@ -142,12 +135,12 @@ describe("FloatingBottomNavigation", () => {
 
     render(<FloatingBottomNavigation />)
 
-    expect(screen.getByText("その他！").closest(".Mui-selected")).not.toBeNull()
+    expect(screen.getByRole("link", { name: "その他！" })).toHaveAttribute("aria-current", "page")
   })
 })
 
 it.each(["/search#results", "/search?q=ruby#results"])("ハッシュ付きURLでも現在のナビを選択する: %s", (url) => {
   vi.mocked(usePage).mockReturnValue({ url })
   render(<FloatingBottomNavigation />)
-  expect(screen.getByText("検索").closest(".Mui-selected")).not.toBeNull()
+  expect(screen.getByRole("link", { name: "検索" })).toHaveAttribute("aria-current", "page")
 })
