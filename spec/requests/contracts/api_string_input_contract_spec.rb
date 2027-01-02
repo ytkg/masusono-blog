@@ -17,6 +17,8 @@ RSpec.describe "API string input contract", type: :request do
         post path, params: valid.merge(field => value), as: :json
 
         expect(response).to have_http_status(:bad_request)
+        expect(response.media_type).to eq("application/json")
+        expect(response.headers["X-Request-Id"]).to be_present
         expect(response.headers["Cache-Control"]).to eq("no-store")
         expect(response.headers["ETag"]).to be_nil
         expect(response.parsed_body).to eq("error" => {

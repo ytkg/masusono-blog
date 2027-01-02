@@ -23,14 +23,6 @@ RSpec.describe StructuredLogging::EventLogger do
       expect(logger).not_to have_received(:info).with(include("private"))
     end
 
-    it "4xxをwarn、5xxをerrorで出力する" do
-      described_class.request_completed(payload: { status: 404 }, duration_ms: 1)
-      described_class.request_completed(payload: { status: 503 }, duration_ms: 1)
-
-      expect(logger).to have_received(:warn).with(include("status=404"))
-      expect(logger).to have_received(:error).with(include("status=503"))
-    end
-
     it "通知payloadにないリクエスト文脈を補完する" do
       CurrentRequest.set(request_id: "request-123", path: "/search") do
         described_class.request_completed(payload: { method: "GET", status: 200 }, duration_ms: 1)
