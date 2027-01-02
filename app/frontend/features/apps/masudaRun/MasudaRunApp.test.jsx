@@ -13,18 +13,21 @@ vi.mock("./hooks/useRankings", () => ({
 }))
 
 vi.mock("../shared/AppsDialogLauncher", () => ({
-  default: ({ title, onOpen, onClose, children }) => (
+  default: ({ title, titleAccessory, onOpen, onClose, children }) => (
     <div>
       <button onClick={() => void onOpen()}>{title}</button>
       <button onClick={onClose}>閉じる</button>
+      {titleAccessory}
       {children}
     </div>
   ),
 }))
 
 vi.mock("./components/MasudaRunGame", () => ({
-  default: ({ onScoreSubmit, rankings }) => (
+  default: ({ onScoreSubmit, rankings, onStart, rankingsOpen }) => (
     <div>
+      <button onClick={onStart}>スタート</button>
+      {rankingsOpen && <div>ランキング表示中</div>}
       <button onClick={() => void onScoreSubmit(1234)}>submit-score</button>
       <div>{`rankings:${rankings?.length ?? 0}`}</div>
     </div>
@@ -94,4 +97,22 @@ describe("MasudaRunApp", () => {
     fireEvent.click(screen.getByRole("button", { name: "submit-score" }))
     expect(submitRanking).toHaveBeenCalledTimes(1)
   })
+})
+
+it("開始後はヘッダーからランキングを開き、ゲームに戻れる", () => {
+  vi.mocked(useRankings).mockReturnValue({
+    rankings: [],
+    rankingsLoading: false,
+    rankingsError: false,
+    refreshRankings: vi.fn(),
+    submitRanking: vi.fn(),
+  })
+  render(<MasudaRunApp />)
+  fireEvent.click(screen.getByRole("button", { name: "増田RUN 2" }))
+  expect(screen.queryByText("ランキング")).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole("button", { name: "スタート" }))
+  fireEvent.click(screen.getByText("ランキング"))
+  expect(screen.getByText("ランキング表示中")).toBeInTheDocument()
+  fireEvent.click(screen.getByText("ゲームに戻る"))
+  expect(screen.queryByText("ランキング表示中")).not.toBeInTheDocument()
 })

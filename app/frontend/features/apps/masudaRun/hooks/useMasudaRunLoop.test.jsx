@@ -1,3 +1,4 @@
+import { canvasContext } from "@/test/canvasContext"
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
 import { createInitialWorld, CFG, HIGH_SCORE_KEY, RESTART_DELAY_MS } from "../lib"
@@ -46,12 +47,14 @@ it("30/60/120Hzで同じ時間後のジャンプ・障害物移動・スコア�
     world.player.vy = CFG.JUMP_VY
     world.player.jumps = 1
     world.obstacles = [{ x: 1000, y: world.groundY - 10, w: 10, h: 10 }]
+    world.clouds = [{ x: 100, y: 20, w: 30, h: 15, alpha: 0.5, speed: 0.1 }]
+    const ctx = canvasContext()
     const refs = Object.fromEntries(
       ["scoreRef", "scoreDisplayRef", "restartReadyAtRef", "scaleRef"].map((key) => [key, { current: 0 }]),
     )
     Object.assign(refs, {
       worldRef: { current: world },
-      canvasRef: { current: { getContext: () => ({ setTransform() {}, clearRect() {} }) } },
+      canvasRef: { current: { getContext: () => ctx } },
       canvasWrapRef: { current: {} },
       imagesRef: { current: {} },
       reqRef: {},
@@ -68,6 +71,8 @@ it("30/60/120Hzで同じ時間後のジャンプ・障害物移動・スコア�
       }),
     )
     for (let index = 1; index <= hz / 2; index++) act(() => frame((index * 1000) / hz))
+    expect(ctx.createRadialGradient).toHaveBeenCalled()
+    expect(ctx.globalAlpha).toBe(0.5)
     const snapshot = [world.t, world.player.y, world.obstacles[0].x, refs.scoreRef.current]
     unmount()
     return snapshot
