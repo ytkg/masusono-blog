@@ -37,7 +37,7 @@ it("改行を含む本文のRubyコードを表示した内容のまま実行す
     />,
   )
   const block = screen.getByRole("region", { name: "Rubyのコード" })
-  expect(block.querySelectorAll("[data-code-line]")).toHaveLength(2)
+  expect(block.querySelectorAll("pre > code > [data-code-line]")).toHaveLength(2)
   fireEvent.click(screen.getByRole("button", { name: "▶ 実行" }))
   expect(runRubyCode.mock.calls.at(-1)[0]).toBe('# comment\n  puts "ok"')
 })
