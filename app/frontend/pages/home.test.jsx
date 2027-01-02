@@ -56,6 +56,41 @@ it("ホームに4つのセクションを順に表示し、新着から記事一
   expect(requestJson.mock.calls.map(([url]) => url)).toEqual([calendarEndpoint, sentenceEndpoint])
 })
 
+it("画面に近づいたセクションだけ取得し、繰り返し検知しても再取得しない", async () => {
+  const observers = new Map()
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(callback) {
+        this.callback = callback
+      }
+      observe(element) {
+        observers.set(element.closest("section").getAttribute("aria-labelledby"), this.callback)
+      }
+      disconnect() {}
+    },
+  )
+  render(<Home />)
+  expect(requestJson).not.toHaveBeenCalled()
+
+  await act(async () => {
+    observers.get("home-calendar")([{ isIntersecting: false }])
+    observers.get("home-beginnings")([{ isIntersecting: false }])
+  })
+  expect(requestJson).not.toHaveBeenCalled()
+
+  await act(async () => {
+    observers.get("home-calendar")([{ isIntersecting: true }])
+    observers.get("home-calendar")([{ isIntersecting: true }])
+  })
+  expect(requestJson.mock.calls.map(([url]) => url)).toEqual([calendarEndpoint])
+  expect(screen.queryByTestId("sentence-feed")).not.toBeInTheDocument()
+
+  await act(async () => observers.get("home-beginnings")([{ isIntersecting: true }]))
+  expect(requestJson.mock.calls.map(([url]) => url)).toEqual([calendarEndpoint, sentenceEndpoint])
+  expect(await screen.findByTestId("sentence-feed")).toBeInTheDocument()
+})
+
 describe("Home sentence feed", () => {
   it("書き出しの候補を新着とは別に取得する", async () => {
     const all = Array.from({ length: 120 }, (_, index) => ({ id: `article-${index}`, content: "本文。" }))

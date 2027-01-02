@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import Button from "@mui/material/Button"
 import LeaderboardRounded from "@mui/icons-material/LeaderboardRounded"
 import ArrowUpwardRounded from "@mui/icons-material/ArrowUpwardRounded"
@@ -13,9 +13,15 @@ export default function MasudaRunApp() {
   const [started, setStarted] = useState(false)
   const [rankingsOpen, setRankingsOpen] = useState(false)
   const [enabled, setEnabled] = useState(false)
-  const { rankings, rankingsLoading, error, rankingsError, refreshRankings, submitRanking } = useRankings(enabled)
+  // Pause during closing and resume before the explicit refresh when reopening.
+  const openRef = useRef(false)
+  const { rankings, rankingsLoading, error, rankingsError, refreshRankings, submitRanking } = useRankings(
+    enabled,
+    () => !openRef.current,
+  )
 
   const loadRankings = async () => {
+    openRef.current = true
     setStarted(false)
     setRankingsOpen(false)
     if (!enabled) {
@@ -45,6 +51,9 @@ export default function MasudaRunApp() {
       buttonAriaLabel="増田RUN 2を開く"
       buttonIcon={<DirectionsRunIcon />}
       onOpen={loadRankings}
+      onClose={() => {
+        openRef.current = false
+      }}
       titleAccessory={
         started && (
           <Button

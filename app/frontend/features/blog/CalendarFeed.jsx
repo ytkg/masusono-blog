@@ -14,11 +14,11 @@ const calendarAccent = "#765ba3"
 const monthLengths = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 export default function CalendarFeed() {
-  const { groups, selection, todayMonth, todayDay, failed, retry, changeMonth, selectDay } = useCalendarFeed()
+  const { groups, selection, todayMonth, todayDay, failed, retry, loadRef, changeMonth, selectDay } = useCalendarFeed()
 
   if (groups === null) {
     return (
-      <Box sx={{ py: 2, textAlign: "center" }}>
+      <Box ref={loadRef} sx={{ py: 2, textAlign: "center" }}>
         <Typography role="status" color="text.secondary">
           {failed ? "記事を読み込めませんでした。" : "記事を読み込んでいます…"}
         </Typography>

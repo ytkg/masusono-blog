@@ -3,8 +3,8 @@ import { postJson } from "@/shared/lib/fetchJson"
 
 const RANKINGS_ENDPOINT = "/api/app/masuda_run/rankings.json"
 
-export default function useRankings(enabled) {
-  const { data, error, isLoading, mutate } = useApiSWR(RANKINGS_ENDPOINT, enabled)
+export default function useRankings(enabled, isPaused) {
+  const { data, error, isLoading, mutate } = useApiSWR(RANKINGS_ENDPOINT, enabled, { isPaused })
 
   const submitRanking = async (score, userId) => {
     await postJson(RANKINGS_ENDPOINT, { score, userId })

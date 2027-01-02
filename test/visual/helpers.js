@@ -68,3 +68,12 @@ export async function openPage(page, path) {
 export async function expectNoPageOverflow(page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize().width)
 }
+
+
+// Scroll through the preceding calendar before the sentence feed so its layout
+// has settled when a test reaches the second lazy section.
+export async function scrollToHomeBeginnings(page) {
+  await page.getByRole("region", { name: "こよみ" }).scrollIntoViewIfNeeded()
+  await expect(page.getByRole("combobox", { name: "月" })).toBeVisible()
+  await page.getByRole("region", { name: "書き出し" }).scrollIntoViewIfNeeded()
+}

@@ -13,9 +13,10 @@ vi.mock("./hooks/useRankings", () => ({
 }))
 
 vi.mock("../shared/AppsDialogLauncher", () => ({
-  default: ({ title, onOpen, children }) => (
+  default: ({ title, onOpen, onClose, children }) => (
     <div>
       <button onClick={() => void onOpen()}>{title}</button>
+      <button onClick={onClose}>閉じる</button>
       {children}
     </div>
   ),
@@ -31,7 +32,7 @@ vi.mock("./components/MasudaRunGame", () => ({
 }))
 
 describe("MasudaRunApp", () => {
-  it("初回 open で有効化し、その後は refresh する", async () => {
+  it("開いた時のみランキング取得を許可し、閉じている間は休止して再開時に更新する", async () => {
     const refreshRankings = vi.fn().mockResolvedValue(undefined)
     vi.mocked(useRankings).mockImplementation((enabled) => ({
       rankings: [],
@@ -44,16 +45,23 @@ describe("MasudaRunApp", () => {
 
     render(<MasudaRunApp />)
 
-    expect(useRankings).toHaveBeenCalledWith(false)
+    expect(useRankings).toHaveBeenCalledWith(false, expect.any(Function))
+    expect(useRankings.mock.lastCall[1]()).toBe(true)
     fireEvent.click(screen.getByRole("button", { name: "増田RUN 2" }))
 
     await waitFor(() => {
-      expect(useRankings).toHaveBeenLastCalledWith(true)
+      expect(useRankings).toHaveBeenLastCalledWith(true, expect.any(Function))
+      expect(useRankings.mock.lastCall[1]()).toBe(false)
     })
 
+    fireEvent.click(screen.getByRole("button", { name: "閉じる" }))
+    expect(useRankings.mock.lastCall[1]()).toBe(true)
+    expect(refreshRankings).not.toHaveBeenCalled()
+
     fireEvent.click(screen.getByRole("button", { name: "増田RUN 2" }))
 
     await waitFor(() => {
+      expect(useRankings.mock.lastCall[1]()).toBe(false)
       expect(refreshRankings).toHaveBeenCalledTimes(1)
     })
   })
