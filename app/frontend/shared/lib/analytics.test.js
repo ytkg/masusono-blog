@@ -218,29 +218,32 @@ describe("analytics", () => {
     expect(browser["ga-disable-G-5930S30RWS"]).toBe(true)
   })
 
-  it("先読みだけの完了時は判定せず、実際の訪問では判定APIを呼び出す", async () => {
-    const handlers = {}
-    browser.addEventListener = vi.fn()
-    analytics.installAnalyticsNavigation({
-      on: (name, handler) => {
-        handlers[name] = handler
-      },
-    })
-    const url = "https://masusono.com/articles/b"
-    const prefetch = { detail: { visit: { id: 1, url, prefetch: true, async: true } } }
-    await analytics.trackPageView("A")
-    handlers.before(prefetch)
-    handlers.finish(prefetch)
-    expect(fetch).toHaveBeenCalledOnce()
-    expect(browser["ga-disable-G-5930S30RWS"]).toBe(false)
-    const visit = { detail: { visit: { id: 2, url } } }
-    handlers.before(visit)
-    browser.location = new URL(url)
-    await analytics.trackPageView("B")
-    handlers.finish(visit)
-    expect(fetch).toHaveBeenCalledTimes(2)
-    expect(events().map(([, , parameters]) => parameters.page_title)).toEqual(["A", "B"])
-  })
+  it.each([true, false])(
+    "先読みだけの完了時（prefetch: %s）は判定せず、実際の訪問では判定する",
+    async (prefetchFlag) => {
+      const handlers = {}
+      browser.addEventListener = vi.fn()
+      analytics.installAnalyticsNavigation({
+        on: (name, handler) => {
+          handlers[name] = handler
+        },
+      })
+      const url = "https://masusono.com/articles/b"
+      const prefetch = { id: 1, url, prefetch: true, async: true, headers: { Purpose: "prefetch" } }
+      await analytics.trackPageView("A")
+      handlers.before({ detail: { visit: prefetch } })
+      handlers.finish({ detail: { visit: { ...prefetch, prefetch: prefetchFlag } } })
+      expect(fetch).toHaveBeenCalledOnce()
+      expect(browser["ga-disable-G-5930S30RWS"]).toBe(false)
+      const visit = { detail: { visit: { id: 2, url } } }
+      handlers.before(visit)
+      browser.location = new URL(url)
+      await analytics.trackPageView("B")
+      handlers.finish(visit)
+      expect(fetch).toHaveBeenCalledTimes(2)
+      expect(events().map(([, , parameters]) => parameters.page_title)).toEqual(["A", "B"])
+    },
+  )
 
   it("遷移完了後にCookieが変わった場合はページビュー前に再判定する", async () => {
     const handlers = {}

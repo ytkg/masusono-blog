@@ -99,8 +99,8 @@ export function installAnalyticsNavigation(router) {
   })
   router.on("finish", (event) => {
     const visit = event?.detail?.visit
-    // A prefetch only warms the cache. A real visit has its own policy check.
-    if (visit?.prefetch) return
+    // Inertia clears prefetch on a cached response before finish, but keeps its Purpose header.
+    if (visit?.prefetch || (visit?.async && visit.headers?.Purpose === "prefetch")) return
     const scope =
       visit?.id != null && navigation?.visitId === visit.id && !visit.cancelled && !visit.interrupted && !visit.async
         ? navigation
