@@ -35,6 +35,15 @@ export const NAMES = ["あなた", "CPU1", "CPU2"]
 export const BEST_KEY = "masusono-greed-best"
 export const yen = (value) => `${value.toLocaleString("ja-JP")}円`
 export const total = (cart) => cart.reduce((sum, quantity, i) => sum + quantity * PRODUCTS[i].price, 0)
+export function combineItems(items) {
+  const combined = new Map()
+  for (const item of items) {
+    const key = `${item.name}:${item.price}`
+    const previous = combined.get(key)
+    combined.set(key, { ...item, quantity: item.quantity + (previous?.quantity || 0) })
+  }
+  return [...combined.values()]
+}
 export const emptyCart = () => PRODUCTS.map(() => 0)
 export const probabilities = (amounts) => {
   const sum = amounts.reduce((s, amount) => s + amount ** 2, 0)

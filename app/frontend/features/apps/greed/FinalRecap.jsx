@@ -2,19 +2,12 @@ import Box from "@mui/material/Box"
 import Typography from "@mui/material/Typography"
 import Receipt from "./Receipt"
 import ReceiptDialog from "./ReceiptDialog"
-import { NAMES, yen } from "./game"
+import { combineItems, NAMES, yen } from "./game"
 
 export default function FinalRecap({ history }) {
-  const items = new Map()
+  const items = combineItems(history.flatMap((round) => round.carts[0]))
   const payments = history.filter((round) => round.payer === 0)
-  for (const round of history) {
-    for (const item of round.carts[0]) {
-      const key = `${item.name}:${item.price}`
-      const previous = items.get(key)
-      items.set(key, { ...item, quantity: item.quantity + (previous?.quantity || 0) })
-    }
-  }
-  const itemTotal = [...items.values()].reduce((sum, item) => sum + item.quantity * item.price, 0)
+  const itemTotal = items.reduce((sum, item) => sum + item.quantity * item.price, 0)
   const paidTotal = payments.reduce((sum, round) => sum + round.amounts.reduce((a, b) => a + b, 0), 0)
   const card = { p: { xs: 2, sm: 3 }, borderRadius: 2, bgcolor: "#fffdf2", color: "#30273f", minWidth: 0 }
   return (
@@ -36,7 +29,7 @@ export default function FinalRecap({ history }) {
         </Typography>
         <Typography sx={{ my: 2, fontWeight: 800 }}>合計 {yen(itemTotal)}分</Typography>
         <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0 }}>
-          {[...items.values()].map((item) => (
+          {items.map((item) => (
             <Box
               component="li"
               key={`${item.name}:${item.price}`}

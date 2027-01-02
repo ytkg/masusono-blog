@@ -1,17 +1,9 @@
 import Box from "@mui/material/Box"
 import Typography from "@mui/material/Typography"
-import { yen } from "./game"
+import { combineItems, yen } from "./game"
 
 export default function Receipt({ carts, round }) {
-  const combined = new Map()
-  for (const cart of carts) {
-    for (const item of cart) {
-      const key = `${item.name}:${item.price}`
-      const previous = combined.get(key)
-      combined.set(key, { ...item, quantity: item.quantity + (previous?.quantity || 0) })
-    }
-  }
-  const items = [...combined.values()]
+  const items = combineItems(carts.flat())
   const number = String(round).padStart(4, "0")
   return (
     <Box
