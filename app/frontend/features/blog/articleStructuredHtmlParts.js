@@ -20,7 +20,7 @@ export function buildHtmlParts(html) {
 
     const target = document.createElement("div")
     target.style.display = "contents"
-    blocks.push({ target, block, html: preElement.outerHTML, isRuby: block.languageKey === "ruby" })
+    blocks.push({ target, block })
     preElement.replaceWith(target)
   })
 

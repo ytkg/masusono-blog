@@ -28,3 +28,16 @@ it("埋め込んだRuby UIを再描画で維持し、本文差替えと離脱で
   view.unmount()
   expect(currentSignal.aborted).toBe(true)
 })
+
+it("改行を含む本文のRubyコードを表示した内容のまま実行する", () => {
+  render(
+    <ArticleStructuredHtml
+      html={'<pre><code class="lang-ruby"># comment<br>  puts &quot;ok&quot;</code></pre>'}
+      enableRubyRunner
+    />,
+  )
+  const block = screen.getByRole("region", { name: "Rubyのコード" })
+  expect(block.querySelectorAll("pre > code > [data-code-line]")).toHaveLength(2)
+  fireEvent.click(screen.getByRole("button", { name: "▶ 実行" }))
+  expect(runRubyCode.mock.calls.at(-1)[0]).toBe('# comment\n  puts "ok"')
+})

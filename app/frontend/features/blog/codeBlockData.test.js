@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { buildCodeBlockDataFromElement, buildCodeBlockDataFromHtml } from "./codeBlockData"
+import { buildCodeBlockDataFromElement } from "./codeBlockData"
 
-describe("buildCodeBlockDataFromHtml", () => {
+function buildCodeBlockDataFromHtml(html) {
+  const document = new DOMParser().parseFromString(html, "text/html")
+  return buildCodeBlockDataFromElement(document.body.querySelector("pre > code"))
+}
+
+describe("buildCodeBlockDataFromElement", () => {
   it("language- 接頭辞から Prism 用の言語設定を返す", () => {
     expect(buildCodeBlockDataFromHtml('<pre><code class="language-js">const value = 1</code></pre>')).toEqual({
       code: "const value = 1",

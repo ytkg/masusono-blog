@@ -19,10 +19,10 @@ export default function ArticleStructuredHtml({ enableRubyRunner = false, html }
 
   return (
     <Box ref={containerRef} data-testid="article-body-html" sx={articleBodyHtmlSx}>
-      {blocks.map(({ target, block, isRuby, html }, index) =>
+      {blocks.map(({ target, block }, index) =>
         createPortal(
-          isRuby && enableRubyRunner ? (
-            <RubyExecutableCodeBlock code={block.code} html={html} />
+          block.languageKey === "ruby" && enableRubyRunner ? (
+            <RubyExecutableCodeBlock block={block} />
           ) : (
             <CodeBlock block={block} />
           ),
