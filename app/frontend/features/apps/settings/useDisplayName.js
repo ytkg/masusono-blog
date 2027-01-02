@@ -6,8 +6,8 @@ const DEFAULT_NAME = "NO NAME"
 
 export default function useDisplayName({ loadOnMount, registerLoadingTask }) {
   const [name, setName] = useState(DEFAULT_NAME)
-  const [draftName, setDraftName] = useState(name)
-  const [isEditing, setIsEditing] = useState(false)
+  const [draftName, setDraftName] = useState(null)
+  const isEditing = draftName !== null
   const [isSaving, setIsSaving] = useState(false)
   const [inputError, setInputError] = useState("")
   const [errorMessage, setErrorMessage] = useState("")
@@ -26,7 +26,6 @@ export default function useDisplayName({ loadOnMount, registerLoadingTask }) {
         if (controller.signal.aborted) return
         const fetchedName = current?.name?.toString()?.trim() || DEFAULT_NAME
         setName(fetchedName)
-        setDraftName(fetchedName)
         setErrorMessage("")
       })
       .catch(() => {
@@ -41,7 +40,6 @@ export default function useDisplayName({ loadOnMount, registerLoadingTask }) {
     setDraftName(name)
     setErrorMessage("")
     setInputError("")
-    setIsEditing(true)
   }
 
   const saveName = async () => {
@@ -60,12 +58,11 @@ export default function useDisplayName({ loadOnMount, registerLoadingTask }) {
     }
 
     setIsSaving(true)
-    setErrorMessage("")
 
     try {
       await postJson("/api/app/users.json", { name: trimmed, userId })
       setName(trimmed)
-      setIsEditing(false)
+      setDraftName(null)
     } catch (_error) {
       setErrorMessage("表示名の保存に失敗しました")
     } finally {

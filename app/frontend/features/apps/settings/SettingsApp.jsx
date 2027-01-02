@@ -18,20 +18,12 @@ import { useAppLoading } from "../shared/AppsLoadingContext"
 const valueSx = { fontWeight: 700, fontSize: "22px" }
 const fieldHeight = 40
 
-function SettingsError({ id, children, spacing = 1 }) {
-  return (
-    <StatusAlert id={id} sx={{ mt: spacing }}>
-      {children}
-    </StatusAlert>
-  )
-}
-
 function SettingsSectionError({ message }) {
   if (!message) return null
 
   return (
     <Box sx={{ mt: -0.25 }}>
-      <SettingsError spacing={0}>{message}</SettingsError>
+      <StatusAlert sx={{ mt: 0 }}>{message}</StatusAlert>
     </Box>
   )
 }
@@ -71,7 +63,11 @@ function NameSection({
                 fullWidth
                 sx={{ "& .MuiInputBase-root": { height: fieldHeight } }}
               />
-              {inputError ? <SettingsError id="display-name-error">{inputError}</SettingsError> : null}
+              {inputError ? (
+                <StatusAlert id="display-name-error" sx={{ mt: 1 }}>
+                  {inputError}
+                </StatusAlert>
+              ) : null}
             </Box>
           ) : (
             <Box sx={{ minHeight: fieldHeight, display: "flex", alignItems: "center" }}>
