@@ -11,6 +11,8 @@ RSpec.describe "Public authors", type: :request do
     get "/authors", headers: headers
 
     expect(response).to have_http_status(:ok)
+    expect(response.media_type).to eq("text/html")
+    expect(inertia).to be_inertia_response
     expect(inertia).to render_component("authors/index")
     expect(inertia.props["authors"]).to contain_exactly(
       "id" => "author-1", "name" => "著者", "title" => "肩書き", "bio" => "紹介", "imageUrl" => nil
@@ -30,36 +32,6 @@ end
 
 RSpec.describe "WebAuthors", type: :request do
   let(:html_headers) { { "ACCEPT" => "text/html" } }
-
-  describe "GET /authors" do
-    before do
-      allow(AuthorsIndexUsecase).to receive(:call).and_return(
-        {
-          props: {
-            authors: [
-              {
-                id: "9wgrey2lh3",
-                name: "増田",
-                title: "友達と行事に全力で参加する人",
-                bio: "プロフィール本文",
-                imageUrl: "https://images.microcms-assets.io/assets/masuda.webp"
-              }
-            ]
-          }
-        }
-      )
-    end
-
-    it "Inertiaページを返す" do
-      get "/authors", headers: html_headers
-
-      expect(response).to have_http_status(:ok)
-      expect(response.media_type).to eq("text/html")
-      expect(inertia).to be_inertia_response
-      expect(inertia).to render_component("authors/index")
-      expect(inertia.props.dig("authors", 0, "id")).to eq("9wgrey2lh3")
-    end
-  end
 
   describe "GET /zukan" do
     it "著者一覧へリダイレクトする" do

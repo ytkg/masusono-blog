@@ -1,34 +1,6 @@
 require "rails_helper"
 
 RSpec.describe "Api::App::Users", type: :request do
-  describe "GET /api/app/users/:user_id.json" do
-    before do
-      allow(Api::App::UsersShowUsecase).to receive(:call).and_return(
-        {
-          json: {
-            userId: "cookie-user",
-            name: "表示名太郎"
-          }
-        }
-      )
-    end
-
-    it "pathのuser_idを使ってユーザー表示名を取得する" do
-      get "/api/app/users/cookie-user.json"
-
-      expect(Api::App::UsersShowUsecase).to have_received(:call).with(user_id: "cookie-user")
-      expect(response).to have_http_status(:ok)
-      expect(response.media_type).to eq("application/json")
-      expect(response.headers["Cache-Control"]).to eq("no-store")
-      expect(response.parsed_body).to eq(
-        {
-          "userId" => "cookie-user",
-          "name" => "表示名太郎"
-        }
-      )
-    end
-  end
-
   describe "GET /api/app/users/:user_id.json through microCMS" do
     let(:content_id) { "u-e329d2ee785ead849d97f03f875fd338" }
     let(:upstream_status) { 200 }
@@ -118,8 +90,9 @@ RSpec.describe "Api::App::Users", type: :request do
       )
     end
 
-    it "不正リクエスト時は400を返す" do
-      allow(Api::App::UsersCreateUsecase).to receive(:call).and_raise(ArgumentError, "user_id is required")
+    it "フォーム送信でuserIdが欠けている場合は書き込まず400を返す" do
+      allow(Api::App::UsersCreateUsecase).to receive(:call).and_call_original
+      allow(Microcms::Users::UpsertByContentIdService).to receive(:call)
 
       post "/api/app/users.json", params: params
 
@@ -138,6 +111,7 @@ RSpec.describe "Api::App::Users", type: :request do
           }
         }
       )
+      expect(Microcms::Users::UpsertByContentIdService).not_to have_received(:call)
     end
   end
 end
