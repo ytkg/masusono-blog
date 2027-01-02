@@ -54,6 +54,7 @@ test.afterEach(async ({ page }, testInfo) => {
 // Serve real Rails/Vite output under the production origin without sending data to Google.
 test("GA4 hydration, Inertia history and related links", async ({ page, baseURL }) => {
   const queued = []
+  let policyChecks = 0
   await page.exposeFunction("recordAnalytics", (args) => queued.push(args))
   await page.addInitScript(() => {
     const dataLayer = []
@@ -69,6 +70,7 @@ test("GA4 hydration, Inertia history and related links", async ({ page, baseURL 
   )
   await page.route("https://masusono.com/**", async (route) => {
     const url = new URL(route.request().url())
+    if (url.pathname === "/api/app/analytics.json") policyChecks++
     const response = await route.fetch({ url: `${baseURL}${url.pathname}${url.search}` })
     let body = await response.body()
     if (response.headers()["content-type"]?.includes("text/html")) {
@@ -88,11 +90,15 @@ test("GA4 hydration, Inertia history and related links", async ({ page, baseURL 
   await page.goto(`https://masusono.com${article}`)
   await waitForClientReady(page)
   await expectView(1, article)
+  await page.waitForLoadState("networkidle")
+  expect(policyChecks).toBe(1)
   const browserId = (await page.context().cookies()).find(({ name }) => name === "user_id").value
   expect(queued.find(([command]) => command === "config")[2].client_id).toBe(browserId)
   expect(browserId).toMatch(/^[0-9a-f-]{36}$/i)
   await page.getByRole("link", { name: "ホーム", exact: true }).click()
   await expectView(2, "/")
+  await page.waitForLoadState("networkidle")
+  expect(policyChecks).toBe(2)
   await page.getByRole("link", { name: "すべての記事を見る" }).click()
   await expectView(3, "/articles")
   await page.getByRole("link", { name: "友人と食べた昼ごはん", exact: true }).click()

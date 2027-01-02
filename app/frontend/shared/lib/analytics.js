@@ -9,6 +9,8 @@ let referrer = null
 let eligible = false
 let approvedBrowserId = null
 let revision = 0
+let navigation = null
+let policyCheck = null
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 function isPublicUrl(url) {
@@ -23,25 +25,66 @@ function setDisabled(url) {
   if (id) window[`ga-disable-${id}`] = !eligible || !isPublicUrl(url)
 }
 
-async function checkEligibility() {
-  const currentRevision = revision
-  eligible = false
-  const url = new URL(window.location.href)
-  setDisabled(url)
+function locationWithoutHash(href) {
+  const url = new URL(href, window.location.href)
+  url.hash = ""
+  return url
+}
+
+async function checkEligibility(phase = null, scope = null) {
+  const url = locationWithoutHash(window.location.href)
   const measurementId = document.querySelector('meta[name="ga4-measurement-id"]')?.content
-  if (!isPublicUrl(url) || !/^G-[A-Z0-9]+$/.test(measurementId ?? "")) return null
-  try {
-    const browserId = ensureUserIdCookie()
-    if (!uuidPattern.test(browserId ?? "")) return null
-    const result = await fetchJson("/api/app/analytics.json")
-    if (currentRevision !== revision || getUserIdFromCookie() !== browserId) return null
-    eligible = result?.allowed === true
-    approvedBrowserId = eligible ? browserId : null
-    setDisabled(new URL(window.location.href))
-    return eligible ? browserId : null
-  } catch {
+  const browserId = isPublicUrl(url) && /^G-[A-Z0-9]+$/.test(measurementId ?? "") ? ensureUserIdCookie() : null
+  if (!uuidPattern.test(browserId ?? "")) {
+    policyCheck = null
+    eligible = false
+    setDisabled(url)
     return null
   }
+
+  const current = policyCheck
+  const samePolicy =
+    current?.revision === revision &&
+    current.location === url.href &&
+    current.measurementId === measurementId &&
+    current.browserId === browserId
+  // Only share a completed decision between the two phases of one actual navigation.
+  const paired = scope && scope.location === url.href && current?.scope === scope && phase !== current.phase
+  if (
+    samePolicy &&
+    ((paired && (current.pending || current.resolved)) || (current.pending && phase !== "navigation"))
+  ) {
+    if (paired) current.scope = null
+    return current.promise
+  }
+
+  eligible = false
+  setDisabled(url)
+  const check = { revision, location: url.href, measurementId, browserId, phase, scope, pending: true, resolved: false }
+  policyCheck = check
+  check.promise = (async () => {
+    try {
+      const result = await fetchJson("/api/app/analytics.json")
+      if (
+        policyCheck !== check ||
+        check.revision !== revision ||
+        locationWithoutHash(window.location.href).href !== check.location ||
+        document.querySelector('meta[name="ga4-measurement-id"]')?.content !== measurementId ||
+        getUserIdFromCookie() !== browserId
+      )
+        return null
+      eligible = result?.allowed === true
+      approvedBrowserId = eligible ? browserId : null
+      check.resolved = true
+      setDisabled(new URL(window.location.href))
+      return eligible ? browserId : null
+    } catch {
+      return null
+    } finally {
+      check.pending = false
+    }
+  })()
+  return check.promise
 }
 
 // Disable engagement immediately, and recheck the private policy on every navigation.
@@ -49,16 +92,25 @@ export function installAnalyticsNavigation(router) {
   router.on("before", ({ detail: { visit } }) => {
     if (!visit.prefetch && !visit.async) {
       revision++
+      navigation = { visitId: visit.id, location: locationWithoutHash(visit.url).href }
       eligible = false
       setDisabled(new URL(visit.url, window.location.href))
     }
   })
-  router.on("finish", () => {
-    void checkEligibility()
+  router.on("finish", (event) => {
+    const visit = event?.detail?.visit
+    // A prefetch only warms the cache. A real visit has its own policy check.
+    if (visit?.prefetch) return
+    const scope =
+      visit?.id != null && navigation?.visitId === visit.id && !visit.cancelled && !visit.interrupted && !visit.async
+        ? navigation
+        : null
+    void checkEligibility("navigation", scope)
   })
   window.addEventListener("popstate", () => {
     revision++
-    void checkEligibility()
+    navigation = { location: locationWithoutHash(window.location.href).href }
+    void checkEligibility("navigation", navigation)
   })
 }
 
@@ -76,9 +128,21 @@ async function send(event, parameters) {
   const id = document.querySelector('meta[name="ga4-measurement-id"]')?.content
   if (!/^G-[A-Z0-9]+$/.test(id ?? "")) return
   const currentId = getUserIdFromCookie()
+  const currentRevision = revision
   const browserId =
-    event !== "page_view" && eligible && currentId === approvedBrowserId ? currentId : await checkEligibility()
-  if (!browserId || !publicLocation()) return
+    event !== "page_view" && eligible && currentId === approvedBrowserId
+      ? currentId
+      : await checkEligibility(event === "page_view" ? "page_view" : null, event === "page_view" ? navigation : null)
+  if (
+    !browserId ||
+    currentRevision !== revision ||
+    !eligible ||
+    approvedBrowserId !== browserId ||
+    getUserIdFromCookie() !== browserId ||
+    document.querySelector('meta[name="ga4-measurement-id"]')?.content !== id ||
+    !publicLocation()
+  )
+    return
   if (event === "page_view" && parameters.page_location !== publicLocation()) return
   if (!initialized) {
     window.dataLayer = window.dataLayer || []
