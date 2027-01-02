@@ -18,7 +18,7 @@ it.each([
   const sentence = "文".repeat(length)
   render(<SentenceFeedCard article={{ id: "first" }} hasRevealed sentence={sentence} revealDelay={0} />)
   const actual = getComputedStyle(screen.getByText(sentence)).fontSize
-  const rootPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const rootPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
   const actualPx = Number.parseFloat(actual) * (actual.endsWith("rem") ? rootPx : 1)
   expect(actualPx).toBeCloseTo(Number.parseFloat(fontSize) * rootPx)
   expect(screen.getByRole("link", { name: sentence })).toHaveAttribute("href", "/articles/first")
