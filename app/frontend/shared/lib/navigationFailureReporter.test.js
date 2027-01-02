@@ -42,8 +42,12 @@ describe("navigation failure reporter", () => {
 
   it("外部URLは送らず、上限枠も消費しない", () => {
     reporter.report({ url: "https://example.com/authors" }, "network_error")
-    for (let i = 0; i < 11; i++) reporter.report(visit, "network_error")
+    expect(fetch).not.toHaveBeenCalled()
+    for (let i = 0; i < 11; i++) reporter.report({ url: `/articles/${i}` }, "network_error")
     expect(fetch).toHaveBeenCalledTimes(10)
+    expect(fetch.mock.calls.map(([, options]) => JSON.parse(options.body).failure.path)).toEqual(
+      Array.from({ length: 10 }, (_, i) => `/articles/${i}`),
+    )
   })
 
   it("オフラインで10件まで保持し、通信失敗だけを再送する", async () => {

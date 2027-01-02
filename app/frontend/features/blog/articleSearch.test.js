@@ -87,8 +87,10 @@ describe("articleSearch", () => {
   })
 
   it("単語内の or は OR 演算子として扱わない", () => {
-    expect(matches("story")).toBe(false)
-    expect(matches("その他4")).toBe(true)
+    const matchesStory = prepareArticleQuery(normalizeArticleSearchText("story"))
+    expect(matchesStory({ title: "A story" })).toBe(true)
+    expect(matchesStory({ title: "st" })).toBe(false)
+    expect(matchesStory({ title: "y" })).toBe(false)
   })
   it("表示された文字参照とインライン要素の文字列で検索できる", () => {
     const encoded = { ...article, content: "<p>Ru<strong>by</strong> &copy; &amp; Rails</p>" }
