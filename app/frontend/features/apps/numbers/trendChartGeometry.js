@@ -25,23 +25,19 @@ export function chartPointIndex(clientX, rectangle, pointCount) {
   return Math.round(ratio * (pointCount - 1))
 }
 
-export function normalizePoints(points, seriesKey, maxChartValue) {
-  if (points.length === 0 || maxChartValue <= 0) return []
+export function chartPointY(point, seriesKey, maxChartValue) {
+  const value = scaledSeriesValue(point, seriesKey)
+  if (!Number.isFinite(value) || maxChartValue <= 0) return null
 
   const bounds = chartBounds()
   const usableHeight = bounds.bottom - bounds.top
+  return bounds.bottom - usableHeight * (value / maxChartValue)
+}
 
+export function normalizePoints(points, seriesKey, maxChartValue) {
   return points.flatMap((point, index) => {
-    const value = scaledSeriesValue(point, seriesKey)
-    if (!Number.isFinite(value)) return []
-
-    const ratio = value / maxChartValue
-    return [
-      {
-        x: chartPointX(index, points.length),
-        y: bounds.bottom - usableHeight * ratio,
-      },
-    ]
+    const y = chartPointY(point, seriesKey, maxChartValue)
+    return y === null ? [] : [{ x: chartPointX(index, points.length), y }]
   })
 }
 

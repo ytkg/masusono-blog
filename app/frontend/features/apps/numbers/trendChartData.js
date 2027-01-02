@@ -5,6 +5,7 @@ export {
   CHART_HEIGHT,
   chartBounds,
   chartPointX,
+  chartPointY,
   chartPointIndex,
   normalizePoints,
   maxChartValue,

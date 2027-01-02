@@ -133,6 +133,23 @@ describe("NumbersTrendChart", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
   })
 
+  it("選択した日付で値がない系列は線の丸印を描かず、ツールチップに欠損を表示する", () => {
+    render(
+      <NumbersTrendChart
+        trend={{
+          ...trend,
+          points: [{ ...trend.points[0], totalChars: null }, ...trend.points.slice(1)],
+        }}
+      />,
+    )
+    const chart = screen.getByRole("img")
+    fireEvent.keyDown(chart, { key: "Home" })
+
+    expect(chart.querySelectorAll("circle")).toHaveLength(1)
+    expect(screen.getByRole("status")).toHaveTextContent("総記事数1 本")
+    expect(screen.getByRole("status")).toHaveTextContent("総文字数— 字")
+  })
+
   it("推移データがなければ何も表示しない", () => {
     const { container } = render(<NumbersTrendChart trend={{ series: [], points: [] }} />)
 
