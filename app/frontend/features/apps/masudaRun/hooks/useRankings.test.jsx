@@ -21,9 +21,10 @@ describe("useRankings", () => {
       mutate,
     })
 
-    const { result } = renderHook(() => useRankings(true))
+    const isPaused = vi.fn(() => false)
+    const { result } = renderHook(() => useRankings(true, isPaused))
 
-    expect(useApiSWR).toHaveBeenCalledWith("/api/app/masuda_run/rankings.json", true)
+    expect(useApiSWR).toHaveBeenCalledWith("/api/app/masuda_run/rankings.json", true, { isPaused })
     expect(result.current.rankings).toEqual([{ rank: 1, userId: "u1" }])
     expect(result.current.rankingsLoading).toBe(true)
     expect(result.current.error).toBe(null)
@@ -45,7 +46,7 @@ describe("useRankings", () => {
     })
     vi.stubGlobal("fetch", fetch)
 
-    const { result } = renderHook(() => useRankings(true))
+    const { result } = renderHook(() => useRankings(true, () => false))
 
     await act(async () => {
       await result.current.submitRanking("1234", "cookie-user")
@@ -63,7 +64,7 @@ describe("useRankings", () => {
 
 it.each([null, {}, "invalid"])("非配列のランキング応答を空ランキングと区別する: %j", (data) => {
   useApiSWR.mockReturnValue({ data, error: null, isLoading: false, mutate: vi.fn() })
-  const { result } = renderHook(() => useRankings(true))
+  const { result } = renderHook(() => useRankings(true, () => false))
   expect(result.current.rankings).toBeNull()
   expect(result.current.rankingsError).toBe(true)
 })
