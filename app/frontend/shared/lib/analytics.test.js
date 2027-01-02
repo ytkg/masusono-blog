@@ -152,6 +152,170 @@ describe("analytics", () => {
     expect(events()).toHaveLength(1)
   })
 
+  it.each(["finish", "page_view"])("%s が先に完了しても、同じ実訪問で判定APIを再送しない", async (first) => {
+    const handlers = {}
+    browser.addEventListener = vi.fn()
+    analytics.installAnalyticsNavigation({
+      on: (name, handler) => {
+        handlers[name] = handler
+      },
+    })
+    await analytics.trackPageView("A")
+    const visit = { id: 1, url: "https://masusono.com/articles/b" }
+    const event = { detail: { visit } }
+    handlers.before(event)
+    browser.location = new URL(visit.url)
+    if (first === "finish") {
+      handlers.finish(event)
+      // Wait for the decision to be applied before React commits the page view.
+      await vi.waitFor(() => expect(browser["ga-disable-G-5930S30RWS"]).toBe(false))
+      await analytics.trackPageView("B")
+    } else {
+      await analytics.trackPageView("B")
+      handlers.finish(event)
+    }
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(events().map(([, , parameters]) => parameters.page_title)).toEqual(["A", "B"])
+
+    // A new navigation, even to the same URL, must recheck exclusion.
+    fetch.mockResolvedValue({ ok: true, json: async () => ({ allowed: false }) })
+    const revisit = { detail: { visit: { ...visit, id: 2 } } }
+    handlers.before(revisit)
+    handlers.finish(revisit)
+    expect(fetch).toHaveBeenCalledTimes(3)
+    await analytics.trackRelatedArticleClick("b", "a", 1)
+    expect(browser["ga-disable-G-5930S30RWS"]).toBe(true)
+    expect(events()).toHaveLength(2)
+  })
+
+  it.each(["finish", "popstate"])("%s とページビューの判定通信が並行しても1件にまとめる", async (kind) => {
+    const handlers = {}
+    const listeners = {}
+    browser.addEventListener = vi.fn((name, handler) => {
+      listeners[name] = handler
+    })
+    analytics.installAnalyticsNavigation({
+      on: (name, handler) => {
+        handlers[name] = handler
+      },
+    })
+    const visit = { id: 1, url: "https://masusono.com/articles/b" }
+    const event = { detail: { visit } }
+    let resolvePolicy
+    fetch.mockReturnValueOnce(new Promise((resolve) => (resolvePolicy = resolve)))
+    if (kind === "finish") handlers.before(event)
+    browser.location = new URL(visit.url)
+    if (kind === "finish") handlers.finish(event)
+    else listeners.popstate()
+    const tracking = analytics.trackPageView("B")
+    expect(fetch).toHaveBeenCalledOnce()
+    expect(browser["ga-disable-G-5930S30RWS"]).toBe(true)
+    expect(events()).toEqual([])
+    resolvePolicy({ ok: true, json: async () => ({ allowed: false }) })
+    await tracking
+    expect(events()).toEqual([])
+    expect(document.querySelector("script")).toBeNull()
+    expect(browser["ga-disable-G-5930S30RWS"]).toBe(true)
+  })
+
+  it.each([true, false])(
+    "先読みだけの完了時（prefetch: %s）は判定せず、実際の訪問では判定する",
+    async (prefetchFlag) => {
+      const handlers = {}
+      browser.addEventListener = vi.fn()
+      analytics.installAnalyticsNavigation({
+        on: (name, handler) => {
+          handlers[name] = handler
+        },
+      })
+      const url = "https://masusono.com/articles/b"
+      const prefetch = { id: 1, url, prefetch: true, async: true, headers: { Purpose: "prefetch" } }
+      await analytics.trackPageView("A")
+      handlers.before({ detail: { visit: prefetch } })
+      handlers.finish({ detail: { visit: { ...prefetch, prefetch: prefetchFlag } } })
+      expect(fetch).toHaveBeenCalledOnce()
+      expect(browser["ga-disable-G-5930S30RWS"]).toBe(false)
+      const visit = { detail: { visit: { id: 2, url } } }
+      handlers.before(visit)
+      browser.location = new URL(url)
+      await analytics.trackPageView("B")
+      handlers.finish(visit)
+      expect(fetch).toHaveBeenCalledTimes(2)
+      expect(events().map(([, , parameters]) => parameters.page_title)).toEqual(["A", "B"])
+    },
+  )
+
+  it("遷移完了後にCookieが変わった場合はページビュー前に再判定する", async () => {
+    const handlers = {}
+    browser.addEventListener = vi.fn()
+    analytics.installAnalyticsNavigation({
+      on: (name, handler) => {
+        handlers[name] = handler
+      },
+    })
+    const event = { detail: { visit: { id: 1, url: "https://masusono.com/articles/b" } } }
+    handlers.before(event)
+    browser.location = new URL(event.detail.visit.url)
+    handlers.finish(event)
+    await vi.waitFor(() => expect(browser["ga-disable-G-5930S30RWS"]).toBe(false))
+    document.cookie = "user_id=22222222-2222-4222-8222-222222222222; Path=/"
+    fetch.mockResolvedValue({ ok: true, json: async () => ({ allowed: false }) })
+    await analytics.trackPageView("B")
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(events()).toEqual([])
+    expect(browser["ga-disable-G-5930S30RWS"]).toBe(true)
+  })
+
+  it.each([{ cancelled: true }, { interrupted: true }, { async: true }])(
+    "独立した完了イベント %j では既存の判定を再利用しない",
+    async (flags) => {
+      const handlers = {}
+      browser.addEventListener = vi.fn()
+      analytics.installAnalyticsNavigation({
+        on: (name, handler) => {
+          handlers[name] = handler
+        },
+      })
+      const visit = { id: 1, url: "https://masusono.com/articles/b" }
+      handlers.before({ detail: { visit } })
+      browser.location = new URL(visit.url)
+      await analytics.trackPageView("B")
+      fetch.mockResolvedValue({ ok: true, json: async () => ({ allowed: false }) })
+      handlers.finish({ detail: { visit: { ...visit, ...flags } } })
+      expect(fetch).toHaveBeenCalledTimes(2)
+      expect(browser["ga-disable-G-5930S30RWS"]).toBe(true)
+      await analytics.trackRelatedArticleClick("b", "a", 1)
+      expect(events()).toHaveLength(1)
+      expect(browser["ga-disable-G-5930S30RWS"]).toBe(true)
+    },
+  )
+
+  it("同じ遷移中に新しいCookieの判定が始まると古い許可応答では再開しない", async () => {
+    const handlers = {}
+    browser.addEventListener = vi.fn()
+    analytics.installAnalyticsNavigation({
+      on: (name, handler) => {
+        handlers[name] = handler
+      },
+    })
+    const event = { detail: { visit: { id: 1, url: "https://masusono.com/articles/b" } } }
+    let resolvePolicy
+    fetch.mockReturnValueOnce(new Promise((resolve) => (resolvePolicy = resolve)))
+    handlers.before(event)
+    browser.location = new URL(event.detail.visit.url)
+    handlers.finish(event)
+    const oldTracking = analytics.trackRelatedArticleClick("b", "a", 1)
+    document.cookie = "user_id=22222222-2222-4222-8222-222222222222; Path=/"
+    fetch.mockResolvedValue({ ok: true, json: async () => ({ allowed: false }) })
+    await analytics.trackPageView("B")
+    resolvePolicy({ ok: true, json: async () => ({ allowed: true }) })
+    await oldTracking
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(events()).toEqual([])
+    expect(document.querySelector("script")).toBeNull()
+    expect(browser["ga-disable-G-5930S30RWS"]).toBe(true)
+  })
+
   it("deduplicates concurrent hydration calls", async () => {
     await Promise.all([analytics.trackPageView("A"), analytics.trackPageView("A")])
     expect(events()).toHaveLength(1)
